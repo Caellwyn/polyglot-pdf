@@ -137,3 +137,73 @@ class TestTokenRateGovernor:
         asyncio.run(gov.wait_for_room())
         assert gov.window_tokens() == 0
         assert gov.report()["over_budget_turns"] == 1
+
+
+class TestGeminiStt:
+    """--stt gemini (bd polyglot-pdf-r3ham.30): the divergence-log transcriber
+    on a free-tier Gemini text model, same result shape as Cloud STT."""
+
+    class _Client:
+        def __init__(self, outcomes):
+            self.outcomes = list(outcomes)
+            self.calls = []
+            self.models = self
+
+        def generate_content(self, model, contents, config):
+            self.calls.append(model)
+            o = self.outcomes.pop(0)
+            if isinstance(o, Exception):
+                raise o
+            return type("R", (), {"text": o})()
+
+    def _stt(self):
+        import sim_user_stt
+        return sim_user_stt
+
+    def test_transcribes_with_fixed_confidence_and_no_bill(self):
+        stt = self._stt()
+        c = self._Client(["You said J O S E."])
+        pcm = b"\x01\x00" * 24000 * 2           # 2 s at 24 kHz
+        r = stt.recognize_pcm_gemini(c, pcm, 24000, sleep=lambda s: None)
+        assert r["text"] == "You said J O S E."
+        assert r["confidence"] == 1.0 and r["billed_seconds"] == 0
+        assert r["engine"] == stt.GEMINI_STT_MODEL
+        assert c.calls == [stt.GEMINI_STT_MODEL]
+
+    def test_retries_a_rate_limit_then_succeeds(self):
+        stt = self._stt()
+        c = self._Client([RuntimeError("429 RESOURCE_EXHAUSTED"), "ok"])
+        slept = []
+        r = stt.recognize_pcm_gemini(c, b"\x01\x00" * 48000, 24000,
+                                     sleep=slept.append)
+        assert r["text"] == "ok"
+        assert slept == [stt.GEMINI_STT_RETRY_DELAYS_S[0]]
+
+    def test_non_retryable_error_is_an_stt_error_not_a_retry(self):
+        stt = self._stt()
+        c = self._Client([RuntimeError("400 INVALID_ARGUMENT")])
+        slept = []
+        r = stt.recognize_pcm_gemini(c, b"\x01\x00" * 48000, 24000,
+                                     sleep=slept.append)
+        assert r["verdict"] == "STT_ERROR" and slept == []
+
+    def test_short_clip_is_never_sent(self):
+        stt = self._stt()
+        c = self._Client([])
+        r = stt.recognize_pcm_gemini(c, b"\x01\x00" * 100, 24000)
+        assert r["verdict"] == "TOO_SHORT" and c.calls == []
+
+    def test_harness_flag_selects_the_gemini_transcriber(self, monkeypatch):
+        args = mfsc.build_parser().parse_args(["--stt", "gemini"])
+        assert args.stt == "gemini"
+        assert mfsc.build_parser().parse_args([]).stt == "cloud"
+
+
+class TestSidecarModel:
+    """bd polyglot-pdf-v8p2c: the harness secretary sidecar uses the backend's
+    own MODEL_LABELING, never a harness-local (retired) id."""
+
+    def test_no_hardcoded_text_model_id_in_the_sidecar(self):
+        src = Path(mfsc.__file__).read_text(encoding="utf-8")
+        assert 'model="gemini-2.5-flash-lite"' not in src
+        assert src.count("model=settings.MODEL_LABELING") == 2

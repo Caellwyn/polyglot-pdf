@@ -128,3 +128,33 @@ async def test_branch_follows_the_live_model_name_when_swapped():
     adapter._model_name = MODEL_3P1
     await adapter._send_text_turn(session, "second")
     session.send_realtime_input.assert_awaited_once_with(text="second")
+
+
+# bd polyglot-pdf-r3ham.30: gemini-4-live closes a ROLE-LESS client_content
+# text turn with 1007 "Request contains an invalid argument" (AI Studio,
+# 2026-12-09) and accepts it with role="user". Only the endpoint-verified 3.8
+# ids (and 2.5) keep the role-less production shape.
+MODEL_4 = "gemini-4-live"
+
+
+@pytest.mark.asyncio
+async def test_gemini_4_text_turn_carries_role_user():
+    adapter = _adapter_for(MODEL_4)
+    session = AsyncMock()
+    await adapter._send_text_turn(session, "hello world")
+    session.send_realtime_input.assert_not_called()
+    session.send_client_content.assert_awaited_once_with(
+        turns={"role": "user", "parts": [{"text": "hello world"}]},
+        turn_complete=True)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("model", sorted(
+    {MODEL_STANDARD, __import__("backend.config", fromlist=["x"]).MODEL_NATIVE_STANDARD_VERTEX,
+     MODEL_2P5}))
+async def test_verified_models_keep_the_roleless_shape(model):
+    adapter = _adapter_for(model)
+    session = AsyncMock()
+    await adapter._send_text_turn(session, "hello world")
+    session.send_client_content.assert_awaited_once_with(
+        turns={"parts": [{"text": "hello world"}]}, turn_complete=True)

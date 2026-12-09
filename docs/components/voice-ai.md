@@ -131,8 +131,11 @@ that feeds it in [websocket-routing.md](websocket-routing.md).
   prompts Gemini to actually speak. The actual wire send is **model-conditional**
   via `_send_text_turn()` (bd `polyglot-pdf-1g6`): the **3.1 family** rejects
   `send_client_content()` text turns with close code **1007**, so its text goes
-  via `session.send_realtime_input(text=...)`; **2.5 / others** keep
-  `send_client_content()`. Hint text is **never logged** (callers build it with
+  via `session.send_realtime_input(text=...)`. The endpoint-verified 3.8 ids and
+  2.5 send `send_client_content()` with NO role key (the SDK defaults the author
+  to user); every other model -- e.g. `gemini-4-live`, which closes a role-less
+  turn with 1007 -- sends the same turn with an explicit `"role": "user"` (bd
+  `polyglot-pdf-r3ham.30`). Hint text is **never logged** (callers build it with
   field values — see bd `polyglot-pdf-hjo`); only its length is logged at DEBUG.
   `send_client_content()` returns a **bool**: `True` only if the turn was actually
   handed to the live session this call, `False` if it was queued (session not
@@ -508,8 +511,11 @@ forwards the text to the client (PHI stays server-side, bd hjo). VAD config
 (default true) and the service has set codes via
 `set_transcription_language_codes(...)` (derived in `FormFillingService.start_session`
 from the handshake's `spoken_language` through
-`backend/utils/language_codes.py`), the requested transcription blocks carry
-`language_codes` (BCP-47, e.g. `["es-US"]`) so the ASR listens FOR the session
+`backend/utils/language_codes.py`), and the session is on **Vertex**, the
+requested transcription blocks carry `language_codes` (BCP-47, e.g. `["es-US"]`).
+The AI Studio client never gets them: google-genai refuses the parameter there
+("only supported in Gemini Enterprise") and the session would not connect (bd
+`polyglot-pdf-r3ham.31`). On Vertex the codes are sent so the ASR listens FOR the session
 language -- the SI steers only the LLM's output language, and unbiased
 multilingual ASR can transcribe a mumbled session-language word as a neighboring
 language and drag the model's auto-detect with it. The hint never turns a

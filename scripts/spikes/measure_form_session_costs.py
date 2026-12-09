@@ -2853,6 +2853,20 @@ def _make_stt_fn(project: str | None = None):
     return _fn
 
 
+def _make_gemini_stt_fn():
+    """STT through a free-tier Gemini text model (sim_user_stt.
+    recognize_pcm_gemini) on GEMINI_API_KEY -- no Cloud STT spend."""
+    from google import genai
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        raise SystemExit("--stt gemini needs GEMINI_API_KEY.")
+    client = genai.Client(api_key=key)
+
+    def _fn(pcm: bytes) -> dict:
+        return _sim_stt.recognize_pcm_gemini(client, pcm, SIM_MODEL_AUDIO_RATE)
+    return _fn
+
+
 def probe_stt(stt_fn) -> None:
     """Pre-flight: one short synthetic clip through the real STT path before
     any Gemini session is opened, so a missing quota project, a revoked
@@ -3841,8 +3855,11 @@ async def run(args) -> int:
         # STT is needed for the divergence log in BOTH ears modes; prove it
         # works (quota project, credentials, API enabled) before spending a
         # Gemini session.
-        sim_project = resolve_quota_project()
-        sim_stt_fn = _make_stt_fn(sim_project)
+        if getattr(args, "stt", "cloud") == "gemini":
+            sim_stt_fn = _make_gemini_stt_fn()
+        else:
+            sim_project = resolve_quota_project()
+            sim_stt_fn = _make_stt_fn(sim_project)
         probe_stt(sim_stt_fn)
         # Same for the mouth: Chirp3 is a paid Google API with the same
         # quota-project requirement as STT.
@@ -4104,22 +4121,22 @@ async def run(args) -> int:
 
         # Text sidecar (bd polyglot-pdf-eh1h): wire the REAL TextAIGemini so
         # the secretary tool + validator run in-session, exactly as production
-        # wires them (backend/dependencies.py get_text_ai). Model is PINNED to
-        # flash-lite at construction (the config default MODEL_LABELING is
-        # 2.5-flash, whose Vertex thinking-on default is the #1 cost-estimate
-        # buster); the lite fallback chain mirrors TextAIGemini's default.
+        # wires them (backend/dependencies.py get_text_ai). The model is the
+        # backend's own MODEL_LABELING (the production lite text model,
+        # bd polyglot-pdf-v8p2c), never a harness-local id; the lite fallback
+        # chain mirrors TextAIGemini's default.
         text_ai = None
         if use_text_ai or bool(getattr(args, "pro_pass", False)):
             from backend.adapters.text_ai_gemini import TextAIGemini
         if use_text_ai:
             if args.vertex:
                 text_ai = TextAIGemini(
-                    model="gemini-2.5-flash-lite", vertexai=True,
+                    model=settings.MODEL_LABELING, vertexai=True,
                     project=_vertex_project(),
                     location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"))
             else:
                 text_ai = TextAIGemini(api_key=os.getenv("GEMINI_API_KEY"),
-                                       model="gemini-2.5-flash-lite")
+                                       model=settings.MODEL_LABELING)
             text_ai._log = _LogTap(text_ai._log, log_sink, _INFO_EVENTS)
             _tag_text_ai(text_ai, text_ledger_calls)
 
@@ -5828,6 +5845,11 @@ def build_parser() -> argparse.ArgumentParser:
                     help="--user sim: the simulated user's mouth. gtts is "
                          "free; chirp3 is Cloud TTS Chirp3-HD, LINEAR16 at "
                          "16 kHz ($30 per 1M characters).")
+    ap.add_argument("--stt", choices=["cloud", "gemini"], default="cloud",
+                    help="--user sim: the divergence-log transcriber -- Cloud "
+                         "STT (default, billed) or a free-tier Gemini text "
+                         "model on GEMINI_API_KEY (sim_user_stt."
+                         "GEMINI_STT_MODEL)")
     ap.add_argument("--tpm-budget", type=int, default=None, dest="tpm_budget",
                     help="--user sim: hold each user turn until the model's "
                          "input tokens in the last 60 s plus the next turn's "
