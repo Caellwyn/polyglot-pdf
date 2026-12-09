@@ -2,7 +2,7 @@
 
 **Tracks:** backend/adapters/live_ai_gemini.py backend/services/callback_handler.py frontend/src/shared/connection.ts frontend/src/shared/audioManager.ts frontend/src/shared/spellbackPlayer.ts
 
-*Last updated: 2026-11-21 (bd polyglot-pdf-r3ham.26: identifier numbers read back through the `name_spellback` clip, digit by digit in the session language, never an English digit clip). See [journal/entries/2026-11-21-bd-r3ham.26-digit-readback-clip.md](../journal/entries/2026-11-21-bd-r3ham.26-digit-readback-clip.md) for closeout details.*
+*Last updated: 2026-12-09. See [journal/entries/2026-12-09-bd-r3ham.30-gemini-4-live-ai-studio-harness.md](../journal/entries/2026-12-09-bd-r3ham.30-gemini-4-live-ai-studio-harness.md) for closeout details.*
 
 `LiveAIGemini` (`backend/adapters/live_ai_gemini.py`) is the single wrapper around
 the Gemini Live API: it owns the bidirectional session, streams audio, routes tool
@@ -131,8 +131,11 @@ that feeds it in [websocket-routing.md](websocket-routing.md).
   prompts Gemini to actually speak. The actual wire send is **model-conditional**
   via `_send_text_turn()` (bd `polyglot-pdf-1g6`): the **3.1 family** rejects
   `send_client_content()` text turns with close code **1007**, so its text goes
-  via `session.send_realtime_input(text=...)`; **2.5 / others** keep
-  `send_client_content()`. Hint text is **never logged** (callers build it with
+  via `session.send_realtime_input(text=...)`. The endpoint-verified 3.8 ids and
+  2.5 send `send_client_content()` with NO role key (the SDK defaults the author
+  to user); every other model -- e.g. `gemini-4-live`, which closes a role-less
+  turn with 1007 -- sends the same turn with an explicit `"role": "user"` (bd
+  `polyglot-pdf-r3ham.30`). Hint text is **never logged** (callers build it with
   field values — see bd `polyglot-pdf-hjo`); only its length is logged at DEBUG.
   `send_client_content()` returns a **bool**: `True` only if the turn was actually
   handed to the live session this call, `False` if it was queued (session not
@@ -508,8 +511,11 @@ forwards the text to the client (PHI stays server-side, bd hjo). VAD config
 (default true) and the service has set codes via
 `set_transcription_language_codes(...)` (derived in `FormFillingService.start_session`
 from the handshake's `spoken_language` through
-`backend/utils/language_codes.py`), the requested transcription blocks carry
-`language_codes` (BCP-47, e.g. `["es-US"]`) so the ASR listens FOR the session
+`backend/utils/language_codes.py`), and the session is on **Vertex**, the
+requested transcription blocks carry `language_codes` (BCP-47, e.g. `["es-US"]`).
+The AI Studio client never gets them: google-genai refuses the parameter there
+("only supported in Gemini Enterprise") and the session would not connect (bd
+`polyglot-pdf-r3ham.31`). On Vertex the codes are sent so the ASR listens FOR the session
 language -- the SI steers only the LLM's output language, and unbiased
 multilingual ASR can transcribe a mumbled session-language word as a neighboring
 language and drag the model's auto-detect with it. The hint never turns a
@@ -519,8 +525,11 @@ since the spoken language is PINNED per session (bd polyglot-pdf-87a9,
 are derived once, before the connect. Endpoint-verified
 ACCEPTED on Vertex 2.5 native-audio
 (`scripts/spikes/transcription_lang_codes_findings.md`) and on the Vertex 3.8
-default tier together with `speech_config.language_code` (`es-US`, 2026-10-21);
-the AI-Studio 3.1 premium tier is unverified -- the env flag is the kill-switch.
+default tier together with `speech_config.language_code` (`es-US`, 2026-10-21).
+An AI Studio session (3.1 premium, `gemini-4-live`) gets no `language_codes`; its
+only language bias is `speech_config.language_code` (`SPEECH_LANGUAGE_CODE_ENABLED`,
+outside the Vertex gate), which AI Studio accepts (`en-US`, gemini-4-live,
+2026-12-09). `TRANSCRIPTION_LANGUAGE_HINT_ENABLED` stays the kill-switch.
 
 **Stored-value echo** (bd polyglot-pdf-h7wx): a successful `update_form_fields`
 tool response carries `stored_values` (field_id -> the post-validator CANONICAL

@@ -123,10 +123,15 @@ async def test_start_session_unknown_language_hands_none():
 
 # --- 3. Adapter config shape ---------------------------------------------------
 
-def _adapter_with(codes, *, transcripts: bool, liveness: bool):
+def _adapter_with(codes, *, transcripts: bool, liveness: bool,
+                  vertexai: bool = True):
     from backend.adapters.live_ai_gemini import LiveAIGemini
 
     adapter = LiveAIGemini(api_key="test_key")
+    # Production runs on Vertex, where the ASR bias applies (bd r3ham.31: the
+    # AI Studio SDK refuses language_codes). Set after construction so no
+    # Vertex client is built in a unit test.
+    adapter._vertexai = vertexai
     adapter._enable_transcripts = transcripts
 
     async def _noop():
@@ -163,6 +168,17 @@ def test_bias_never_turns_transcription_on_by_itself():
     cfg = adapter._build_live_config(_settings_with_flag(True))
     assert "input_audio_transcription" not in cfg
     assert "output_audio_transcription" not in cfg
+
+
+def test_ai_studio_gets_plain_blocks_even_with_codes_and_flag_on():
+    """bd polyglot-pdf-r3ham.31: google-genai rejects language_codes on the AI
+    Studio client ("only supported in Gemini Enterprise"), so the session never
+    connects. The bias is Vertex-only."""
+    adapter = _adapter_with(["es-US"], transcripts=True, liveness=True,
+                            vertexai=False)
+    cfg = adapter._build_live_config(_settings_with_flag(True))
+    assert cfg["input_audio_transcription"] == {}
+    assert cfg["output_audio_transcription"] == {}
 
 
 def test_kill_switch_off_restores_plain_blocks():

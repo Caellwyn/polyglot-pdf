@@ -227,6 +227,70 @@ def recognize_pcm(client, pcm: bytes, rate_hz: int = 24000, speech=None) -> dict
     return rec
 
 
+GEMINI_STT_MODEL = "gemini-3.5-flash-lite"
+GEMINI_STT_PROMPT = (
+    "Transcribe this audio verbatim. Write exactly what is spoken and nothing "
+    "else. Write each letter that is spelled out as a single capital letter, "
+    "and each digit that is spoken on its own as a numeral.")
+# Waits (s) between attempts when the free tier answers 429 / 503.
+GEMINI_STT_RETRY_DELAYS_S = (10.0, 20.0, 40.0, 60.0)
+
+
+def _pcm_to_wav(pcm: bytes, rate_hz: int) -> bytes:
+    import io
+    import wave
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate_hz)
+        w.writeframes(pcm)
+    return buf.getvalue()
+
+
+def recognize_pcm_gemini(client, pcm: bytes, rate_hz: int = 24000,
+                         model: str = GEMINI_STT_MODEL,
+                         sleep=None) -> dict:
+    """STT of raw PCM through a Gemini text model (the AI Studio FREE tier,
+    bd polyglot-pdf-r3ham.30) instead of Cloud STT. Same result shape as
+    recognize_pcm. The prompt carries formatting instructions only, never a
+    value, so it cannot prime the transcription. Gemini returns no confidence:
+    `confidence` is a fixed 1.0 and `engine` names the model, so a reader knows
+    the low-confidence hand-check never fires for these records. Retries a
+    rate-limited request with GEMINI_STT_RETRY_DELAYS_S backoff; billed_seconds
+    is 0 (free tier)."""
+    import time as _time
+    sleep = sleep or _time.sleep
+    seconds = round((len(pcm) // 2) / float(rate_hz), 3) if rate_hz else 0.0
+    base = {"text": "", "confidence": 0.0, "n_results": 0,
+            "seconds": seconds, "billed_seconds": 0, "engine": model}
+    if not pcm:
+        return dict(base, seconds=0.0, verdict="NO_AUDIO")
+    if seconds < MIN_SECONDS:
+        return dict(base, verdict="TOO_SHORT")
+    from google.genai import types
+    wav = _pcm_to_wav(pcm, rate_hz)
+    last = None
+    for attempt in range(len(GEMINI_STT_RETRY_DELAYS_S) + 1):
+        try:
+            resp = client.models.generate_content(
+                model=model,
+                contents=[types.Part.from_bytes(data=wav, mime_type="audio/wav"),
+                          GEMINI_STT_PROMPT],
+                config=types.GenerateContentConfig(temperature=0))
+            text = (getattr(resp, "text", "") or "").strip()
+            return dict(base, text=text, confidence=1.0,
+                        n_results=1 if text else 0)
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            retryable = any(t in str(exc) for t in
+                            ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE"))
+            if not retryable or attempt == len(GEMINI_STT_RETRY_DELAYS_S):
+                break
+            sleep(GEMINI_STT_RETRY_DELAYS_S[attempt])
+    return dict(base, verdict="STT_ERROR", error=str(last)[:200])
+
+
 def _recognize_pieces(client, speech, pcm: bytes, rate_hz: int,
                       seconds: float, piece_bytes: int) -> dict:
     """A clip over the sync limit: consecutive <= MAX_SYNC_SECONDS pieces,
