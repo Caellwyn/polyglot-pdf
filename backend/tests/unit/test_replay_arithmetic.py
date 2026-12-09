@@ -208,3 +208,31 @@ def test_load_run_handles_june_format_without_summary_json():
     assert trace["summary"] is None
     assert trace["tier"] == "2.5"
     assert len(trace["questions"]) == 20
+
+
+def test_load_run_prices_a_tier_that_is_not_a_family_by_its_model(tmp_path):
+    """bd polyglot-pdf-r3ham.30: harness tier "4" (gemini-4-live) has no
+    pricing-family row of its own; load_run must price it by its model's
+    family ("3.8") instead of rejecting the run."""
+    import json
+    from backend.config import GEMINI_PRICING_BY_FAMILY
+    src = Path(_JUNE_UNBOUNDED_HAPPY_25[0])
+    csv_path = tmp_path / "costs_w7_4_dti_sample.csv"
+    csv_path.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "costs_w7_4_dti_sample.meta.json").write_text(
+        json.dumps({"tier": "4", "model": "gemini-4-live"}), encoding="utf-8")
+    trace = andd.load_run(csv_path)
+    assert trace["tier"] == "4"
+    assert trace["family"] == "3.8"
+    assert trace["rates"] == GEMINI_PRICING_BY_FAMILY["3.8"]
+
+
+def test_load_run_still_rejects_an_unpriceable_tier(tmp_path):
+    import json
+    src = Path(_JUNE_UNBOUNDED_HAPPY_25[0])
+    csv_path = tmp_path / "costs_w7_x_dti_sample.csv"
+    csv_path.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "costs_w7_x_dti_sample.meta.json").write_text(
+        json.dumps({"tier": "9"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="not a known pricing family"):
+        andd.load_run(csv_path)
