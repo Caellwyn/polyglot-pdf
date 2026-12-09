@@ -4130,10 +4130,12 @@ async def run(args) -> int:
             from backend.adapters.text_ai_gemini import TextAIGemini
         if use_text_ai:
             if args.vertex:
+                # No location: the 3.x lite models are served on Vertex only
+                # at "global" (TextAIGemini's default; 404 at us-central1), the
+                # same way production's get_text_ai builds it.
                 text_ai = TextAIGemini(
                     model=settings.MODEL_LABELING, vertexai=True,
-                    project=_vertex_project(),
-                    location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"))
+                    project=_vertex_project())
             else:
                 text_ai = TextAIGemini(api_key=os.getenv("GEMINI_API_KEY"),
                                        model=settings.MODEL_LABELING)

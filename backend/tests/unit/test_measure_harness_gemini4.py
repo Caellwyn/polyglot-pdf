@@ -207,3 +207,19 @@ class TestSidecarModel:
         src = Path(mfsc.__file__).read_text(encoding="utf-8")
         assert 'model="gemini-2.5-flash-lite"' not in src
         assert src.count("model=settings.MODEL_LABELING") == 2
+
+    def test_vertex_lite_sidecar_uses_the_adapter_default_location(self):
+        """The 3.x lite models are Vertex-served only at "global" (the
+        TextAIGemini default); passing the Live model's regional location
+        404s every secretary call. Pin: the MODEL_LABELING sidecar call
+        passes no location, like production's get_text_ai."""
+        import ast
+        tree = ast.parse(Path(mfsc.__file__).read_text(encoding="utf-8"))
+        calls = [n for n in ast.walk(tree)
+                 if isinstance(n, ast.Call)
+                 and getattr(n.func, "id", None) == "TextAIGemini"
+                 and any(k.arg == "model" and ast.unparse(k.value)
+                         == "settings.MODEL_LABELING" for k in n.keywords)]
+        assert len(calls) == 2
+        for c in calls:
+            assert "location" not in {k.arg for k in c.keywords}
