@@ -525,8 +525,11 @@ since the spoken language is PINNED per session (bd polyglot-pdf-87a9,
 are derived once, before the connect. Endpoint-verified
 ACCEPTED on Vertex 2.5 native-audio
 (`scripts/spikes/transcription_lang_codes_findings.md`) and on the Vertex 3.8
-default tier together with `speech_config.language_code` (`es-US`, 2026-10-21);
-the AI-Studio 3.1 premium tier is unverified -- the env flag is the kill-switch.
+default tier together with `speech_config.language_code` (`es-US`, 2026-10-21).
+An AI Studio session (3.1 premium, `gemini-4-live`) gets no `language_codes`; its
+only language bias is `speech_config.language_code` (`SPEECH_LANGUAGE_CODE_ENABLED`,
+outside the Vertex gate), which AI Studio accepts (`en-US`, gemini-4-live,
+2026-12-09). `TRANSCRIPTION_LANGUAGE_HINT_ENABLED` stays the kill-switch.
 
 **Stored-value echo** (bd polyglot-pdf-h7wx): a successful `update_form_fields`
 tool response carries `stored_values` (field_id -> the post-validator CANONICAL

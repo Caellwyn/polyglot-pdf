@@ -2876,7 +2876,7 @@ def probe_stt(stt_fn) -> None:
     res = stt_fn(pcm)
     if res.get("verdict") == "STT_ERROR" or res.get("error"):
         raise SystemExit(
-            "Cloud STT pre-flight failed (divergence logging would be "
+            "STT pre-flight failed (divergence logging would be "
             "empty): %s" % res.get("error", "unknown error"))
 
 
