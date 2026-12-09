@@ -33,13 +33,14 @@ offline analysis. Counts and costs only — no field values, no transcript text.
 ### Where the pieces live
 
 - **Rates** — `backend/config.py` holds `GEMINI_PRICING_BY_FAMILY`, a dict of
-  per-token rates keyed by model family (`"2.5"`, `"3.1"`, `"3.8"`). Rates are
+  per-token rates keyed by model family (`"2.5"`, `"3.1"`, `"3.8"`, `"4"`). Rates are
   written as per-1M list prices divided by `_PER_1M`. Verified against Google
   pricing 2026-10-21:
 
   | Family | text-in | audio-in | text-out | audio-out |
   |--------|--------:|---------:|---------:|----------:|
   | `3.8` (live; **default**) | 0.75 | 3.00 | 4.50 | 12.00 |
+  | `4` (`gemini-4-live`, AI Studio; same published rates, 2026-12) | 0.75 | 3.00 | 4.50 | 12.00 |
   | `3.1` (live preview) | 0.75 | 3.00 | 4.50 | 12.00 |
   | `2.5` (native-audio) | 0.50 | 3.00 | 2.00 | 12.00 |
 
