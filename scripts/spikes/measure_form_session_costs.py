@@ -140,8 +140,10 @@ MODELS = {
     "2.5": {"ai_studio": MODEL_25_AI_STUDIO, "vertex": MODEL_25_VERTEX},
     # gemini-4-live (Dec 2026): AI Studio only so far. On the free tier it is
     # free of charge but capped at 65,000 input tokens per minute -- pace a
-    # run with --tpm-budget (bd polyglot-pdf-r3ham.30). Priced at the 3.8 row
-    # (model_family's fallback; the published paid rates are the same).
+    # run with --tpm-budget (bd polyglot-pdf-r3ham.30). It deliberately has no
+    # family row of its own: model_family() falls back to "3.8", so it prices
+    # at 3.8's (identical) published rates AND gets 3.8's live-adapter tool
+    # contract (BLOCKING declarations), as the migration guide asks.
     "4": {"ai_studio": MODEL_4_AI_STUDIO, "vertex": None},
 }
 

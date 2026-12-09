@@ -1482,13 +1482,6 @@ GEMINI_PRICING_BY_FAMILY: dict[str, dict[str, float]] = {
 		"text_output": 4.50 / _PER_1M,
 		"audio_output": 12.00 / _PER_1M,
 	},
-	# gemini-4-live (Dec 2026, AI Studio): published paid rates equal 3.8's.
-	"4": {
-		"text_input": 0.75 / _PER_1M,
-		"audio_input": 3.00 / _PER_1M,
-		"text_output": 4.50 / _PER_1M,
-		"audio_output": 12.00 / _PER_1M,
-	},
 }
 
 # Family used when a model name doesn't match any known family -- a safe

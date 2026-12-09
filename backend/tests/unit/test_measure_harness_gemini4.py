@@ -24,7 +24,9 @@ VERTEXLESS = sorted(t for t, ids in mfsc.MODELS.items() if ids["vertex"] is None
 class TestGemini4Tier:
     def test_4_resolves_to_gemini_4_live_on_ai_studio(self):
         assert mfsc.resolve_model_id("4", vertex=False) == "gemini-4-live"
-        assert model_family("gemini-4-live") == "4"
+        # 3.8 family on purpose: the live adapter's BLOCKING tool contract
+        # and the pricing row are keyed on family "3.8".
+        assert model_family("gemini-4-live") == "3.8"
         with pytest.raises(ValueError):
             mfsc.resolve_model_id("4", vertex=True)
 
