@@ -189,8 +189,8 @@ def cached_input_summary(usage_dumps: list, rates: dict,
 
     priced is {"TEXT": n, "AUDIO": n}, the input tokens voice_usd charged for.
     Usage can arrive that no cost row covers (after the last row, or between a
-    row and a reconnect). Which cached tokens those were is unknown, so all of
-    them are assumed cached and lose their discount: the saving can come out
+    row and a reconnect). How many of those tokens were cached is unknown, so
+    all are assumed to be, and lose their discount: the saving can come out
     low, never high."""
     if greeting_events:
         out = cached_input_summary(usage_dumps[greeting_events:], rates,
