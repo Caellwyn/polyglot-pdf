@@ -104,9 +104,8 @@ The schema+PDF store backing PDF fill ([pdf-filling.md](pdf-filling.md)):
 - **`GEMINI_API_KEY`** — required when `VERTEXAI=false` (AI Studio key); unused on
   the Vertex path, which is what the demo runs. A credential belongs in **Secret
   Manager**, never in a plaintext env var — but note this key is **not bound by
-  any deploy script today**: `--set-secrets` existed only in comments until bd
-  `polyglot-pdf-hvui4`, and the channel files bind `LINK_TOKEN_SECRET`
-  alone. Add it to the `[SET_SECRETS]` section of BOTH
+  any deploy script today**: the channel files bind `LINK_TOKEN_SECRET` and
+  `LIVE_1_API_KEY`, not this key. Add it to the `[SET_SECRETS]` section of BOTH
   `deploy/channels/staging.env` and `deploy/channels/demo.env` if a channel
   ever needs the AI Studio path -- the parity test requires the two secret
   lists to be identical.
@@ -313,8 +312,8 @@ The schema+PDF store backing PDF fill ([pdf-filling.md](pdf-filling.md)):
   the REPO ROOT (`Dockerfile` at the root; `backend/Dockerfile` is gone) so
   `scripts/authoring` + `scripts/bakeoff` ship in it, alongside `backend/` and
   `admin_backend/`; `.gcloudignore` keeps the Cloud Build upload lean. Needs `GEMINI_API_KEY` on the AI Studio path — which
-  no deploy script binds today (`--set-secrets` carries `LINK_TOKEN_SECRET`
-  alone); the deployed channels run Vertex, where the key is unused.
+  no deploy script binds today (`--set-secrets` carries `LINK_TOKEN_SECRET` and
+  `LIVE_1_API_KEY` only); the deployed channels run Vertex, where the key is unused.
 - **`OPTION_TRANSLATION_MODEL`** — the authoring-time option-label translation
   model (bd `polyglot-pdf-2h9j`; default `gemini-2.5-pro`, same one-off-per-form
   rationale). Read by the extraction post-pass (skippable via the extract
