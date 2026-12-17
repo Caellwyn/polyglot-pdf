@@ -517,6 +517,202 @@ class TestHaikuApiOnly:
         assert not hasattr(actor, "HaikuVertexActor")
 
 
+# -------------------------------------------------------------- GeminiActor
+class FakeGenaiClient:
+    """Stands in for genai.Client: .models.generate_content(**kw). `script` is
+    a list of strings (the response text) or Exceptions, one per call."""
+
+    def __init__(self, script, usage=None):
+        self.calls = []
+        self._script = list(script)
+        self._usage = usage or SimpleNamespace(
+            prompt_token_count=900, candidates_token_count=14,
+            thoughts_token_count=0, cached_content_token_count=300)
+        self.models = SimpleNamespace(generate_content=self._gen)
+
+    def _gen(self, **kwargs):
+        self.calls.append(kwargs)
+        item = self._script.pop(0) if self._script else self._script_last
+        self._script_last = item
+        if isinstance(item, Exception):
+            raise item
+        return SimpleNamespace(text=item, usage_metadata=self._usage)
+
+
+def _gemini(persona, client, **kw):
+    kw.setdefault("sleep", lambda s: None)
+    return actor.GeminiActor(persona, client=client, **kw)
+
+
+class TestGeminiActor:
+    def test_request_shape(self, persona):
+        k = _name_key(persona)
+        fc = FakeGenaiClient([json.dumps({"move": "answer", "field_key": k})])
+        run(_gemini(persona, fc).decide("What is your first name?", []))
+        kw = fc.calls[0]
+        assert kw["model"] == actor.GEMINI_ACTOR_MODEL
+        cfg = kw["config"]
+        assert cfg["response_mime_type"] == "application/json"
+        assert cfg["response_json_schema"] == actor.move_schema(persona.facts)
+        assert cfg["system_instruction"] == actor.build_system_prompt(persona)
+        assert cfg["temperature"] == 0
+        assert cfg["max_output_tokens"] <= 300
+        assert cfg["thinking_config"] == {"thinking_level": "MINIMAL"}
+        assert kw["contents"][0]["role"] == "user"
+        assert kw["contents"][-1]["role"] == "user"
+        assert kw["contents"][-1]["parts"] == [
+            {"text": "What is your first name?"}]
+
+    def test_history_alternates_user_model(self, persona):
+        k = _name_key(persona)
+        a = _gemini(persona, FakeGenaiClient(["{}"]))
+        hist = [{"model_text": "q1", "move": "answer", "field_key": k}]
+        req = a.build_request("is that right?", hist)
+        assert [c["role"] for c in req["contents"]] == ["user", "model", "user"]
+        assert json.loads(req["contents"][1]["parts"][0]["text"]) == {
+            "move": "answer", "field_key": k}
+
+    def test_empty_model_text_never_reaches_the_api(self, persona):
+        k = _name_key(persona)
+        a = _gemini(persona, FakeGenaiClient(["{}"]))
+        hist = [{"model_text": "", "move": "answer", "field_key": k},
+                {"model_text": None, "move": "acknowledge",
+                 "field_key": "none"}]
+        for current in ("", "   ", None):
+            for c in a.build_request(current, hist)["contents"]:
+                if c["role"] == "user":
+                    assert c["parts"][0]["text"].strip()
+        assert a.build_request("x", hist)["contents"][0]["parts"][0][
+            "text"] == "(silence)"
+
+    def test_valid_reply_parses_with_usage_and_zero_cost(self, persona):
+        k = _name_key(persona)
+        fc = FakeGenaiClient([json.dumps({"move": "spell", "field_key": k})])
+        a = _gemini(persona, fc)
+        d = run(a.decide("spell it", []))
+        assert (d.move, d.field_key) == ("spell", k)
+        assert d.valid and not d.fallback_used
+        assert d.usage == {"input": 900, "output": 14, "cache_read": 300,
+                           "cache_creation": 0}
+        assert a.estimate_cost_usd(d.usage) == 0.0
+        assert set(d.usage) == set(actor.Decision(move="x", field_key="y").usage)
+
+    @pytest.mark.parametrize("bad", [
+        "not json at all",
+        '{"move": "answer", "field_key": "off_enum_key"}',
+        '{"move": "answer", "field_key": "none"}',
+        '{"move": "dance", "field_key": "none"}',
+        '{"move": "confirm", "field_key": "none", "extra": 1}',
+        "",
+    ])
+    def test_invalid_output_falls_back_to_stub(self, persona, bad):
+        k = _name_key(persona)
+        a = _gemini(persona, FakeGenaiClient([bad]))
+        prompt = "What is your %s?" % persona.facts[k]["keywords"][0]
+        d = run(a.decide(prompt, []))
+        assert d.fallback_used is True
+        assert d.valid is False
+        assert (d.move, d.field_key) == ("answer", k)  # the stub's decision
+        assert d.usage["input"] == 900
+
+    def test_rate_limit_is_retried_then_succeeds(self, persona):
+        k = _name_key(persona)
+        good = json.dumps({"move": "answer", "field_key": k})
+        waits = []
+        fc = FakeGenaiClient([RuntimeError("429 RESOURCE_EXHAUSTED"),
+                              RuntimeError("503 UNAVAILABLE"), good])
+        a = _gemini(persona, fc, sleep=waits.append)
+        d = run(a.decide("What is your first name?", []))
+        assert d.valid and not d.fallback_used
+        assert len(fc.calls) == 3
+        assert waits == list(actor.GEMINI_RETRY_DELAYS_S[:2])
+
+    def test_retries_are_capped_then_fall_back(self, persona):
+        fc = FakeGenaiClient([RuntimeError("429 RESOURCE_EXHAUSTED")])
+        a = _gemini(persona, fc)
+        d = run(a.decide("Welcome.", []))
+        assert len(fc.calls) == 1 + len(actor.GEMINI_RETRY_DELAYS_S) == 4
+        assert d.fallback_used and d.move == "acknowledge"
+        assert "429" in d.raw["error"]
+
+    def test_other_errors_are_not_retried(self, persona):
+        fc = FakeGenaiClient([RuntimeError("400 INVALID_ARGUMENT")])
+        d = run(_gemini(persona, fc).decide("Welcome.", []))
+        assert len(fc.calls) == 1
+        assert d.fallback_used
+
+    def test_same_prompt_and_schema_as_haiku(self, persona):
+        g = _gemini(persona, FakeGenaiClient(["{}"]))
+        h = actor.HaikuActor(persona, client=FakeClient("{}"))
+        assert g.system_text == h.system_text
+        assert g.schema == h.schema
+
+
+class TestGeminiFreeKeyOnly:
+    FREE = "free-key-value"
+    BILLED = "billed-key-value"
+
+    def test_missing_free_key_raises_even_with_a_billed_key(self, persona):
+        env = {"GEMINI_API_KEY": self.BILLED}
+        with pytest.raises(RuntimeError, match="needs FREE_GEMINI_API_KEY"):
+            actor.GeminiActor(persona, env=env)
+        # the harness path (aliasing allowed) must not fall back to it either
+        with pytest.raises(RuntimeError, match="needs FREE_GEMINI_API_KEY"):
+            actor.GeminiActor(persona, env=env, strict_distinct=False)
+        with pytest.raises(RuntimeError, match="needs FREE_GEMINI_API_KEY"):
+            actor.free_gemini_key({"FREE_GEMINI_API_KEY": "  "})
+
+    def test_billed_key_is_never_chosen(self):
+        env = {"GEMINI_API_KEY": self.BILLED, "GOOGLE_API_KEY": "other",
+               "FREE_GEMINI_API_KEY": self.FREE}
+        assert actor.free_gemini_key(env) == self.FREE
+
+    @pytest.mark.parametrize("name", ["GEMINI_API_KEY", "GOOGLE_API_KEY"])
+    def test_free_key_equal_to_a_billed_variable_is_refused(self, name):
+        env = {"FREE_GEMINI_API_KEY": self.FREE, name: self.FREE}
+        with pytest.raises(RuntimeError, match="same key"):
+            actor.free_gemini_key(env)
+
+    def test_harness_alias_allowed_only_when_asked(self):
+        # enforce_free_only aliases GEMINI_API_KEY to the free key on purpose.
+        env = {"FREE_GEMINI_API_KEY": self.FREE, "GEMINI_API_KEY": self.FREE}
+        assert actor.free_gemini_key(env, strict_distinct=False) == self.FREE
+        env["GOOGLE_API_KEY"] = self.FREE
+        with pytest.raises(RuntimeError):
+            actor.free_gemini_key(env, strict_distinct=False)
+
+    def test_client_is_ai_studio_with_the_free_key(self, persona, monkeypatch):
+        seen = {}
+
+        class FakeClientCls:
+            def __init__(self, **kw):
+                seen.update(kw)
+                self.models = SimpleNamespace(generate_content=lambda **k:
+                                              SimpleNamespace(
+                                                  text="{}",
+                                                  usage_metadata=None))
+
+        import google.genai as genai
+        monkeypatch.setattr(genai, "Client", FakeClientCls)
+        env = {"GEMINI_API_KEY": self.BILLED, "FREE_GEMINI_API_KEY": self.FREE}
+        a = actor.GeminiActor(persona, env=env)
+        a._get_client()
+        assert seen == {"api_key": self.FREE, "vertexai": False}
+
+    def test_key_is_not_in_the_decision_record(self, persona):
+        fc = FakeGenaiClient([RuntimeError("boom " )])
+        a = actor.GeminiActor(persona, client=fc, sleep=lambda s: None,
+                              env={"FREE_GEMINI_API_KEY": self.FREE})
+        d = run(a.decide("Welcome.", []))
+        assert self.FREE not in json.dumps(d.raw)
+
+    def test_module_never_reads_the_billed_key(self):
+        src = Path(actor.__file__).read_text(encoding="utf-8")
+        gem = src[src.index("class GeminiActor"):]
+        assert 'environ.get("GEMINI_API_KEY")' not in gem
+        assert "AnthropicVertex" not in src
+
+
 # =========================================================================
 # Per-form personas (bd polyglot-pdf-ya4vi.1 / ya4vi.2). Nothing below names
 # a kit field id or reads form-kits/ (scar #10): ids come from the persona
