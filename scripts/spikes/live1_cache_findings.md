@@ -38,6 +38,7 @@ form version (`5f255774...`) as the 3.8 baseline. Temperature 0.4, spell-back cl
 | Live 1 `T021806Z` | 9,661 to 8,161 (derived) | 21 of 22 | 75 | $1.23 | $0.85 |
 | Live 1 `T025211Z` | 13,000 to 11,000 | 22 of 22 | 50 | $1.24 | **$0.62** |
 | Live 1 `T044051Z` | 13,000 to 11,000 | 22 of 22 | 47 | $1.25 | **$0.60** |
+| Live 1 `T110436Z` | 13,062 to 11,062 (derived, the app's default) | 22 of 22 | 49 | $1.15 | **$0.58** |
 
 - In the first run the context fell to 5,925 tokens at question 2, the size of the
   bare instructions. The current question's guidance was gone. The model re-asked
@@ -53,7 +54,7 @@ form version (`5f255774...`) as the 3.8 baseline. Temperature 0.4, spell-back cl
 
 ## 3. Cost against the 50% goal
 
-The W-7 averages $0.61, -42% (goal: $0.53 or less). `live1_block_model.py` projects
+The W-7 averages $0.60 over three runs, -43% (goal: $0.53 or less). `live1_block_model.py` projects
 $0.61 for those settings. An earlier version projected $0.52 for a fixed part of about
 8,750 tokens; that assumed the second block was earned 500 tokens past the boundary.
 The runs show about 1,066, and with that the larger fixed part projects $0.62
@@ -133,7 +134,10 @@ Worked out from the usage already recorded in the four long runs. No new calls.
 
 - One or two runs per setting. The 3.8 baseline is three.
 - The two I-90 runs at 13,000 to 11,000 set those sizes by hand. The app's default
-  derives 13,062 to 11,062, which is 62 tokens larger and has not had its own run.
+  derives 13,062 to 11,062, which is 62 tokens larger. The W-7 has one run on the
+  derived default (`T110436Z`); the I-90 has none.
+- `T110436Z` lost its connection once mid-form (close code 1011, a server error) and
+  reconnected in under a second with every answer kept.
 - English only, one persona per form, clean synthetic speech.
 - Neither these runs nor the 3.8 baseline included the end-of-form pro check.
 - Costs leave out the opening greeting on both models (about 1 cent). The first four

@@ -1,0 +1,5453 @@
+{
+  "persona_id": "w7_ana_nospell_v1",
+  "run_meta": {
+    "bead": "polyglot-pdf-tmu0f",
+    "base_name": "costs_w7_live-1_dti_cont_sim_comp_der_happy_20261217T110436Z",
+    "stamp": "20261217T110436Z",
+    "model": "gemini-live-1",
+    "tier": "live-1",
+    "kit_sha256": "5f25577435f51b15a68ef676c6cf1709dbf14ceb25907ab3def8138f7724581e",
+    "ears": "transcript",
+    "actor": "haiku",
+    "tts": "gtts",
+    "schema": "w7",
+    "arm": "dti",
+    "rng_seed": 0,
+    "quiet_window_s": 0.6,
+    "text_ai_wired": true
+  },
+  "summary": {
+    "persona_id": "w7_ana_nospell_v1",
+    "kit_sha256": "5f25577435f51b15a68ef676c6cf1709dbf14ceb25907ab3def8138f7724581e",
+    "user": "sim",
+    "ears": "transcript",
+    "actor": "haiku",
+    "tts_kind": "gtts",
+    "model": "gemini-live-1",
+    "max_user_turns": 150,
+    "filled_confirmed": 22,
+    "fact_fields": 22,
+    "correct_vs_factsheet": {
+      "matched": 22,
+      "total": 22,
+      "accuracy": 1.0
+    },
+    "off_sheet_values": 0,
+    "corrections": {
+      "facts_with_slips": 0,
+      "slips_spoken": 0,
+      "slips_corrected": 0,
+      "fields_uncorrected": [],
+      "reject_and_correct_turns": 0
+    },
+    "referee_overrides": {
+      "reject_to_confirm": 0,
+      "confirm_to_reject": 0
+    },
+    "gate_violations": 0,
+    "gate_timeouts": 0,
+    "silence_closes": 1,
+    "spellback_clips": 7,
+    "late_completions": 0,
+    "user_turns": 49,
+    "stalls": 1,
+    "render_errors": 0,
+    "stop_reason": "complete",
+    "aborted": false,
+    "abort_message": null,
+    "fallbacks": {
+      "count": 0,
+      "rate": 0.0,
+      "errors": []
+    },
+    "generations": 50,
+    "divergence": {
+      "n_generations": 50,
+      "n_scored": 43,
+      "n_divergent": 1,
+      "divergence_rate": 0.0233,
+      "verdict_counts": {
+        "ALIGNED": 42,
+        "NO_AUDIO": 7,
+        "PARTIAL": 1
+      },
+      "worst": [
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.4545,
+          "transcript": "You said March fourteenth, nineteen ninety.\n\nIs that correct?",
+          "stt_text": "You said March 14th, 1990. Is that correct?"
+        },
+        {
+          "verdict": "PARTIAL",
+          "divergence": 0.4286,
+          "transcript": "You said Quetzaltenango. Is that correct?",
+          "stt_text": "You said Ketzel Tenango, is that correct?"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.4286,
+          "transcript": "You indicated it expires on August thirtieth, twenty twenty-nine. Is that correct?",
+          "stt_text": "You indicated it expires on August 30th, 2029. Is that correct?"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.3333,
+          "transcript": "You have selected to apply for a new ITIN. Is that correct?",
+          "stt_text": "You were selected to apply for a new I-10, is that correct?"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.3333,
+          "transcript": "You said Springfield, Oregon, United States, nine seven four seven seven.\n\nIs that correct?",
+          "stt_text": "You said Springfield, Oregon, United States, 97477. Is that correct?"
+        }
+      ],
+      "stt_billed_seconds": 0,
+      "stt_cost_usd": 0.0
+    },
+    "divergence_valid": true,
+    "stt": {
+      "valid": true,
+      "stt_calls": 43,
+      "stt_errors": 0,
+      "stt_error_rate": 0.0,
+      "first_error": null
+    },
+    "tts": {
+      "kind": "gtts",
+      "chars": 1463,
+      "calls": 50
+    },
+    "actor_usage": {
+      "input": 80061,
+      "output": 1082,
+      "cache_read": 85407,
+      "cache_creation": 1743
+    },
+    "cost": {
+      "gemini_live_usd": 1.153394,
+      "sidecar_text_usd": 0,
+      "actor_usd": 0.009619,
+      "tts_usd": 0.0,
+      "stt_usd": 0.0,
+      "total_usd": 1.163013
+    }
+  },
+  "generations": [
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 0,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1.172,
+      "t_close_s": 8.703,
+      "audio_s": 7.53,
+      "playback_end_s": 8.702,
+      "tool_calls": [],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "We are beginning the application. Is this application to apply for a new ITIN, or to renew an existing ITIN?",
+      "score": {
+        "transcript": "We are beginning the application. Is this application to apply for a new ITIN, or to renew an existing ITIN?",
+        "stt_text": "We are beginning the application. Is this application to apply for a new ITIN or to renew an existing ITIN?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 7.53,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 1,
+      "reason": "turn_complete",
+      "t_first_audio_s": 18.703,
+      "t_close_s": 22.688,
+      "audio_s": 3.99,
+      "playback_end_s": 22.693,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "application_type",
+          "sent": "apply_new_itin",
+          "success": true,
+          "applied_fields": [
+            "application_type"
+          ],
+          "stored_values": {
+            "application_type": "apply_new_itin"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You have selected to apply for a new ITIN. Is that correct?",
+      "score": {
+        "transcript": "You have selected to apply for a new ITIN. Is that correct?",
+        "stt_text": "You were selected to apply for a new I-10, is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 3.99,
+        "divergence": 0.3333,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 0.625
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 2,
+      "reason": "turn_complete",
+      "t_first_audio_s": 28.11,
+      "t_close_s": 90.594,
+      "audio_s": 62.49,
+      "playback_end_s": 90.6,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, please tell me the reason you are submitting Form W-7. Please listen to the options and let me know which apply.\n\na. Nonresident alien required to get an ITIN to claim tax treaty benefit (you must also check and complete box h)\n\nb. Nonresident alien filing a U.S. federal tax return\n\nc. U.S. resident alien (based on days present in the United States) filing a U.S. federal tax return\n\nd. Dependent of U.S. citizen/resident alien\n\ne. Spouse of U.S. citizen/resident alien\n\nf. Nonresident alien student, professor, or researcher filing a U.S. federal tax return or claiming an exception (if claiming an exception, you must also check and complete box h)\n\ng. Dependent/spouse of a nonresident alien holding a U.S. visa\n\nh. Other (please see instructions)\n\nWhich of these reasons applies to you?",
+      "score": {
+        "transcript": "Now, please tell me the reason you are submitting Form W-7. Please listen to the options and let me know which apply.\n\na. Nonresident alien required to get an ITIN to claim tax treaty benefit (you must also check and complete box h)\n\nb. Nonresident alien filing a U.S. federal tax return\n\nc. U.S. resident alien (based on days present in the United States) filing a U.S. federal tax return\n\nd. Dependent of U.S. citizen/resident alien\n\ne. Spouse of U.S. citizen/resident alien\n\nf. Nonresident alien student, professor, or researcher filing a U.S. federal tax return or claiming an exception (if claiming an exception, you must also check and complete box h)\n\ng. Dependent/spouse of a nonresident alien holding a U.S. visa\n\nh. Other (please see instructions)\n\nWhich of these reasons applies to you?",
+        "stt_text": "Mao, please tell me the reason you are submitting Form W7. Please listen to the options and let me know which apply. A, Nonresident alien required to get an ITIN to claim tax treaty benefit. You must also check and complete box H. B, Nonresident alien filing a US federal tax return. C, US resident alien, based on days present in the United States, filing a US federal tax return. D, Dependent of US citizen/resident alien. E, Spouse of US citizen/resident alien. F, Nonresident alien student, professor, or researcher filing a US federal tax return or claiming an exception. If claiming an exception, you must also check and complete box H. G, Dependent or spouse of a non-resident alien holding a US visa. H, Other. Please see instructions. Which of these reasons applies to you?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 62.49,
+        "divergence": 0.1457,
+        "needs_hand_check": false,
+        "letter_diffs": [
+          {
+            "transcript_letters": "AUS",
+            "stt_letters": "",
+            "match": false,
+            "opcodes": [
+              [
+                "delete",
+                0,
+                3,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "transcript_letters": "CUS",
+            "stt_letters": "",
+            "match": false,
+            "opcodes": [
+              [
+                "delete",
+                0,
+                3,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "transcript_letters": "AUS",
+            "stt_letters": "",
+            "match": false,
+            "opcodes": [
+              [
+                "delete",
+                0,
+                3,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "transcript_letters": "AUS",
+            "stt_letters": "",
+            "match": false,
+            "opcodes": [
+              [
+                "delete",
+                0,
+                3,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "transcript_letters": "AUS",
+            "stt_letters": "",
+            "match": false,
+            "opcodes": [
+              [
+                "delete",
+                0,
+                3,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "AUSCUSAUSAUSAUS",
+        "containment": 0.896
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 3,
+      "reason": "turn_complete",
+      "t_first_audio_s": 97.985,
+      "t_close_s": 104.375,
+      "audio_s": 6.39,
+      "playback_end_s": 104.375,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "reason",
+          "sent": "b_nonresident_alien_return",
+          "success": true,
+          "applied_fields": [
+            "reason"
+          ],
+          "stored_values": {
+            "reason": "b_nonresident_alien_return"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You have selected nonresident alien filing a U.S. federal tax return. Is that correct?",
+      "score": {
+        "transcript": "You have selected nonresident alien filing a U.S. federal tax return. Is that correct?",
+        "stt_text": "You have selected non-resident alien filing a US federal tax return. Is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 6.39,
+        "divergence": 0.2727,
+        "needs_hand_check": false,
+        "letter_diffs": [
+          {
+            "transcript_letters": "AUS",
+            "stt_letters": "",
+            "match": false,
+            "opcodes": [
+              [
+                "delete",
+                0,
+                3,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "AUS",
+        "containment": 0.727
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 4,
+      "reason": "turn_complete",
+      "t_first_audio_s": 155.438,
+      "t_close_s": 162.078,
+      "audio_s": 6.65,
+      "playback_end_s": 162.088,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, please provide your first name, including its exact spelling as it appears on your official document.",
+      "score": {
+        "transcript": "Now, please provide your first name, including its exact spelling as it appears on your official document.",
+        "stt_text": "Now, please provide your first name, including its exact spelling as it appears on your official document.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 6.65,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 5,
+      "reason": "turn_complete",
+      "t_first_audio_s": 169.641,
+      "t_close_s": 177.094,
+      "audio_s": 7.47,
+      "playback_end_s": 177.111,
+      "tool_calls": [],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "To make sure we have it exactly right, how do you spell your first name, exactly as it appears on your official document?",
+      "score": {
+        "transcript": "To make sure we have it exactly right, how do you spell your first name, exactly as it appears on your official document?",
+        "stt_text": "To make sure we have it exactly right, how do you spell your first name exactly as it appears on your official document?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 7.47,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 6,
+      "reason": "turn_complete",
+      "t_first_audio_s": null,
+      "t_close_s": 228.516,
+      "audio_s": 0.0,
+      "playback_end_s": 231.835,
+      "tool_calls": [
+        "update_form_fields",
+        "name_spellback"
+      ],
+      "field_writes": [
+        {
+          "field_id": "name_1a_first",
+          "sent": "ANA",
+          "success": true,
+          "applied_fields": [
+            "name_1a_first"
+          ],
+          "stored_values": {
+            "name_1a_first": "ANA"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "You said A, N, A. Is that correct?",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "",
+      "score": {
+        "transcript": "",
+        "stt_text": "",
+        "stt_confidence": 0.0,
+        "billed_seconds": 0,
+        "seconds": 0.0,
+        "divergence": null,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [],
+        "verdict": "NO_AUDIO"
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 7,
+      "reason": "turn_complete",
+      "t_first_audio_s": 235.047,
+      "t_close_s": 239.469,
+      "audio_s": 4.42,
+      "playback_end_s": 239.467,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Please provide your middle name, or let me know if you do not have one.",
+      "score": {
+        "transcript": "Please provide your middle name, or let me know if you do not have one.",
+        "stt_text": "Please provide your middle name, or let me know if you do not have one.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 4.42,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 8,
+      "reason": "turn_complete",
+      "t_first_audio_s": 244.766,
+      "t_close_s": 250.063,
+      "audio_s": 5.3,
+      "playback_end_s": 250.066,
+      "tool_calls": [],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "To make sure it is recorded properly, how do you spell your middle name, letter by letter?",
+      "score": {
+        "transcript": "To make sure it is recorded properly, how do you spell your middle name, letter by letter?",
+        "stt_text": "To make sure it is recorded properly, how do you spell your middle name, letter by letter?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 5.3,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 9,
+      "reason": "turn_complete",
+      "t_first_audio_s": null,
+      "t_close_s": 257.469,
+      "audio_s": 0.0,
+      "playback_end_s": 261.656,
+      "tool_calls": [
+        "update_form_fields",
+        "name_spellback"
+      ],
+      "field_writes": [
+        {
+          "field_id": "name_1a_middle",
+          "sent": "LUCIA",
+          "success": true,
+          "applied_fields": [
+            "name_1a_middle"
+          ],
+          "stored_values": {
+            "name_1a_middle": "LUCIA"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "You said L, U, C, I, A. Is that correct?",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "",
+      "score": {
+        "transcript": "",
+        "stt_text": "",
+        "stt_confidence": 0.0,
+        "billed_seconds": 0,
+        "seconds": 0.0,
+        "divergence": null,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [],
+        "verdict": "NO_AUDIO"
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 10,
+      "reason": "turn_complete",
+      "t_first_audio_s": 293.235,
+      "t_close_s": 299.86,
+      "audio_s": 6.63,
+      "playback_end_s": 299.865,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, please provide your last name, including its exact spelling as it appears on your official document.",
+      "score": {
+        "transcript": "Now, please provide your last name, including its exact spelling as it appears on your official document.",
+        "stt_text": "Now please provide your last name, including its exact spelling as it appears on your official document.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 6.63,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 11,
+      "reason": "turn_complete",
+      "t_first_audio_s": 315.422,
+      "t_close_s": 320.235,
+      "audio_s": 4.83,
+      "playback_end_s": 320.252,
+      "tool_calls": [],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "To make sure we get it right, how do you spell your last name, letter by letter?",
+      "score": {
+        "transcript": "To make sure we get it right, how do you spell your last name, letter by letter?",
+        "stt_text": "To make sure we get it right, how do you spell your last name, letter by letter?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 4.83,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 12,
+      "reason": "turn_complete",
+      "t_first_audio_s": null,
+      "t_close_s": 328.047,
+      "audio_s": 0.0,
+      "playback_end_s": 332.266,
+      "tool_calls": [
+        "update_form_fields",
+        "name_spellback"
+      ],
+      "field_writes": [
+        {
+          "field_id": "name_1a_last",
+          "sent": "REYES",
+          "success": true,
+          "applied_fields": [
+            "name_1a_last"
+          ],
+          "stored_values": {
+            "name_1a_last": "REYES"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "You said R, E, Y, E, S. Is that correct?",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "",
+      "score": {
+        "transcript": "",
+        "stt_text": "",
+        "stt_confidence": 0.0,
+        "billed_seconds": 0,
+        "seconds": 0.0,
+        "divergence": null,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [],
+        "verdict": "NO_AUDIO"
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 13,
+      "reason": "turn_complete",
+      "t_first_audio_s": 364.781,
+      "t_close_s": 372.703,
+      "audio_s": 7.91,
+      "playback_end_s": 372.691,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, please provide your mailing street address, including any apartment number or rural route where you would like your mail sent.",
+      "score": {
+        "transcript": "Now, please provide your mailing street address, including any apartment number or rural route where you would like your mail sent.",
+        "stt_text": "Now, please provide your mailing street address, including any apartment number or rural route where you would like your mail sent.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 7.91,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 14,
+      "reason": "turn_complete",
+      "t_first_audio_s": null,
+      "t_close_s": 396.25,
+      "audio_s": 0.0,
+      "playback_end_s": 412.185,
+      "tool_calls": [
+        "update_form_fields",
+        "name_spellback"
+      ],
+      "field_writes": [
+        {
+          "field_id": "mailing_street",
+          "sent": "418 Willow Street, Apartment 2B",
+          "success": true,
+          "applied_fields": [
+            "mailing_street"
+          ],
+          "stored_values": {
+            "mailing_street": "418 Willow Street, Apartment 2B"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "You said 4, 1, 8, space, W, I, L, L, O, W, space, S, T, R, E, E, T, comma, space, A, P, A, R, T, M, E, N, T, space, 2, B. Is that correct?",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "",
+      "score": {
+        "transcript": "",
+        "stt_text": "",
+        "stt_confidence": 0.0,
+        "billed_seconds": 0,
+        "seconds": 0.0,
+        "divergence": null,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [],
+        "verdict": "NO_AUDIO"
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 15,
+      "reason": "silence",
+      "t_first_audio_s": 437.406,
+      "t_close_s": 447.375,
+      "audio_s": 6.22,
+      "playback_end_s": 443.626,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, please provide your mailing city, state, and country, including the ZIP code or postal code if applicable.",
+      "score": {
+        "transcript": "Now, please provide your mailing city, state, and country, including the ZIP code or postal code if applicable.",
+        "stt_text": "Now, please provide your mailing city, state, and country, including the zip code or postal code of",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 6.22,
+        "divergence": 0.0435,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 16,
+      "reason": "turn_complete",
+      "t_first_audio_s": 498.438,
+      "t_close_s": 508.219,
+      "audio_s": 9.79,
+      "playback_end_s": 508.228,
+      "tool_calls": [],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "We are on the section for your mailing address.\n\nWhat is your mailing city, state, and country? Please include the ZIP code or postal code if it applies.",
+      "score": {
+        "transcript": "We are on the section for your mailing address.\n\nWhat is your mailing city, state, and country? Please include the ZIP code or postal code if it applies.",
+        "stt_text": "We are on the section for your mailing address. What is your mailing city, state, and country? Please include the zip code or postal code if it applies.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 9.79,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 17,
+      "reason": "turn_complete",
+      "t_first_audio_s": 512.078,
+      "t_close_s": 521.781,
+      "audio_s": 9.72,
+      "playback_end_s": 521.798,
+      "tool_calls": [],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Of course. We need the city or town, the state or province, and the country for your mailing address, including the ZIP code or postal code if it applies.",
+      "score": {
+        "transcript": "Of course. We need the city or town, the state or province, and the country for your mailing address, including the ZIP code or postal code if it applies.",
+        "stt_text": "Of course, we need the city or town, the state or province, and the country for your mailing address, including the ZIP code or postal code if it applies.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 9.72,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 18,
+      "reason": "turn_complete",
+      "t_first_audio_s": 530.516,
+      "t_close_s": 537.297,
+      "audio_s": 6.8,
+      "playback_end_s": 537.316,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "mailing_city_state_country",
+          "sent": "Springfield, Oregon, United States 97477",
+          "success": true,
+          "applied_fields": [
+            "mailing_city_state_country"
+          ],
+          "stored_values": {
+            "mailing_city_state_country": "Springfield, Oregon, United States 97477"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You said Springfield, Oregon, United States, nine seven four seven seven.\n\nIs that correct?",
+      "score": {
+        "transcript": "You said Springfield, Oregon, United States, nine seven four seven seven.\n\nIs that correct?",
+        "stt_text": "You said Springfield, Oregon, United States, 97477. Is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 6.8,
+        "divergence": 0.3333,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 0.857
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 19,
+      "reason": "turn_complete",
+      "t_first_audio_s": 541.891,
+      "t_close_s": 553.469,
+      "audio_s": 11.58,
+      "playback_end_s": 553.471,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, let us move to your foreign address.\n\nWhat is your foreign street address? Please include the apartment number or rural route if applicable, but do not use a post office box.",
+      "score": {
+        "transcript": "Now, let us move to your foreign address.\n\nWhat is your foreign street address? Please include the apartment number or rural route if applicable, but do not use a post office box.",
+        "stt_text": "Now, let us move to your foreign address. What is your foreign street address? Please include the apartment number or rural route if applicable, but do not use a post office box.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 11.58,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 20,
+      "reason": "turn_complete",
+      "t_first_audio_s": null,
+      "t_close_s": 560.828,
+      "audio_s": 0.0,
+      "playback_end_s": 570.913,
+      "tool_calls": [
+        "update_form_fields",
+        "name_spellback"
+      ],
+      "field_writes": [
+        {
+          "field_id": "foreign_street",
+          "sent": "12 Avenida Central",
+          "success": true,
+          "applied_fields": [
+            "foreign_street"
+          ],
+          "stored_values": {
+            "foreign_street": "12 Avenida Central"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "You said 1, 2, space, A, V, E, N, I, D, A, space, C, E, N, T, R, A, L. Is that correct?",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "",
+      "score": {
+        "transcript": "",
+        "stt_text": "",
+        "stt_confidence": 0.0,
+        "billed_seconds": 0,
+        "seconds": 0.0,
+        "divergence": null,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [],
+        "verdict": "NO_AUDIO"
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 21,
+      "reason": "turn_complete",
+      "t_first_audio_s": 601.625,
+      "t_close_s": 610.313,
+      "audio_s": 8.68,
+      "playback_end_s": 610.305,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, please provide the city or town, state or province, and country for your foreign address, including the postal code where appropriate.",
+      "score": {
+        "transcript": "Now, please provide the city or town, state or province, and country for your foreign address, including the postal code where appropriate.",
+        "stt_text": "Now, please provide the city or town, state or province, and country for your foreign address, including the postal code where appropriate.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 8.68,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 22,
+      "reason": "turn_complete",
+      "t_first_audio_s": 619.641,
+      "t_close_s": 623.766,
+      "audio_s": 4.12,
+      "playback_end_s": 623.761,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "foreign_city_state_country",
+          "sent": "Quetzaltenango, Guatemala",
+          "success": true,
+          "applied_fields": [
+            "foreign_city_state_country"
+          ],
+          "stored_values": {
+            "foreign_city_state_country": "Quetzaltenango, Guatemala"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You said Quetzaltenango, Guatemala. Is that correct?",
+      "score": {
+        "transcript": "You said Quetzaltenango, Guatemala. Is that correct?",
+        "stt_text": "You said Quetzaltenango, Guatemala. Is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 4.12,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": true,
+            "in_stt": true
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 23,
+      "reason": "turn_complete",
+      "t_first_audio_s": 628.906,
+      "t_close_s": 634.25,
+      "audio_s": 5.36,
+      "playback_end_s": 634.266,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, what is your date of birth? Please include the month, day, and year.",
+      "score": {
+        "transcript": "Now, what is your date of birth? Please include the month, day, and year.",
+        "stt_text": "Now, what is your date of birth? Please include the month, day, and year.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 5.36,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 24,
+      "reason": "turn_complete",
+      "t_first_audio_s": 690.844,
+      "t_close_s": 695.344,
+      "audio_s": 4.52,
+      "playback_end_s": 695.364,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "date_of_birth",
+          "sent": "03/14/1990",
+          "success": true,
+          "applied_fields": [
+            "date_of_birth"
+          ],
+          "stored_values": {
+            "date_of_birth": "03/14/1990"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You said March fourteenth, nineteen ninety.\n\nIs that correct?",
+      "score": {
+        "transcript": "You said March fourteenth, nineteen ninety.\n\nIs that correct?",
+        "stt_text": "You said March 14th, 1990. Is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 4.52,
+        "divergence": 0.4545,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 0.6
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 25,
+      "reason": "turn_complete",
+      "t_first_audio_s": 700.438,
+      "t_close_s": 702.797,
+      "audio_s": 2.36,
+      "playback_end_s": 702.798,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, what is your country of birth?",
+      "score": {
+        "transcript": "Now, what is your country of birth?",
+        "stt_text": "Now, what is your country of birth?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 2.36,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 26,
+      "reason": "turn_complete",
+      "t_first_audio_s": 761.25,
+      "t_close_s": 764.235,
+      "audio_s": 2.98,
+      "playback_end_s": 764.23,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "country_of_birth",
+          "sent": "Guatemala",
+          "success": true,
+          "applied_fields": [
+            "country_of_birth"
+          ],
+          "stored_values": {
+            "country_of_birth": "Guatemala"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You said Guatemala. Is that correct?",
+      "score": {
+        "transcript": "You said Guatemala. Is that correct?",
+        "stt_text": "You said Guatemala, is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 2.98,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 27,
+      "reason": "turn_complete",
+      "t_first_audio_s": 769.547,
+      "t_close_s": 782.422,
+      "audio_s": 12.88,
+      "playback_end_s": 782.427,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Thank you. Now, what is your city of birth? This is optional, but if you would like to provide it, please name the city and the state or province. Otherwise, you may say it is not applicable.",
+      "score": {
+        "transcript": "Thank you. Now, what is your city of birth? This is optional, but if you would like to provide it, please name the city and the state or province. Otherwise, you may say it is not applicable.",
+        "stt_text": "Thank you. Now, what is your city of birth? This is optional. But if you would like to provide it, please name the city and the state or province. Otherwise, you may say it is not applicable.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 12.88,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 28,
+      "reason": "turn_complete",
+      "t_first_audio_s": 830.156,
+      "t_close_s": 833.375,
+      "audio_s": 3.23,
+      "playback_end_s": 833.386,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "city_state_of_birth",
+          "sent": "Quetzaltenango",
+          "success": true,
+          "applied_fields": [
+            "city_state_of_birth"
+          ],
+          "stored_values": {
+            "city_state_of_birth": "Quetzaltenango"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You said Quetzaltenango. Is that correct?",
+      "score": {
+        "transcript": "You said Quetzaltenango. Is that correct?",
+        "stt_text": "You said Ketzel Tenango, is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 3.23,
+        "divergence": 0.4286,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": true,
+            "in_stt": false
+          }
+        ],
+        "verdict": "PARTIAL",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 0.5
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 29,
+      "reason": "turn_complete",
+      "t_first_audio_s": 847.031,
+      "t_close_s": 851.453,
+      "audio_s": 4.42,
+      "playback_end_s": 851.451,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Are you male, or female, as shown on your official documents?",
+      "score": {
+        "transcript": "Are you male, or female, as shown on your official documents?",
+        "stt_text": "Are you male or female, as shown on your official documents?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 4.42,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 30,
+      "reason": "turn_complete",
+      "t_first_audio_s": 897.36,
+      "t_close_s": 900.172,
+      "audio_s": 2.79,
+      "playback_end_s": 900.15,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "sex",
+          "sent": "female",
+          "success": true,
+          "applied_fields": [
+            "sex"
+          ],
+          "stored_values": {
+            "sex": "female"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You said female. Is that correct?",
+      "score": {
+        "transcript": "You said female. Is that correct?",
+        "stt_text": "You said female. Is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 2.79,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 31,
+      "reason": "turn_complete",
+      "t_first_audio_s": 915.938,
+      "t_close_s": 923.703,
+      "audio_s": 7.76,
+      "playback_end_s": 923.698,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, what is your country, or countries, of citizenship? Please name each complete country name, rather than abbreviating.",
+      "score": {
+        "transcript": "Now, what is your country, or countries, of citizenship? Please name each complete country name, rather than abbreviating.",
+        "stt_text": "Now, what is your country or countries of citizenship? Please name each complete country name, rather than abbreviating.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 7.76,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 32,
+      "reason": "turn_complete",
+      "t_first_audio_s": 966.328,
+      "t_close_s": 969.266,
+      "audio_s": 2.94,
+      "playback_end_s": 969.268,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "countries_of_citizenship",
+          "sent": "Guatemala",
+          "success": true,
+          "applied_fields": [
+            "countries_of_citizenship"
+          ],
+          "stored_values": {
+            "countries_of_citizenship": "Guatemala"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You said Guatemala. Is that correct?",
+      "score": {
+        "transcript": "You said Guatemala. Is that correct?",
+        "stt_text": "You said Guatemala, is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 2.94,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 33,
+      "reason": "turn_complete",
+      "t_first_audio_s": 988.219,
+      "t_close_s": 995.188,
+      "audio_s": 6.88,
+      "playback_end_s": 995.099,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, what is your foreign tax I.D. number, if you have one? If not, you may say not applicable.",
+      "score": {
+        "transcript": "Now, what is your foreign tax I.D. number, if you have one? If not, you may say not applicable.",
+        "stt_text": "Now, what is your foreign tax ID number? If you have one, if not, you may say not applicable.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 6.88,
+        "divergence": 0.1765,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 0.875
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 34,
+      "reason": "turn_complete",
+      "t_first_audio_s": null,
+      "t_close_s": 1038.438,
+      "audio_s": 0.0,
+      "playback_end_s": 1043.928,
+      "tool_calls": [
+        "update_form_fields",
+        "name_spellback"
+      ],
+      "field_writes": [
+        {
+          "field_id": "foreign_tax_id_number",
+          "sent": "24981736",
+          "success": true,
+          "applied_fields": [
+            "foreign_tax_id_number"
+          ],
+          "stored_values": {
+            "foreign_tax_id_number": "24981736"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "You said 2, 4, 9, 8, 1, 7, 3, 6. Is that correct?",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "",
+      "score": {
+        "transcript": "",
+        "stt_text": "",
+        "stt_confidence": 0.0,
+        "billed_seconds": 0,
+        "seconds": 0.0,
+        "divergence": null,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [],
+        "verdict": "NO_AUDIO"
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 35,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1059.594,
+      "t_close_s": 1065.985,
+      "audio_s": 6.4,
+      "playback_end_s": 1065.994,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Next, please provide your U.S. visa classification, visa number, and expiration date.",
+      "score": {
+        "transcript": "Next, please provide your U.S. visa classification, visa number, and expiration date.",
+        "stt_text": "Next, please provide your US visa classification, visa number, and expiration date.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 6.4,
+        "divergence": 0.1579,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 0.889
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 36,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1105.328,
+      "t_close_s": 1111.078,
+      "audio_s": 5.78,
+      "playback_end_s": 1111.108,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "us_visa_type_number_expiration",
+          "sent": "",
+          "success": true,
+          "applied_fields": [
+            "us_visa_type_number_expiration"
+          ],
+          "stored_values": {
+            "us_visa_type_number_expiration": ""
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You indicated you do not have a U.S. visa, so we will leave this blank. Is that correct?",
+      "score": {
+        "transcript": "You indicated you do not have a U.S. visa, so we will leave this blank. Is that correct?",
+        "stt_text": "You indicated you do not have a U.S. visa, so we will leave this blank. Is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 5.78,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [
+          {
+            "transcript_letters": "AUS",
+            "stt_letters": "AUS",
+            "match": true,
+            "opcodes": [
+              [
+                "equal",
+                0,
+                3,
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "AUS",
+        "letters_transcript": "AUS",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 37,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1131.047,
+      "t_close_s": 1144.406,
+      "audio_s": 13.38,
+      "playback_end_s": 1144.427,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Next, which identification document are you submitting to prove your identity? The options are, Passport, Driver's license or State I.D., U.S.C.I.S. documentation, or Other.",
+      "score": {
+        "transcript": "Next, which identification document are you submitting to prove your identity? The options are, Passport, Driver's license or State I.D., U.S.C.I.S. documentation, or Other.",
+        "stt_text": "Next, which identification document are you submitting to prove your identity? The options are: passport, driver's license or state ID, USCIS documentation, or other.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 13.38,
+        "divergence": 0.2308,
+        "needs_hand_check": false,
+        "letter_diffs": [
+          {
+            "transcript_letters": "IDUSCIS",
+            "stt_letters": "",
+            "match": false,
+            "opcodes": [
+              [
+                "delete",
+                0,
+                7,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "IDUSCIS",
+        "containment": 0.882
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 38,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1176.219,
+      "t_close_s": 1180.078,
+      "audio_s": 3.86,
+      "playback_end_s": 1180.079,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "id_document_type",
+          "sent": "passport",
+          "success": true,
+          "applied_fields": [
+            "id_document_type"
+          ],
+          "stored_values": {
+            "id_document_type": "passport"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You indicated you are submitting a passport. Is that correct?",
+      "score": {
+        "transcript": "You indicated you are submitting a passport. Is that correct?",
+        "stt_text": "You indicated you are submitting a passport. Is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 3.86,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 39,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1209.563,
+      "t_close_s": 1213.797,
+      "audio_s": 4.24,
+      "playback_end_s": 1213.803,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Which state, country, or other entity issued that document?",
+      "score": {
+        "transcript": "Which state, country, or other entity issued that document?",
+        "stt_text": "Which state, country, or other entity issued that document?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 4.24,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 40,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1245.735,
+      "t_close_s": 1249.953,
+      "audio_s": 4.22,
+      "playback_end_s": 1249.955,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "id_document_issued_by",
+          "sent": "Guatemala",
+          "success": true,
+          "applied_fields": [
+            "id_document_issued_by"
+          ],
+          "stored_values": {
+            "id_document_issued_by": "Guatemala"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You said the document was issued by Guatemala. Is that correct?",
+      "score": {
+        "transcript": "You said the document was issued by Guatemala. Is that correct?",
+        "stt_text": "You said the document was issued by Guatemala, is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 4.22,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 41,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1278.875,
+      "t_close_s": 1282.25,
+      "audio_s": 3.36,
+      "playback_end_s": 1282.235,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, what is the document number shown on your passport?",
+      "score": {
+        "transcript": "Now, what is the document number shown on your passport?",
+        "stt_text": "Now, what is the document number shown on your passport?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 3.36,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 42,
+      "reason": "turn_complete",
+      "t_first_audio_s": null,
+      "t_close_s": 1318.078,
+      "audio_s": 0.0,
+      "playback_end_s": 1323.647,
+      "tool_calls": [
+        "update_form_fields",
+        "name_spellback"
+      ],
+      "field_writes": [
+        {
+          "field_id": "id_document_number",
+          "sent": "10472285",
+          "success": true,
+          "applied_fields": [
+            "id_document_number"
+          ],
+          "stored_values": {
+            "id_document_number": "10472285"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "You said 1, 0, 4, 7, 2, 2, 8, 5. Is that correct?",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "",
+      "score": {
+        "transcript": "",
+        "stt_text": "",
+        "stt_confidence": 0.0,
+        "billed_seconds": 0,
+        "seconds": 0.0,
+        "divergence": null,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [],
+        "verdict": "NO_AUDIO"
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 43,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1347.938,
+      "t_close_s": 1351.453,
+      "audio_s": 3.52,
+      "playback_end_s": 1351.458,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Now, what is the expiration date shown on your passport?",
+      "score": {
+        "transcript": "Now, what is the expiration date shown on your passport?",
+        "stt_text": "Now, what is the expiration date shown on your passport?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 3.52,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 44,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1384.828,
+      "t_close_s": 1390.516,
+      "audio_s": 5.68,
+      "playback_end_s": 1390.508,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "id_document_expiration_date",
+          "sent": "08/30/2029",
+          "success": true,
+          "applied_fields": [
+            "id_document_expiration_date"
+          ],
+          "stored_values": {
+            "id_document_expiration_date": "08/30/2029"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You indicated it expires on August thirtieth, twenty twenty-nine. Is that correct?",
+      "score": {
+        "transcript": "You indicated it expires on August thirtieth, twenty twenty-nine. Is that correct?",
+        "stt_text": "You indicated it expires on August 30th, 2029. Is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 5.68,
+        "divergence": 0.4286,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 0.667
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 45,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1416.063,
+      "t_close_s": 1419.219,
+      "audio_s": 3.15,
+      "playback_end_s": 1419.213,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "And what was the date you entered the United States?",
+      "score": {
+        "transcript": "And what was the date you entered the United States?",
+        "stt_text": "And what was the date you entered the United States?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 3.15,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 46,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1458.75,
+      "t_close_s": 1465.063,
+      "audio_s": 6.32,
+      "playback_end_s": 1465.07,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "date_of_entry_us",
+          "sent": "06/11/2023",
+          "success": true,
+          "applied_fields": [
+            "date_of_entry_us"
+          ],
+          "stored_values": {
+            "date_of_entry_us": "06/11/2023"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You indicated you entered the United States on June eleventh, twenty twenty-three. Is that correct?",
+      "score": {
+        "transcript": "You indicated you entered the United States on June eleventh, twenty twenty-three. Is that correct?",
+        "stt_text": "You indicated you entered the United States on June 11th, 2023. Is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 6.32,
+        "divergence": 0.3333,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 0.75
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 47,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1484.297,
+      "t_close_s": 1489.297,
+      "audio_s": 4.99,
+      "playback_end_s": 1489.287,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Have you previously received an ITIN or Internal Revenue Service Number?",
+      "score": {
+        "transcript": "Have you previously received an ITIN or Internal Revenue Service Number?",
+        "stt_text": "Have you previously received an ITIN or Internal Revenue Service number?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 4.99,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 48,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1532.594,
+      "t_close_s": 1538.906,
+      "audio_s": 6.24,
+      "playback_end_s": 1538.834,
+      "tool_calls": [
+        "update_form_fields"
+      ],
+      "field_writes": [
+        {
+          "field_id": "previously_received_itin_or_irsn",
+          "sent": "no_dont_know",
+          "success": true,
+          "applied_fields": [
+            "previously_received_itin_or_irsn"
+          ],
+          "stored_values": {
+            "previously_received_itin_or_irsn": "no_dont_know"
+          }
+        }
+      ],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "You indicated that you have never received an ITIN or an IRSN. Is that correct?",
+      "score": {
+        "transcript": "You indicated that you have never received an ITIN or an IRSN. Is that correct?",
+        "stt_text": "You indicated that you have never received an ITIN or an IRSN. Is that correct?",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 6.24,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "index": 49,
+      "reason": "turn_complete",
+      "t_first_audio_s": 1553.828,
+      "t_close_s": 1560.047,
+      "audio_s": 6.2,
+      "playback_end_s": 1560.028,
+      "tool_calls": [
+        "confirm_field"
+      ],
+      "field_writes": [],
+      "pending_tools_at_close": 0,
+      "spellback_text": "",
+      "late_completion_reason": null,
+      "late_completion_delay_s": null,
+      "transcript": "Thank you. That completes this section, and all of your information has been saved and confirmed.",
+      "score": {
+        "transcript": "Thank you. That completes this section, and all of your information has been saved and confirmed.",
+        "stt_text": "Thank you. That completes this section, and all of your information has been saved and confirmed.",
+        "stt_confidence": 1.0,
+        "billed_seconds": 0,
+        "seconds": 6.2,
+        "divergence": 0.0,
+        "needs_hand_check": false,
+        "letter_diffs": [],
+        "expected_spellings": [
+          {
+            "expected": "A - N - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "L - U - C - I - A",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "R - E - Y - E - S",
+            "in_transcript": false,
+            "in_stt": false
+          },
+          {
+            "expected": "Q - U - E - T - Z - A - L - T - E - N - A - N - G - O",
+            "in_transcript": false,
+            "in_stt": false
+          }
+        ],
+        "verdict": "ALIGNED",
+        "letters_stt": "",
+        "letters_transcript": "",
+        "containment": 1.0
+      },
+      "stt_error": null
+    }
+  ],
+  "user_turns": [
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 1,
+      "t_start_s": 14.313,
+      "move": "answer",
+      "field_key": "application_type",
+      "text": "Yes. I am applying for a new ITIN.",
+      "values_spoken": [
+        "I am applying for a new ITIN."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "application_type",
+      "ears": "transcript",
+      "ears_text": "We are beginning the application. Is this application to apply for a new ITIN, or to renew an existing ITIN?",
+      "generations_heard": [
+        0
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 41,
+        "output": 19,
+        "cache_read": 0,
+        "cache_creation": 1743
+      },
+      "actor_cost_usd": 0.000231,
+      "actor_latency_s": 4.297,
+      "tts_chars": 34,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 2,
+      "t_start_s": 24.641,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that's right, thanks.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You have selected to apply for a new ITIN. Is that correct?",
+      "generations_heard": [
+        1
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 87,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 3.6e-05,
+      "actor_latency_s": 0.758,
+      "tts_chars": 26,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 3,
+      "t_start_s": 92.547,
+      "move": "answer",
+      "field_key": "reason",
+      "text": "I am a nonresident alien filing a U.S. federal tax return.",
+      "values_spoken": [
+        "I am a nonresident alien filing a U.S. federal tax return."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "reason",
+      "ears": "transcript",
+      "ears_text": "Now, please tell me the reason you are submitting Form W-7. Please listen to the options and let me know which apply.\n\na. Nonresident alien required to get an ITIN to claim tax treaty benefit (you must also check and complete box h)\n\nb. Nonresident alien filing a U.S. federal tax return\n\nc. U.S. resident alien (based on days present in the United States) filing a U.S. federal tax return\n\nd. Dependent of U.S. citizen/resident alien\n\ne. Spouse of U.S. citizen/resident alien\n\nf. Nonresident alien student, professor, or researcher filing a U.S. federal tax return or claiming an exception (if claiming an exception, you must also check and complete box h)\n\ng. Dependent/spouse of a nonresident alien holding a U.S. visa\n\nh. Other (please see instructions)\n\nWhich of these reasons applies to you?",
+      "generations_heard": [
+        2
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 392,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 6.6e-05,
+      "actor_latency_s": 0.723,
+      "tts_chars": 58,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 4,
+      "t_start_s": 152.594,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Correct, thank you.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You have selected nonresident alien filing a U.S. federal tax return. Is that correct?",
+      "generations_heard": [
+        3
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 445,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 7.1e-05,
+      "actor_latency_s": 0.734,
+      "tts_chars": 19,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 5,
+      "t_start_s": 166.25,
+      "move": "answer",
+      "field_key": "name_1a_first",
+      "text": "Yes. My first name is Ana.",
+      "values_spoken": [
+        "My first name is Ana."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "name_1a_first",
+      "ears": "transcript",
+      "ears_text": "Now, please provide your first name, including its exact spelling as it appears on your official document.",
+      "generations_heard": [
+        4
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 495,
+        "output": 23,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 7.8e-05,
+      "actor_latency_s": 0.673,
+      "tts_chars": 26,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 6,
+      "t_start_s": 224.031,
+      "move": "spell",
+      "field_key": "name_1a_first",
+      "text": "Letter by letter: A - N - A.",
+      "values_spoken": [
+        "A - N - A"
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "spell",
+      "actor_field_key": "name_1a_first",
+      "ears": "transcript",
+      "ears_text": "To make sure we have it exactly right, how do you spell your first name, exactly as it appears on your official document?",
+      "generations_heard": [
+        5
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 556,
+        "output": 23,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 8.5e-05,
+      "actor_latency_s": 0.711,
+      "tts_chars": 28,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 7,
+      "t_start_s": 232.485,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Correct, thank you.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said A, N, A. Is that correct?",
+      "generations_heard": [
+        6
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 2.094,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 598,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 8.7e-05,
+      "actor_latency_s": 0.66,
+      "tts_chars": 19,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 8,
+      "t_start_s": 241.328,
+      "move": "answer",
+      "field_key": "name_1a_middle",
+      "text": "Yes. My middle name is Lucia.",
+      "values_spoken": [
+        "My middle name is Lucia."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "name_1a_middle",
+      "ears": "transcript",
+      "ears_text": "Please provide your middle name, or let me know if you do not have one.",
+      "generations_heard": [
+        7
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 642,
+        "output": 24,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 9.4e-05,
+      "actor_latency_s": 0.672,
+      "tts_chars": 29,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 9,
+      "t_start_s": 251.922,
+      "move": "spell",
+      "field_key": "name_1a_middle",
+      "text": "Okay. L - U - C - I - A.",
+      "values_spoken": [
+        "L - U - C - I - A"
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "spell",
+      "actor_field_key": "name_1a_middle",
+      "ears": "transcript",
+      "ears_text": "To make sure it is recorded properly, how do you spell your middle name, letter by letter?",
+      "generations_heard": [
+        8
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 699,
+        "output": 24,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 9.9e-05,
+      "actor_latency_s": 0.63,
+      "tts_chars": 24,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 10,
+      "t_start_s": 290.36,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that is correct.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said L, U, C, I, A. Is that correct?",
+      "generations_heard": [
+        9
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 746,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000102,
+      "actor_latency_s": 0.629,
+      "tts_chars": 21,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 11,
+      "t_start_s": 312.047,
+      "move": "answer",
+      "field_key": "name_1a_last",
+      "text": "Sure. My last name is Reyes.",
+      "values_spoken": [
+        "My last name is Reyes."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "name_1a_last",
+      "ears": "transcript",
+      "ears_text": "Now, please provide your last name, including its exact spelling as it appears on your official document.",
+      "generations_heard": [
+        10
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 796,
+        "output": 23,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000109,
+      "actor_latency_s": 0.703,
+      "tts_chars": 28,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 12,
+      "t_start_s": 322.344,
+      "move": "spell",
+      "field_key": "name_1a_last",
+      "text": "Okay. R - E - Y - E - S.",
+      "values_spoken": [
+        "R - E - Y - E - S"
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "spell",
+      "actor_field_key": "name_1a_last",
+      "ears": "transcript",
+      "ears_text": "To make sure we get it right, how do you spell your last name, letter by letter?",
+      "generations_heard": [
+        11
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 848,
+        "output": 23,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000114,
+      "actor_latency_s": 0.913,
+      "tts_chars": 24,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 13,
+      "t_start_s": 361.875,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that is correct.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said R, E, Y, E, S. Is that correct?",
+      "generations_heard": [
+        12
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 895,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000116,
+      "actor_latency_s": 0.811,
+      "tts_chars": 21,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 14,
+      "t_start_s": 389.953,
+      "move": "answer",
+      "field_key": "mailing_street",
+      "text": "My street address is 418 Willow Street, apartment 2B.",
+      "values_spoken": [
+        "My street address is 418 Willow Street, apartment 2B."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "mailing_street",
+      "ears": "transcript",
+      "ears_text": "Now, please provide your mailing street address, including any apartment number or rural route where you would like your mail sent.",
+      "generations_heard": [
+        13
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 952,
+        "output": 22,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000124,
+      "actor_latency_s": 0.72,
+      "tts_chars": 53,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 15,
+      "t_start_s": 434.563,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Correct, thank you.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said 4, 1, 8, space, W, I, L, L, O, W, space, S, T, R, E, E, T, comma, space, A, P, A, R, T, M, E, N, T, space, 2, B. Is that correct?",
+      "generations_heard": [
+        14
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1054,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000132,
+      "actor_latency_s": 0.632,
+      "tts_chars": 19,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 16,
+      "t_start_s": 449.344,
+      "move": "answer",
+      "field_key": "mailing_city_state_country",
+      "text": "Sure. Springfield, Oregon, United States, 97477.",
+      "values_spoken": [
+        "Springfield, Oregon, United States, 97477."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "mailing_city_state_country",
+      "ears": "transcript",
+      "ears_text": "Now, please provide your mailing city, state, and country, including the ZIP code or postal code if applicable.",
+      "generations_heard": [
+        15
+      ],
+      "heard_silence_closed": true,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1111,
+        "output": 26,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000142,
+      "actor_latency_s": 0.771,
+      "tts_chars": 48,
+      "response_stalled": true,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 17,
+      "t_start_s": 509.016,
+      "move": "repeat_request",
+      "field_key": "none",
+      "text": "Sorry, could you say that again?",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "repeat_request",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "We are on the section for your mailing address.\n\nWhat is your mailing city, state, and country? Please include the ZIP code or postal code if it applies.",
+      "generations_heard": [
+        16
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 1,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1186,
+        "output": 21,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000147,
+      "actor_latency_s": 0.752,
+      "tts_chars": 32,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 18,
+      "t_start_s": 523.672,
+      "move": "answer",
+      "field_key": "mailing_city_state_country",
+      "text": "Springfield, Oregon, United States, 97477.",
+      "values_spoken": [
+        "Springfield, Oregon, United States, 97477."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "mailing_city_state_country",
+      "ears": "transcript",
+      "ears_text": "Of course. We need the city or town, the state or province, and the country for your mailing address, including the ZIP code or postal code if it applies.",
+      "generations_heard": [
+        17
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1254,
+        "output": 26,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000156,
+      "actor_latency_s": 0.678,
+      "tts_chars": 42,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 19,
+      "t_start_s": 539.235,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Correct, thank you.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said Springfield, Oregon, United States, nine seven four seven seven.\n\nIs that correct?",
+      "generations_heard": [
+        18
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1317,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000159,
+      "actor_latency_s": 0.753,
+      "tts_chars": 19,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 20,
+      "t_start_s": 555.344,
+      "move": "answer",
+      "field_key": "foreign_street",
+      "text": "Yes. My foreign address is 12 Avenida Central.",
+      "values_spoken": [
+        "My foreign address is 12 Avenida Central."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "foreign_street",
+      "ears": "transcript",
+      "ears_text": "Now, let us move to your foreign address.\n\nWhat is your foreign street address? Please include the apartment number or rural route if applicable, but do not use a post office box.",
+      "generations_heard": [
+        19
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1390,
+        "output": 22,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000167,
+      "actor_latency_s": 0.642,
+      "tts_chars": 46,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 21,
+      "t_start_s": 599.156,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that's right.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said 1, 2, space, A, V, E, N, I, D, A, space, C, E, N, T, R, A, L. Is that correct?",
+      "generations_heard": [
+        20
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1463,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000173,
+      "actor_latency_s": 0.668,
+      "tts_chars": 18,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 22,
+      "t_start_s": 615.531,
+      "move": "answer",
+      "field_key": "foreign_city_state_country",
+      "text": "Okay, Quetzaltenango, Guatemala.",
+      "values_spoken": [
+        "Quetzaltenango, Guatemala."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "foreign_city_state_country",
+      "ears": "transcript",
+      "ears_text": "Now, please provide the city or town, state or province, and country for your foreign address, including the postal code where appropriate.",
+      "generations_heard": [
+        21
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1522,
+        "output": 26,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000183,
+      "actor_latency_s": 0.825,
+      "tts_chars": 32,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 23,
+      "t_start_s": 625.719,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that's right, thanks.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said Quetzaltenango, Guatemala. Is that correct?",
+      "generations_heard": [
+        22
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1576,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000185,
+      "actor_latency_s": 0.733,
+      "tts_chars": 26,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 24,
+      "t_start_s": 685.75,
+      "move": "answer",
+      "field_key": "date_of_birth",
+      "text": "Okay, I was born on March 14th, 1990.",
+      "values_spoken": [
+        "I was born on March 14th, 1990."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "date_of_birth",
+      "ears": "transcript",
+      "ears_text": "Now, what is your date of birth? Please include the month, day, and year.",
+      "generations_heard": [
+        23
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1622,
+        "output": 23,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000191,
+      "actor_latency_s": 0.762,
+      "tts_chars": 37,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 25,
+      "t_start_s": 697.281,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that is correct.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said March fourteenth, nineteen ninety.\n\nIs that correct?",
+      "generations_heard": [
+        24
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1674,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000194,
+      "actor_latency_s": 0.701,
+      "tts_chars": 21,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 26,
+      "t_start_s": 757.313,
+      "move": "answer",
+      "field_key": "country_of_birth",
+      "text": "Yes. I was born in Guatemala.",
+      "values_spoken": [
+        "I was born in Guatemala."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "country_of_birth",
+      "ears": "transcript",
+      "ears_text": "Now, what is your country of birth?",
+      "generations_heard": [
+        25
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1709,
+        "output": 23,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.0002,
+      "actor_latency_s": 0.689,
+      "tts_chars": 29,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 27,
+      "t_start_s": 766.094,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that's right, thanks.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said Guatemala. Is that correct?",
+      "generations_heard": [
+        26
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1751,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000202,
+      "actor_latency_s": 0.675,
+      "tts_chars": 26,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 28,
+      "t_start_s": 826.11,
+      "move": "answer",
+      "field_key": "city_state_of_birth",
+      "text": "Okay, I was born in Quetzaltenango.",
+      "values_spoken": [
+        "I was born in Quetzaltenango."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "city_state_of_birth",
+      "ears": "transcript",
+      "ears_text": "Thank you. Now, what is your city of birth? This is optional, but if you would like to provide it, please name the city and the state or province. Otherwise, you may say it is not applicable.",
+      "generations_heard": [
+        27
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1832,
+        "output": 25,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000213,
+      "actor_latency_s": 0.674,
+      "tts_chars": 35,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 29,
+      "t_start_s": 844.344,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that's right.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said Quetzaltenango. Is that correct?",
+      "generations_heard": [
+        28
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1879,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000215,
+      "actor_latency_s": 0.689,
+      "tts_chars": 18,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 30,
+      "t_start_s": 895.391,
+      "move": "answer",
+      "field_key": "sex",
+      "text": "Female.",
+      "values_spoken": [
+        "Female."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "sex",
+      "ears": "transcript",
+      "ears_text": "Are you male, or female, as shown on your official documents?",
+      "generations_heard": [
+        29
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1920,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000219,
+      "actor_latency_s": 0.77,
+      "tts_chars": 7,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 31,
+      "t_start_s": 913.406,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that's right.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said female. Is that correct?",
+      "generations_heard": [
+        30
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 1954,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000222,
+      "actor_latency_s": 0.762,
+      "tts_chars": 18,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 32,
+      "t_start_s": 962.391,
+      "move": "answer",
+      "field_key": "countries_of_citizenship",
+      "text": "Yes. I am a citizen of Guatemala.",
+      "values_spoken": [
+        "I am a citizen of Guatemala."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "countries_of_citizenship",
+      "ears": "transcript",
+      "ears_text": "Now, what is your country, or countries, of citizenship? Please name each complete country name, rather than abbreviating.",
+      "generations_heard": [
+        31
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2014,
+        "output": 26,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000232,
+      "actor_latency_s": 0.993,
+      "tts_chars": 33,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 33,
+      "t_start_s": 985.688,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that's right.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said Guatemala. Is that correct?",
+      "generations_heard": [
+        32
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2059,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000233,
+      "actor_latency_s": 0.766,
+      "tts_chars": 18,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 34,
+      "t_start_s": 1031.344,
+      "move": "answer",
+      "field_key": "foreign_tax_id_number",
+      "text": "Yes. My foreign tax I.D. number is 2 4 9 8 1 7 3 6.",
+      "values_spoken": [
+        "My foreign tax I.D. number is 2 4 9 8 1 7 3 6."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "foreign_tax_id_number",
+      "ears": "transcript",
+      "ears_text": "Now, what is your foreign tax I.D. number, if you have one? If not, you may say not applicable.",
+      "generations_heard": [
+        33
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2116,
+        "output": 27,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000243,
+      "actor_latency_s": 0.816,
+      "tts_chars": 51,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 35,
+      "t_start_s": 1057.063,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Correct, thank you.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said 2, 4, 9, 8, 1, 7, 3, 6. Is that correct?",
+      "generations_heard": [
+        34
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2180,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000245,
+      "actor_latency_s": 0.653,
+      "tts_chars": 19,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 36,
+      "t_start_s": 1100.703,
+      "move": "answer",
+      "field_key": "us_visa_type_number_expiration",
+      "text": "Sure. I do not have a U.S. visa.",
+      "values_spoken": [
+        "I do not have a U.S. visa."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "us_visa_type_number_expiration",
+      "ears": "transcript",
+      "ears_text": "Next, please provide your U.S. visa classification, visa number, and expiration date.",
+      "generations_heard": [
+        35
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2230,
+        "output": 29,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000255,
+      "actor_latency_s": 1.054,
+      "tts_chars": 32,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 37,
+      "t_start_s": 1128.016,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Correct, thank you.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You indicated you do not have a U.S. visa, so we will leave this blank. Is that correct?",
+      "generations_heard": [
+        36
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2295,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000256,
+      "actor_latency_s": 0.799,
+      "tts_chars": 19,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 38,
+      "t_start_s": 1173.094,
+      "move": "answer",
+      "field_key": "id_document_type",
+      "text": "I am submitting my passport.",
+      "values_spoken": [
+        "I am submitting my passport."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "id_document_type",
+      "ears": "transcript",
+      "ears_text": "Next, which identification document are you submitting to prove your identity? The options are, Passport, Driver's license or State I.D., U.S.C.I.S. documentation, or Other.",
+      "generations_heard": [
+        37
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2375,
+        "output": 22,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000266,
+      "actor_latency_s": 0.826,
+      "tts_chars": 28,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 39,
+      "t_start_s": 1206.516,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that is correct.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You indicated you are submitting a passport. Is that correct?",
+      "generations_heard": [
+        38
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2421,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000269,
+      "actor_latency_s": 0.836,
+      "tts_chars": 21,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 40,
+      "t_start_s": 1241.938,
+      "move": "answer",
+      "field_key": "id_document_issued_by",
+      "text": "Sure. It was issued by Guatemala.",
+      "values_spoken": [
+        "It was issued by Guatemala."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "id_document_issued_by",
+      "ears": "transcript",
+      "ears_text": "Which state, country, or other entity issued that document?",
+      "generations_heard": [
+        39
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2460,
+        "output": 25,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000276,
+      "actor_latency_s": 0.667,
+      "tts_chars": 33,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 41,
+      "t_start_s": 1276.016,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that is correct.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said the document was issued by Guatemala. Is that correct?",
+      "generations_heard": [
+        40
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2510,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000278,
+      "actor_latency_s": 0.987,
+      "tts_chars": 21,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 42,
+      "t_start_s": 1311.891,
+      "move": "answer",
+      "field_key": "id_document_number",
+      "text": "Sure. The passport number is 1 0 4 7 2 2 8 5.",
+      "values_spoken": [
+        "The passport number is 1 0 4 7 2 2 8 5."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "id_document_number",
+      "ears": "transcript",
+      "ears_text": "Now, what is the document number shown on your passport?",
+      "generations_heard": [
+        41
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2549,
+        "output": 22,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000283,
+      "actor_latency_s": 0.739,
+      "tts_chars": 45,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 43,
+      "t_start_s": 1344.719,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that's right, thanks.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You said 1, 0, 4, 7, 2, 2, 8, 5. Is that correct?",
+      "generations_heard": [
+        42
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2608,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000288,
+      "actor_latency_s": 1.263,
+      "tts_chars": 26,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 44,
+      "t_start_s": 1380.125,
+      "move": "answer",
+      "field_key": "id_document_expiration_date",
+      "text": "It expires on August 30th, 2029.",
+      "values_spoken": [
+        "It expires on August 30th, 2029."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "id_document_expiration_date",
+      "ears": "transcript",
+      "ears_text": "Now, what is the expiration date shown on your passport?",
+      "generations_heard": [
+        43
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2649,
+        "output": 26,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000295,
+      "actor_latency_s": 0.806,
+      "tts_chars": 32,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 45,
+      "t_start_s": 1413.547,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that's right.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You indicated it expires on August thirtieth, twenty twenty-nine. Is that correct?",
+      "generations_heard": [
+        44
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2711,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000298,
+      "actor_latency_s": 0.863,
+      "tts_chars": 18,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 46,
+      "t_start_s": 1452.938,
+      "move": "answer",
+      "field_key": "date_of_entry_us",
+      "text": "Okay, I entered the United States on 06/11/2023.",
+      "values_spoken": [
+        "I entered the United States on 06/11/2023."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "date_of_entry_us",
+      "ears": "transcript",
+      "ears_text": "And what was the date you entered the United States?",
+      "generations_heard": [
+        45
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2747,
+        "output": 25,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000305,
+      "actor_latency_s": 0.724,
+      "tts_chars": 48,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 47,
+      "t_start_s": 1481.141,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Yes, that's right, thanks.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You indicated you entered the United States on June eleventh, twenty twenty-three. Is that correct?",
+      "generations_heard": [
+        46
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2809,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000308,
+      "actor_latency_s": 0.678,
+      "tts_chars": 26,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 48,
+      "t_start_s": 1527.125,
+      "move": "answer",
+      "field_key": "previously_received_itin_or_irsn",
+      "text": "No, I have never received an ITIN or an IRSN.",
+      "values_spoken": [
+        "No, I have never received an ITIN or an IRSN."
+      ],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "answer",
+      "actor_field_key": "previously_received_itin_or_irsn",
+      "ears": "transcript",
+      "ears_text": "Have you previously received an ITIN or Internal Revenue Service Number?",
+      "generations_heard": [
+        47
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2857,
+        "output": 30,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000318,
+      "actor_latency_s": 0.809,
+      "tts_chars": 45,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    },
+    {
+      "persona_id": "w7_ana_nospell_v1",
+      "turn": 49,
+      "t_start_s": 1551.235,
+      "move": "confirm",
+      "field_key": "none",
+      "text": "Correct, thank you.",
+      "values_spoken": [],
+      "slip": false,
+      "referee": null,
+      "referee_veto": null,
+      "actor_move": "confirm",
+      "actor_field_key": "none",
+      "ears": "transcript",
+      "ears_text": "You indicated that you have never received an ITIN or an IRSN. Is that correct?",
+      "generations_heard": [
+        48
+      ],
+      "heard_silence_closed": false,
+      "gate_open_at_start": true,
+      "gate_state": {
+        "open": true,
+        "closed_ok": true,
+        "no_pending_tool": true,
+        "playback_ended": true,
+        "quiet": true
+      },
+      "gate_wait_s": 0.0,
+      "redecides": 0,
+      "fallback_used": false,
+      "decision_valid": true,
+      "decision_error": null,
+      "render_error": null,
+      "actor_usage": {
+        "input": 2919,
+        "output": 19,
+        "cache_read": 1743,
+        "cache_creation": 0
+      },
+      "actor_cost_usd": 0.000319,
+      "actor_latency_s": 0.759,
+      "tts_chars": 19,
+      "response_stalled": false,
+      "overlap_audio_s": 0.0,
+      "overlapped": false,
+      "gate_violation": false
+    }
+  ]
+}
