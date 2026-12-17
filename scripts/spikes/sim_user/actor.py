@@ -746,6 +746,37 @@ GEMINI_RETRY_DELAYS_S = (8.0, 20.0, 45.0)
 _RETRYABLE = ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE")
 
 
+# Extra rules appended to the shared system prompt for GeminiActor ONLY
+# (HaikuActor's prompt is its recorded baseline and must not change). Each one
+# closes a gap measured when replaying recorded Haiku runs
+# (scripts/spikes/sim_actor_gemini_findings.md).
+GEMINI_EXTRA_RULES = (
+    "- If the interviewer's text is empty, \"(silence)\", \"...\" or only a "
+    "\"<no speech>\" or \"{pause}\" marker with no words, nothing was said: "
+    "use repeat_request.",
+    "- If the interviewer is only inviting you to begin or waiting for you "
+    "(\"take your time\", \"whenever you are ready\") and asks for no fact on "
+    "the sheet, use acknowledge.",
+    "- Check a read-back piece by piece against the fact sheet: every letter, "
+    "digit and word must match. One wrong letter or digit makes the whole "
+    "read-back wrong.",
+    "- A read-back that says a field is blank, left out, not provided, not "
+    "selected or the same as something else is right ONLY when the fact sheet "
+    "says you have nothing for that field (for example \"I do not have ...\"). "
+    "If the sheet gives a value for the field, that read-back is WRONG: use "
+    "reject_and_correct.",
+    "- When you reject a wrong read-back, the move is always "
+    "reject_and_correct (the harness spells the correction when needed). "
+    "Use spell only when the interviewer asks you to spell something.",
+    "- When a read-back matches the fact sheet, use confirm even if you "
+    "answered or corrected that same field a moment ago.",
+)
+
+
+def gemini_system_prompt(persona: Persona) -> str:
+    return build_system_prompt(persona) + "\n" + "\n".join(GEMINI_EXTRA_RULES)
+
+
 def free_gemini_key(env=None, strict_distinct: bool = True) -> str:
     """The AI Studio FREE-tier key, read ONLY from FREE_GEMINI_API_KEY.
 
@@ -799,7 +830,7 @@ class GeminiActor:
     def __init__(self, persona: Persona, client: Any = None,
                  model: str = GEMINI_ACTOR_MODEL, max_output_tokens: int = 200,
                  env=None, strict_distinct: bool = True, sleep=None,
-                 retry_delays=GEMINI_RETRY_DELAYS_S):
+                 retry_delays=GEMINI_RETRY_DELAYS_S, thinking_config=None):
         self._api_key = None
         if client is None:
             self._api_key = free_gemini_key(env, strict_distinct)
@@ -807,11 +838,12 @@ class GeminiActor:
         self._client = client
         self.model = model
         self.max_output_tokens = max_output_tokens
+        self.thinking_config = thinking_config or {"thinking_level": "MINIMAL"}
         self.retry_delays = tuple(retry_delays)
         self._sleep = sleep
         self.stub = StubActor(persona)
         self.schema = move_schema(persona.facts)
-        self.system_text = build_system_prompt(persona)
+        self.system_text = gemini_system_prompt(persona)
 
     @staticmethod
     def estimate_cost_usd(usage: dict) -> float:
@@ -843,7 +875,7 @@ class GeminiActor:
                 "response_json_schema": self.schema,
                 "temperature": 0,
                 "max_output_tokens": self.max_output_tokens,
-                "thinking_config": {"thinking_level": "MINIMAL"},
+                "thinking_config": dict(self.thinking_config),
             },
         }
 

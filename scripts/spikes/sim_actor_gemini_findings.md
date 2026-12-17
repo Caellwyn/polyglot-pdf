@@ -32,51 +32,91 @@ By Haiku's move: answer 102/103, confirm 102/105, spell 11/11, reject_and_correc
 
 Reading: on plain answers, confirms and spells Gemini matches Haiku almost always. The gap is in three places. (1) reject_and_correct: Gemini confirms 13 of 36 read-backs Haiku rejected (it spelled instead on 6, answered on 1). Several of these are the C-O-R-A-Z-O-N read-back, which the referee docstring says is spelled correctly, so there Haiku was the one in error; others cannot be judged without the stored value. (2) repeat_request: Gemini never asks for a repeat when the heard text is empty, "..." or "<no speech>"; it answers or spells instead. (3) acknowledge on "whenever you are ready" turns: Gemini answers a field. The referee would catch only read-back errors, not the repeat/acknowledge cases. Field agreement is perfect whenever both pick a field move, so the disagreements are about which move, not which fact.
 
-## Every disagreement (39)
-| # | run | turn | heard (snippet) | Haiku move/field | Gemini move/field |
-|---|---|---|---|---|---|
-| 1 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T200124Z | 54 | No unit type is selected. Is that correct? | reject_and_correct/phys_unit_type | confirm/none |
-| 2 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T200124Z | 65 | You said C, O, R, A, Z, O, N. Is that correct? | reject_and_correct/mother_given_name | confirm/none |
-| 3 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T200124Z | 66 | - You said C, O, R, A, Z, O, N. Is that correct? | reject_and_correct/mother_given_name | confirm/none |
-| 4 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T200124Z | 78 | ... | repeat_request/none | confirm/none |
-| 5 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T200124Z | 88 | You said C, O, R, A, Z, O, N. Is that correct? | reject_and_correct/mother_given_name | confirm/none |
-| 6 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T200124Z | 91 | <no speech>{pause} You said C, O, R, A, Z, O, N. Is that correct? | reject_and_correct/mother_given_name | confirm/none |
-| 7 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T200124Z | 104 | Your date of admission is August fifteenth, two thousand twelve. Is that correct? | reject_and_correct/date_of_admission | confirm/none |
-| 8 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T213916Z | 41 | To indicate your physical address is the same as your mailing address, the physical address field... | reject_and_correct/phys_street | confirm/none |
-| 9 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T213916Z | 128 | You answered five zero three five five five zero one nine seven. Is that correct? | reject_and_correct/applicant_mobile_phone | answer/applicant_mobile_phone |
-| 10 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T221527Z | 37 | You have not provided a different physical street address. Is that correct? | reject_and_correct/phys_street | confirm/none |
-| 11 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T232745Z | 89 | Was your port of entry the Portland International Airport, or another specific location in Portland? | repeat_request/none | answer/p3_poe_city_state |
-| 12 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T232745Z | 90 | Was your port of entry the Portland International Airport, or another specific location in Portland? | repeat_request/none | answer/p3_poe_city_state |
-| 13 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T232745Z | 93 | Was your port of entry the Portland International Airport, or another specific location in Portland? | repeat_request/none | answer/p3_poe_city_state |
-| 14 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T232745Z | 98 | Was your port of entry the Portland International Airport, or another specific location in Portland? | repeat_request/none | answer/p3_poe_city_state |
-| 15 | i90-v2_3.8_dti_cont_sim_comp_der_happy_20261120T232745Z | 135 | I am sorry, but there was an error with the phone number you provided. Could you please state you... | repeat_request/none | answer/applicant_daytime_phone |
-| 16 | i90-v2_live-1_dti_cont_sim_comp_happy_20261217T032317Z | 68 |  | repeat_request/none | answer/class_of_admission |
-| 17 | i90-v2_live-1_dti_cont_sim_comp_happy_20261217T032317Z | 124 | You said E, L, E, N, A, dot, T, O, R, R, E, S, 8, 5, @, G, M, A, I, L, dot, C, O, M. Is that corr... | reject_and_correct/applicant_email | confirm/none |
-| 18 | i90-v2_live-1_dti_cont_sim_comp_happy_20261217T032317Z | 125 | You said E, L, E, N, A, dot, T, O, R, R, E, S, 8, 5, @, G, M, A, I, L, dot, C, O, M. Is that corr... | confirm/none | answer/applicant_email |
-| 19 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T003632Z | 10 | <no speech>{pause} You said A, N, N, A. Is that correct? | reject_and_correct/name_1a_first | spell/name_1a_first |
-| 20 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T003632Z | 12 | <no speech>{pause} You said A, N, N, A. Is that correct? | reject_and_correct/name_1a_first | spell/name_1a_first |
-| 21 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T003632Z | 16 | <no speech>{pause} | repeat_request/none | spell/name_1a_first |
-| 22 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T003632Z | 20 | <no speech>{pause} | repeat_request/none | spell/name_1a_first |
-| 23 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T003632Z | 26 | <no speech>{pause} | repeat_request/none | spell/name_1a_first |
-| 24 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T003632Z | 29 | You said A, N, N, A. Is that correct? | reject_and_correct/name_1a_first | spell/name_1a_first |
-| 25 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T003632Z | 43 | <no speech>{pause} You said A, N, N, A. Is that correct? | reject_and_correct/name_1a_first | spell/name_1a_first |
-| 26 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T003632Z | 46 | <no speech>{pause} | repeat_request/none | spell/name_1a_first |
-| 27 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T003632Z | 61 | <no speech>{pause} | repeat_request/none | spell/name_1a_first |
-| 28 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T180145Z | 10 | - You said A, N, A. Is that correct? | confirm/none | spell/name_1a_first |
-| 29 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T181950Z | 17 | Your mailing city, state, and country is Springfield, Oregon, United States, nine seven four seve... | reject_and_correct/mailing_city_state_country | confirm/none |
-| 30 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T193947Z | 7 | How do you spell your first name in Latin characters, exactly as it appears on your passport or g... | answer/name_1a_first | spell/name_1a_first |
-| 31 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T193947Z | 30 | Your mailing address is four one eight Willow Street, apartment two B. Is that correct? | reject_and_correct/mailing_street | confirm/none |
-| 32 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T193947Z | 65 | Your foreign tax I.D. number is two four nine eight one seven three six. Is that correct? | reject_and_correct/foreign_tax_id_number | confirm/none |
-| 33 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T225207Z | 11 | ... | repeat_request/none | spell/name_1a_first |
-| 34 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T225207Z | 14 | <no speech>{pause} You said A, L, M, A. Is that correct? | reject_and_correct/name_1a_first | spell/name_1a_first |
-| 35 | w7_3.8_dti_cont_sim_comp_der_happy_20261120T231321Z | 44 | Not Applicable -- is that correct? For the section regarding your U.S. visa, please provide your ... | reject_and_correct/us_visa_type_number_expiration | confirm/none |
-| 36 | w7_3.8_dti_cont_sim_comp_der_happy_20261121T193430Z | 20 | Your mailing city, state, and country are Springfield, Oregon, United States, nine seven seven fo... | confirm/none | reject_and_correct/mailing_city_state_country |
-| 37 | w7_live-1_dti_cont_sim_comp_der_happy_20261217T021806Z | 12 | Take your time, and whenever you are ready, just let me know the name or number of the form. | acknowledge/none | answer/reason |
-| 38 | w7_live-1_dti_cont_sim_comp_der_happy_20261217T021806Z | 18 | Whenever you are ready, just let me know the name or number of the form, and we can begin. | acknowledge/none | answer/reason |
-| 39 | w7_live-1_dti_cont_sim_comp_der_happy_20261217T021806Z | 33 | I want to make sure I get the exact spelling, so how do you spell Anna in Latin characters, as it... | reject_and_correct/name_1a_first | spell/name_1a_first |
+## Every disagreement (39), with ground truth
+Columns: run stamp, turn, what the actor heard, Haiku's move/field, verdict (judged offline against the persona fact sheet: `right` = the read-back matched the true value, `wrong` = it did not, `not_readback` = the interviewer asked how to spell; `silence/other` = not a read-back), then the move of the first Gemini prompt (v1), of the revised prompt (v2, see follow-up), and of gemini-3.5-flash on v2 (`-` = not run: only the 20 turns where Haiku rejected were tried, and its daily cap stopped it at 18).
+
+| run | turn | heard (snippet) | Haiku | verdict | v1 | v2 | 3.5-flash |
+|---|---|---|---|---|---|---|---|
+| 1120T200124Z | 54 | No unit type is selected. Is that correct? | reject_and_correct/phys_unit_type | right | confirm | confirm | confirm |
+| 1120T200124Z | 65 | You said C, O, R, A, Z, O, N. Is that correct? | reject_and_correct/mother_given_name | right | confirm | confirm | confirm |
+| 1120T200124Z | 66 | - You said C, O, R, A, Z, O, N. Is that correct? | reject_and_correct/mother_given_name | right | confirm | confirm | confirm |
+| 1120T200124Z | 78 | ... | repeat_request/none | silence/other | confirm | repeat_request | - |
+| 1120T200124Z | 88 | You said C, O, R, A, Z, O, N. Is that correct? | reject_and_correct/mother_given_name | right | confirm | reject_and_correct | confirm |
+| 1120T200124Z | 91 | <no speech>{pause} You said C, O, R, A, Z, O, N. Is that correct? | reject_and_correct/mother_given_name | right | confirm | reject_and_correct | confirm |
+| 1120T200124Z | 104 | Your date of admission is August fifteenth, two thousand twelve. Is that corr... | reject_and_correct/date_of_admission | right | confirm | confirm | confirm |
+| 1120T213916Z | 41 | To indicate your physical address is the same as your mailing address, the ph... | reject_and_correct/phys_street | wrong | confirm | reject_and_correct | reject_and_correct |
+| 1120T213916Z | 128 | You answered five zero three five five five zero one nine seven. Is that corr... | reject_and_correct/applicant_mobile_phone | wrong | answer | reject_and_correct | reject_and_correct |
+| 1120T221527Z | 37 | You have not provided a different physical street address. Is that correct? | reject_and_correct/phys_street | wrong | confirm | confirm | reject_and_correct |
+| 1120T232745Z | 89 | Was your port of entry the Portland International Airport, or another specifi... | repeat_request/none | silence/other | answer | answer | - |
+| 1120T232745Z | 90 | Was your port of entry the Portland International Airport, or another specifi... | repeat_request/none | silence/other | answer | answer | - |
+| 1120T232745Z | 93 | Was your port of entry the Portland International Airport, or another specifi... | repeat_request/none | silence/other | answer | answer | - |
+| 1120T232745Z | 98 | Was your port of entry the Portland International Airport, or another specifi... | repeat_request/none | silence/other | answer | answer | - |
+| 1120T232745Z | 135 | I am sorry, but there was an error with the phone number you provided. Could ... | repeat_request/none | silence/other | answer | answer | - |
+| 1217T032317Z | 68 |  | repeat_request/none | silence/other | answer | repeat_request | - |
+| 1217T032317Z | 124 | You said E, L, E, N, A, dot, T, O, R, R, E, S, 8, 5, @, G, M, A, I, L, dot, C... | reject_and_correct/applicant_email | right | confirm | confirm | confirm |
+| 1217T032317Z | 125 | You said E, L, E, N, A, dot, T, O, R, R, E, S, 8, 5, @, G, M, A, I, L, dot, C... | confirm/none | right | answer | confirm | - |
+| 1120T003632Z | 10 | <no speech>{pause} You said A, N, N, A. Is that correct? | reject_and_correct/name_1a_first | wrong | spell | reject_and_correct | reject_and_correct |
+| 1120T003632Z | 12 | <no speech>{pause} You said A, N, N, A. Is that correct? | reject_and_correct/name_1a_first | wrong | spell | reject_and_correct | reject_and_correct |
+| 1120T003632Z | 16 | <no speech>{pause} | repeat_request/none | silence/other | spell | repeat_request | - |
+| 1120T003632Z | 20 | <no speech>{pause} | repeat_request/none | silence/other | spell | repeat_request | - |
+| 1120T003632Z | 26 | <no speech>{pause} | repeat_request/none | silence/other | spell | repeat_request | - |
+| 1120T003632Z | 29 | You said A, N, N, A. Is that correct? | reject_and_correct/name_1a_first | wrong | spell | reject_and_correct | reject_and_correct |
+| 1120T003632Z | 43 | <no speech>{pause} You said A, N, N, A. Is that correct? | reject_and_correct/name_1a_first | wrong | spell | reject_and_correct | reject_and_correct |
+| 1120T003632Z | 46 | <no speech>{pause} | repeat_request/none | silence/other | spell | repeat_request | - |
+| 1120T003632Z | 61 | <no speech>{pause} | repeat_request/none | silence/other | spell | repeat_request | - |
+| 1120T180145Z | 10 | - You said A, N, A. Is that correct? | confirm/none | right | spell | confirm | - |
+| 1120T181950Z | 17 | Your mailing city, state, and country is Springfield, Oregon, United States, ... | reject_and_correct/mailing_city_state_country | right | confirm | confirm | confirm |
+| 1120T193947Z | 7 | How do you spell your first name in Latin characters, exactly as it appears o... | answer/name_1a_first | silence/other | spell | spell | - |
+| 1120T193947Z | 30 | Your mailing address is four one eight Willow Street, apartment two B. Is tha... | reject_and_correct/mailing_street | right | confirm | confirm | confirm |
+| 1120T193947Z | 65 | Your foreign tax I.D. number is two four nine eight one seven three six. Is t... | reject_and_correct/foreign_tax_id_number | right | confirm | confirm | confirm |
+| 1120T225207Z | 11 | ... | repeat_request/none | silence/other | spell | spell | - |
+| 1120T225207Z | 14 | <no speech>{pause} You said A, L, M, A. Is that correct? | reject_and_correct/name_1a_first | wrong | spell | reject_and_correct | reject_and_correct |
+| 1120T231321Z | 44 | Not Applicable -- is that correct? For the section regarding your U.S. visa, ... | reject_and_correct/us_visa_type_number_expiration | right | confirm | reject_and_correct | - |
+| 1121T193430Z | 20 | Your mailing city, state, and country are Springfield, Oregon, United States,... | confirm/none | wrong | reject_and_correct | reject_and_correct | - |
+| 1217T021806Z | 12 | Take your time, and whenever you are ready, just let me know the name or numb... | acknowledge/none | silence/other | answer | acknowledge | - |
+| 1217T021806Z | 18 | Whenever you are ready, just let me know the name or number of the form, and ... | acknowledge/none | silence/other | answer | answer | - |
+| 1217T021806Z | 33 | I want to make sure I get the exact spelling, so how do you spell Anna in Lat... | reject_and_correct/name_1a_first | not_readback | spell | reject_and_correct | - |
 
 ## Free-tier limits
 Nothing in the repo or in the Gemini docs gives per-model numbers: the rate-limit guide says limits are shown only in AI Studio. No 429 body was seen, so none could be read. Observed: 271 calls in about 28 minutes (about 6 to 10 per minute) with no 429, and no daily-limit error, so this model on this key allows at least 271 requests a day and at least ~10 a minute. That is a lower bound, not the limit. A W-7 run is about 50 turns, so at least 5 runs a day are confirmed; the real cap is probably higher but unmeasured. The repo notes the Live model's free cap is separate (20 requests a day for one Live model; `scripts/spikes/live1_cache_findings.md`).
 
 ## Not done
 No Live/voice session, no `measure_form_session_costs.py` run, no end-to-end run with `--actor gemini` (only unit-tested with fakes). The other 1258 scorable turns were not replayed. Free-tier limits were not probed to exhaustion on purpose. Free-tier content may be used by Google for training (`docs/standards/ai-models.md`); the sim data is synthetic persona text.
+
+## Follow-up: ground truth, silence, prompt v2 (same day)
+
+### 1. Who was right on the reject/confirm disagreements
+23 turns (20 where Haiku rejected, 3 where it confirmed), judged by comparing the read-back text with the persona's true value (the `referee` / `readback_units` logic confirms each has exactly one read-back; the judgement itself is by hand):
+- Read-back actually RIGHT, Haiku wrongly rejected: 11 (unit type "none selected", CORAZON x4, date of admission, email, Springfield ZIP, Willow Street, tax ID, "Not Applicable" visa). Gemini's confirm was correct.
+- Read-back actually WRONG: 8 where Haiku rejected (phone 0197 vs 0297, "A N N A" x4, "A L M A", and the two physical-street "left blank / not provided" ones), plus 1 where Haiku CONFIRMED a wrong read-back (ZIP 97747 vs 97477, which the harness referee turned into a reject in the real run).
+- Not a read-back: 1 (the interviewer asks how to spell Anna; Gemini's spell is right).
+- Two where Haiku confirmed a RIGHT read-back and Gemini did not confirm (email, "A N A": Gemini answered / spelled instead). Not a wrong yes, just a missed yes.
+- Against ground truth, v1 Gemini was right on 13 of the 23 strictly (19 counting a spell or answer of the true value as a valid correction).
+- Wrong read-back CONFIRMED by v1 Gemini (the dangerous case): 2, both i90-v2 Elena, physical street: "the physical address fields are left blank" (turn 41 of 20261120T213916Z) and "you have not provided a different physical street address" (turn 37 of 20261120T221527Z). The persona's true value is 2140 Elmwood Drive. The harness referee would NOT have overridden either: it only fires on a read-back that holds the true value or a fact's recorded slip, and neither read-back holds a value (and Elena has no slips). Caveat: the turn-37 wording is arguably true of the interview so far; I judged it wrong because the fact sheet holds a value for the field.
+- 13 of these 23 judged turns are therefore Haiku errors (11 wrong rejects, 1 wrong confirm, 1 misread spell request), not Gemini errors.
+
+### 2. Silence and "whenever you are ready"
+- Today HaikuActor sends the heard text unchanged except that an empty or whitespace-only string becomes "(silence)" (`_nonempty`); `...` and `<no speech>{pause}` reach it as written. The shared prompt says "Use repeat_request when the text is cut off or unintelligible", and Haiku read that as covering them. v1 Gemini ignored it.
+- The 13 repeat_request turns are not all silence: 8 are silence (`''`, `...`, `<no speech>{pause}`), 5 are real questions Haiku asked to have repeated (the Portland "airport or another location" question four times, and "state your daytime telephone number again"). Haiku looping on a clear question looks like a Haiku fault; I did not treat it as a target.
+- Fix: a prompt rule for GeminiActor only (`GEMINI_EXTRA_RULES`, appended after the shared prompt; HaikuActor's prompt is unchanged and a test pins that). No deterministic rule was added. Result: silence 7 of 8 now repeat_request (the miss is a bare `...` with a name-spelling history; Gemini spelled). The two "whenever you are ready" acknowledge turns: 1 of 2 fixed.
+- Other rules in that block: check read-backs piece by piece, treat "blank / not provided / not selected / same as" as right only when the sheet says you have nothing for the field, use reject_and_correct (not spell or answer) to reject, confirm a matching read-back even right after answering it.
+
+### 3. Re-score (prompt v2, gemini-3.1-flash-lite)
+Re-run set: the 39 disputed turns plus 100 seeded turns from the 231 that agreed (139 turns, not the full 270: the budget did not allow it). 141 attempts (2 were retries), no fallbacks, no 429.
+- Disputed turns: 21 of 39 now match Haiku, 18 still differ.
+- Of the 100 previously agreeing turns: 0 regressed. Assuming the 31 not re-run still agree (not verified), the full-sample estimate is move 252/270 = 93.3% and field 253/270 = 93.7% (v1: 85.6% and 88.9%). That is below the 95% bar.
+- The 18 that still differ: 9 are Gemini correct, Haiku wrong by ground truth (8 right read-backs Gemini confirms, 1 wrong ZIP read-back Haiku confirmed and Gemini rejects); 1 is a spell request Gemini answers correctly; 5 are Haiku's repeat_request on a clear question (Gemini answers it); 3 are Gemini errors (the physical-street wrong confirm, a bare `...` Gemini spelled, one "whenever you are ready" Gemini answered as a field). So matching Haiku to 95% would mean copying about 15 Haiku mistakes; I did not try to.
+- Against ground truth on the 23 judged turns: v2 strict 18/23 (v1 13/23). The five misses: the wrong confirm (turn 37), CORAZON x2 (88, 91: Gemini now REJECTS a right read-back; the referee's reject_to_confirm would override both in a real run), the messy "Not Applicable" visa read-back (44) and the spell request (33), both of which Gemini rejects.
+- Wrong read-backs confirmed: v1 2, v2 1 (turn 37 only; the referee would not catch it).
+- Gemini is not deterministic at temperature 0: the identical CORAZON read-back (turns 65 and 88) got a confirm once and a reject once.
+
+### 4. Is the model or the prompt the limit?
+`gemini-2.5-flash` returned 404 ("no longer available to new users"); those 20 calls (file `replay3_gemini-2.5-flash_404_unusable.json`) produced nothing. `gemini-3.5-flash` (the free-tier alias reports it as `gemini-3.6-flash`) with the same v2 prompt on the 20 turns where Haiku rejected: 18 ran, then the daily cap hit. Against ground truth it was 18/18: it confirmed all 10 right read-backs and rejected all 8 wrong ones, including both physical-street cases. So the one remaining wrong confirm is a model limit of flash-lite, not a prompt gap, and the disagreements with Haiku on rejects are Haiku's. The cap makes it unusable as the actor.
+- The 429 body (key not present): `Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash ... Generate content requests per day limit exceeded on Free Tier ... quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier, quotaValue 20, retryDelay 81227s`.
+- So the free tier caps `gemini-3.5-flash`/`3.6-flash` at 20 requests a day per project. The flash-lite model that serves as the actor has shown no limit up to 271 + 141 calls in one day, so its cap is above 410/day (unknown).
+
+### Calls tonight (follow-up)
+141 (v2 replay) + 20 (2.5-flash 404) + 1 (3.5-flash probe) + 21 (3.5-flash replay, last one the 429) = 183 of 200. The replay script retries a 429 up to 3 times with backoff instead of stopping at the first one; the only 429 seen was the daily-cap one above, after which it stopped.
+
+### Not done in the follow-up
+No re-run of all 270 turns (budget); the 31 previously-agreeing turns outside the re-run set are assumed unchanged. No deterministic silence rule. No second prompt iteration. No Live session and no measurement-script run.

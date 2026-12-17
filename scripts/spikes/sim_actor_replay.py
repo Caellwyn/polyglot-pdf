@@ -75,7 +75,11 @@ def rebuild_turns(run: dict, run_name: str) -> tuple[list, Counter]:
     skipped: Counter = Counter()
     out: list = []
     history: list = []
+    slips: set = set()
     for t in run.get("user_turns", []):
+        slips_before = sorted(slips)
+        if t.get("slip") and t.get("field_key"):
+            slips.add(t["field_key"])
         entry = {"model_text": t.get("ears_text"), "move": t.get("move"),
                  "field_key": t.get("field_key")}
         hist_before = list(history)
@@ -92,7 +96,8 @@ def rebuild_turns(run: dict, run_name: str) -> tuple[list, Counter]:
             hm, hf = t.get("move"), t.get("field_key")
         out.append({"run": run_name, "persona_id": run.get("persona_id"),
                     "turn": t.get("turn"), "ears_text": t.get("ears_text"),
-                    "history": hist_before, "haiku_move": hm,
+                    "history": hist_before, "slips_spoken": slips_before,
+                    "haiku_move": hm,
                     "haiku_field": hf, "referee": t.get("referee")})
     return out, skipped
 
@@ -131,6 +136,50 @@ def choose_sample(turns: list, budget: int, seed: int = 17) -> list:
     return picked
 
 
+# Hand-judged ground truth for the turns where Haiku and Gemini disagreed in
+# the first replay (20261217), judged OFFLINE against the persona fact sheet:
+# was the interviewer's read-back actually right? Key: (run stamp, turn).
+#   "right"        the read-back matches the true value -> correct move confirm
+#   "wrong"        it does not -> correct move reject_and_correct (a spell or
+#                  answer of the TRUE value is the same correction, "functional")
+#   "not_readback" no read-back: the interviewer asks to spell -> spell
+GROUND_TRUTH = {
+    ("20261120T200124Z", 54): "right", ("20261120T200124Z", 65): "right",
+    ("20261120T200124Z", 66): "right", ("20261120T200124Z", 88): "right",
+    ("20261120T200124Z", 91): "right", ("20261120T200124Z", 104): "right",
+    ("20261120T213916Z", 41): "wrong", ("20261120T213916Z", 128): "wrong",
+    ("20261120T221527Z", 37): "wrong", ("20261217T032317Z", 124): "right",
+    ("20261217T032317Z", 125): "right",
+    ("20261120T003632Z", 10): "wrong", ("20261120T003632Z", 12): "wrong",
+    ("20261120T003632Z", 29): "wrong", ("20261120T003632Z", 43): "wrong",
+    ("20261120T180145Z", 10): "right", ("20261120T181950Z", 17): "right",
+    ("20261120T193947Z", 30): "right", ("20261120T193947Z", 65): "right",
+    ("20261120T225207Z", 14): "wrong", ("20261120T231321Z", 44): "right",
+    ("20261121T193430Z", 20): "wrong",
+    ("20261217T021806Z", 33): "not_readback",
+}
+
+
+def gt_key(run_name: str, turn) -> tuple:
+    return (run_name.split("_")[-1].replace(".sim-user", ""), turn)
+
+
+def gt_verdict(run_name: str, turn):
+    return GROUND_TRUTH.get(gt_key(run_name, turn))
+
+
+def gt_correct(verdict, g_move) -> tuple:
+    """(strict_ok, functional_ok) for Gemini's move against a verdict."""
+    if verdict == "right":
+        return g_move == "confirm", g_move == "confirm"
+    if verdict == "wrong":
+        return (g_move == "reject_and_correct",
+                g_move in ("reject_and_correct", "spell", "answer"))
+    if verdict == "not_readback":
+        return g_move == "spell", g_move == "spell"
+    return None, None
+
+
 def compare(h_move, h_field, g_move, g_field) -> dict:
     return {"move_same": h_move == g_move, "field_same": h_field == g_field}
 
@@ -156,6 +205,22 @@ def summarize(results: list) -> dict:
         "field_among_both_field_moves": [bf, len(both_field)],
         "by_haiku_move": {k: {"n": v[0], "move_same": v[1]}
                           for k, v in sorted(by_move.items())},
+    }
+
+
+def gt_summary(results: list) -> dict:
+    judged = [r for r in results if r.get("ground_truth")
+              and not r["gemini_fallback"]]
+    wrong_confirms = [r for r in judged if r["ground_truth"] == "wrong"
+                      and r["gemini_move"] == "confirm"]
+    return {
+        "judged": len(judged),
+        "strict_ok": sum(bool(r["gt_strict_ok"]) for r in judged),
+        "functional_ok": sum(bool(r["gt_functional_ok"]) for r in judged),
+        "wrong_readback_confirmed": len(wrong_confirms),
+        "wrong_confirms_referee_overrides": sum(
+            1 for r in wrong_confirms
+            if r.get("gemini_referee") == "confirm_to_reject"),
     }
 
 
@@ -207,7 +272,8 @@ class _MeteredClient:
 
 
 async def run_replay(sample: list, budget: int, pace_s: float,
-                     model: str) -> tuple[list, dict]:
+                     model: str, thinking_config=None,
+                     max_output_tokens: int = 200) -> tuple[list, dict]:
     free = _actor.free_gemini_key()      # raises when missing / same as billed
     from google import genai
     raw_client = genai.Client(api_key=free, vertexai=False)
@@ -219,8 +285,10 @@ async def run_replay(sample: list, budget: int, pace_s: float,
     for t in sample:
         pid = t["persona_id"]
         if pid not in actors:
-            actors[pid] = _actor.GeminiActor(persona_by_id(pid), client=client,
-                                             model=model)
+            actors[pid] = _actor.GeminiActor(
+                persona_by_id(pid), client=client, model=model,
+                thinking_config=thinking_config,
+                max_output_tokens=max_output_tokens)
         d = await actors[pid].decide(t["ears_text"], t["history"])
         if client.models.daily_limit_hit:
             stopped = "daily quota exhausted"
@@ -230,7 +298,11 @@ async def run_replay(sample: list, budget: int, pace_s: float,
             break
         rec = {k: t[k] for k in ("run", "persona_id", "turn", "ears_text",
                                  "haiku_move", "haiku_field", "referee")}
-        rec.update({"gemini_move": d.move, "gemini_field": d.field_key,
+        _, ref_label = _actor.referee(
+            d, t["ears_text"], t["history"], persona_by_id(pid),
+            set(t["slips_spoken"]))
+        rec.update({"gemini_referee": ref_label,
+                    "gemini_move": d.move, "gemini_field": d.field_key,
                     "gemini_fallback": bool(d.fallback_used),
                     "gemini_error": (d.raw.get("error")
                                      if d.fallback_used
@@ -239,10 +311,32 @@ async def run_replay(sample: list, budget: int, pace_s: float,
                     "history_len": len(t["history"])})
         rec.update(compare(t["haiku_move"], t["haiku_field"],
                            d.move, d.field_key))
+        v = gt_verdict(t["run"], t["turn"])
+        rec["ground_truth"] = v
+        rec["gt_strict_ok"], rec["gt_functional_ok"] = gt_correct(
+            v, d.move)
         results.append(rec)
     return results, {"attempts": client.models.attempts, "stopped": stopped,
                      "daily_limit_hit": client.models.daily_limit_hit,
                      "sample_429_bodies": log}
+
+
+def select_followup(turns: list, prior_path: str, n_random: int,
+                    seed: int, reject_only: bool = False) -> list:
+    """The turns a previous replay disagreed on (optionally only where Haiku
+    rejected), plus n_random seeded turns it agreed on."""
+    prior = json.load(open(prior_path, "r", encoding="utf-8"))["results"]
+    index = {(t["run"], t["turn"]): t for t in turns}
+    dis = [r for r in prior if not (r["move_same"] and r["field_same"])]
+    if reject_only:
+        dis = [r for r in dis if r["haiku_move"] == "reject_and_correct"]
+    agree = [r for r in prior if r["move_same"] and r["field_same"]]
+    rng = random.Random(seed)
+    rng.shuffle(agree)
+    chosen = dis + ([] if reject_only else agree[:n_random])
+    out = [index[(r["run"], r["turn"])] for r in chosen]
+    out.sort(key=lambda t: (t["run"], t["turn"]))
+    return out
 
 
 def main(argv=None) -> int:
@@ -256,11 +350,25 @@ def main(argv=None) -> int:
     ap.add_argument("--model", default=_actor.GEMINI_ACTOR_MODEL)
     ap.add_argument("--seed", type=int, default=17)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--followup-of", default=None,
+                    help="a previous replay JSON: re-run its disagreements "
+                         "plus --random-agreeing of its agreements")
+    ap.add_argument("--random-agreeing", type=int, default=100)
+    ap.add_argument("--reject-only", action="store_true",
+                    help="with --followup-of: only turns where Haiku rejected")
+    ap.add_argument("--thinking-budget", type=int, default=None,
+                    help="use thinking_budget=N (2.5 models) instead of "
+                         "thinking_level MINIMAL")
+    ap.add_argument("--max-output-tokens", type=int, default=200)
     args = ap.parse_args(argv)
 
     files = find_run_files()
     turns, skipped, per_run = load_all(files)
-    sample = choose_sample(turns, args.budget, args.seed)
+    if args.followup_of:
+        sample = select_followup(turns, args.followup_of, args.random_agreeing,
+                                 args.seed, args.reject_only)
+    else:
+        sample = choose_sample(turns, args.budget, args.seed)
     print("run files: %d; scorable turns: %d; sampled: %d" % (
         len(files), len(turns), len(sample)))
     for k, v in sorted(skipped.items()):
@@ -272,9 +380,13 @@ def main(argv=None) -> int:
     if args.dry_run:
         return 0
 
-    results, meta = asyncio.run(run_replay(sample, args.budget, args.pace_s,
-                                           args.model))
+    tc = ({"thinking_budget": args.thinking_budget}
+          if args.thinking_budget is not None else None)
+    results, meta = asyncio.run(run_replay(
+        sample, args.budget, args.pace_s, args.model, tc,
+        args.max_output_tokens))
     summ = summarize(results)
+    summ["ground_truth"] = gt_summary(results)
     print(json.dumps(summ, indent=1))
     print("attempts: %d; stopped: %s" % (meta["attempts"], meta["stopped"]))
     print("\nDISAGREEMENTS")

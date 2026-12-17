@@ -554,7 +554,7 @@ class TestGeminiActor:
         cfg = kw["config"]
         assert cfg["response_mime_type"] == "application/json"
         assert cfg["response_json_schema"] == actor.move_schema(persona.facts)
-        assert cfg["system_instruction"] == actor.build_system_prompt(persona)
+        assert cfg["system_instruction"] == actor.gemini_system_prompt(persona)
         assert cfg["temperature"] == 0
         assert cfg["max_output_tokens"] <= 300
         assert cfg["thinking_config"] == {"thinking_level": "MINIMAL"}
@@ -641,11 +641,36 @@ class TestGeminiActor:
         assert len(fc.calls) == 1
         assert d.fallback_used
 
-    def test_same_prompt_and_schema_as_haiku(self, persona):
+    def test_prompt_is_haikus_plus_gemini_only_rules(self, persona):
         g = _gemini(persona, FakeGenaiClient(["{}"]))
         h = actor.HaikuActor(persona, client=FakeClient("{}"))
-        assert g.system_text == h.system_text
         assert g.schema == h.schema
+        assert g.system_text.startswith(h.system_text)
+        extra = g.system_text[len(h.system_text):]
+        for rule in actor.GEMINI_EXTRA_RULES:
+            assert rule in extra
+        # HaikuActor's prompt is its recorded baseline: none of the extra
+        # rules may leak into it or into the shared builder.
+        for rule in actor.GEMINI_EXTRA_RULES:
+            assert rule not in h.system_text
+            assert rule not in actor.build_system_prompt(persona)
+
+    def test_extra_rules_cover_silence_waiting_blank_and_reject_move(self):
+        text = " ".join(actor.GEMINI_EXTRA_RULES)
+        assert "repeat_request" in text and "<no speech>" in text
+        assert "whenever you are ready" in text and "acknowledge" in text
+        assert "is WRONG" in text and "not selected" in text
+        assert "always reject_and_correct (the harness" in text
+        assert "Use spell only when the interviewer asks" in text
+
+    def test_thinking_config_default_and_override(self, persona):
+        a = _gemini(persona, FakeGenaiClient(["{}"]))
+        assert a.build_request("x", [])["config"]["thinking_config"] == {
+            "thinking_level": "MINIMAL"}
+        b = _gemini(persona, FakeGenaiClient(["{}"]),
+                    thinking_config={"thinking_budget": 1024})
+        assert b.build_request("x", [])["config"]["thinking_config"] == {
+            "thinking_budget": 1024}
 
 
 class TestGeminiFreeKeyOnly:
