@@ -83,6 +83,6 @@ a window 1,400 tokens larger.
 - English only, one persona per form, clean synthetic speech.
 - No Live 1 run included the end-of-form pro check (about $0.003; `--free-only` refuses
   it). The 3.8 baseline did.
-- Costs leave out the opening greeting on both models (about half a cent). The four saved
+- Costs leave out the opening greeting on both models (about 1 cent). The four saved
   runs had their cached cost recomputed from their recorded usage after the first version
   took the greeting discount off a total that excludes it. The I-90 moved by $0.002.
