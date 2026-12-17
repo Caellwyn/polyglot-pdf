@@ -23,8 +23,8 @@ And two conditions:
 ## What we measured on 2026-12-16 (free tier, $0)
 
 - Live 1 connects with the exact production configuration and fills fields.
-- **Caching works, in blocks.** In five probe sessions the cached amount was always
-  3,114, 7,210 or 11,306 tokens: 4,096 apart. A block becomes usable once an earlier
+- **Caching works, in blocks.** In four probe sessions each model call had
+  3,114, 7,210 or 11,306 cached tokens, 4,096 apart, or none. A block becomes usable once an earlier
   request with the same prefix was a few hundred tokens longer than the block
   boundary. A 4,296-token prefix got no hit; a 5,415-token one got 3,114.
 - Cached blocks carried over between separate sessions minutes apart.
@@ -102,11 +102,11 @@ simplicity and speed, not money. Each is removed only if accuracy holds.
 
 | # | Criterion | Verify |
 |---|---|---|
-| 1 | Computed Live cost averages <= $0.53 per W-7 (3 or more complete runs) and <= $1.81 per I-90 (2 or more), on the settings that ship. | `voice_usd_cached` in the committed run summaries |
+| 1 | Computed Live cost averages <= $0.53 per W-7 (3 or more complete runs) and <= $1.77 per I-90 (2 or more), on the settings that ship. Baselines: $1.055 and $3.554. | `voice_usd_cached` in the committed run summaries |
 | 2 | On those same runs, W-7 scores 22/22 every time and I-90 averages at least 55.3 of 57 (the 3.8 baseline), with the same persona and form version. | `correct_vs_factsheet` and `kit_sha256` in the summaries |
 | 3 | A demo-firm session on the deployed demo runs on Live 1. With Live 1 forced to fail mid-form it continues on Vertex with every field intact. A live-firm session uses Vertex from the start. | test drive on staging, then the demo; model id in the session logs |
 | 4 | Every helper marked as a trial above is either removed or kept with run evidence, and the pro model is gone. | findings doc + code |
-| 5 | No test run in this sprint was billed by Google. | each summary has `free_only: true` |
+| 5 | No test run in this sprint was billed by Google. | `free_only: true` in each run's `.meta.json` |
 
 ## Bead tree
 

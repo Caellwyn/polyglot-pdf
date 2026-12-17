@@ -55,10 +55,13 @@ def main() -> None:
         ".turns.csv") if t["text_in"]]
     growth = [(raw[-1][k] - raw[5][k]) / (len(raw) - 6) / CALLS_PER_TURN
               for k in ("text_in", "audio_in")]
-    for name, pattern, limit in (("W-7", "*w7*", 3), ("I-90", "*i90*", None)):
+    # The 3 benchmark runs of each form (sim_user_findings.md). The first I-90
+    # file hit the turn cap and the later W-7 files are another persona.
+    for name, pattern, keep in (("W-7", "*w7*", slice(0, 3)),
+                                ("I-90", "*i90*", slice(1, 4))):
         runs = []
         for path in sorted(glob.glob(
-                DATA + f"sim_user/bench/{pattern}.turns.csv"))[:limit]:
+                DATA + f"sim_user/bench/{pattern}.turns.csv"))[keep]:
             t = read_turns(path)
             with open(path.replace(".turns.csv", ".meta.json"),
                       encoding="utf-8") as fh:

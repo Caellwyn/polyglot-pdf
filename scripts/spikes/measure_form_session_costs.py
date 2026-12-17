@@ -2343,7 +2343,8 @@ def build_summary(meta: dict, rows: list, log_sink: list, client,
         "run": {k: meta.get(k) for k in
                 ("model", "tier", "schema", "arm", "path", "questions",
                  "compression", "trigger", "window", "continuous", "started",
-                 "events_mode", "reactivity", "lang", "text_ai_wired")},
+                 "events_mode", "reactivity", "lang", "text_ai_wired",
+                 "free_only")},
         "headline": {
             "all_in_usd": round(voice_usd + text_usd, 6),
             # voice_usd prices every input token at the full rate, so it stays
@@ -2986,6 +2987,11 @@ def resolve_sim_persona(args):
     return _sim_actor.load_default_persona(args.schema)
 
 
+# Environment switches that make genai.Client(api_key=...) use Vertex.
+SDK_VERTEX_SWITCHES = ("GOOGLE_GENAI_USE_VERTEXAI",
+                       "GOOGLE_GENAI_USE_ENTERPRISE")
+
+
 def enforce_free_only(args, env=None) -> None:
     """--free-only: refuse anything Google would bill, then point every AI
     Studio client in this process at the free key.
@@ -2994,7 +3000,9 @@ def enforce_free_only(args, env=None) -> None:
     belongs to the billed project, and a "free" run on it is a paid run. The
     run uses FREE_GEMINI_API_KEY (a project with no billing account). The
     other key variables are overwritten or removed, because the SDK prefers
-    GOOGLE_API_KEY over GEMINI_API_KEY when both are set."""
+    GOOGLE_API_KEY over GEMINI_API_KEY when both are set. Both of the SDK's
+    "use Google Cloud" switches are removed too: with either set, a client
+    built from an API key alone talks to the billed Vertex endpoint."""
     env = os.environ if env is None else env
     free = (env.get("FREE_GEMINI_API_KEY") or "").strip()
     bad = []
@@ -3017,7 +3025,8 @@ def enforce_free_only(args, env=None) -> None:
     if bad:
         raise SystemExit("--free-only refused: " + "; ".join(bad) + ".")
     env["GEMINI_API_KEY"] = free
-    env.pop("GOOGLE_API_KEY", None)
+    for name in ("GOOGLE_API_KEY",) + SDK_VERTEX_SWITCHES:
+        env.pop(name, None)
 
 
 def validate_sim_args(args, persona) -> None:

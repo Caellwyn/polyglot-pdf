@@ -47,6 +47,22 @@ class TestFreeOnly:
         assert env["GEMINI_API_KEY"] == "free"
         assert "GOOGLE_API_KEY" not in env
 
+    @pytest.mark.parametrize("switch", ["GOOGLE_GENAI_USE_VERTEXAI",
+                                        "GOOGLE_GENAI_USE_ENTERPRISE"])
+    def test_an_sdk_vertex_switch_cannot_redirect_the_free_key(
+            self, switch, monkeypatch):
+        from google import genai
+        for name in ("GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI",
+                     "GOOGLE_GENAI_USE_ENTERPRISE"):
+            monkeypatch.delenv(name, raising=False)
+        monkeypatch.setenv("FREE_GEMINI_API_KEY", "free")
+        monkeypatch.setenv("GEMINI_API_KEY", "paid")
+        monkeypatch.setenv(switch, "true")
+        # the switch really does redirect a key-only client
+        assert genai.Client(api_key="free").vertexai
+        mfsc.enforce_free_only(_args())
+        assert not genai.Client(api_key="free").vertexai
+
     @pytest.mark.parametrize("extra, needle", [
         (("--vertex",), "Vertex"),
         (("--pro-pass",), "--pro-pass"),
