@@ -120,3 +120,11 @@ Re-run set: the 39 disputed turns plus 100 seeded turns from the 231 that agreed
 
 ### Not done in the follow-up
 No re-run of all 270 turns (budget); the 31 previously-agreeing turns outside the re-run set are assumed unchanged. No deterministic silence rule. No second prompt iteration. No Live session and no measurement-script run.
+
+## Daily limit, measured (same day, later)
+A full re-run of the 270-turn sample with prompt v2 stopped after 67 scored turns when the day's quota ran out (`replay4_prompt_v2_full270.json`). The 429 body: `Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.1-flash-lite ... Generate content requests per day limit exceeded on Free Tier ... Please retry in 22h17m36s` (so the day resets at 08:00 UTC, midnight Pacific).
+
+- **The free tier allows 500 actor calls a day** on this model, per project. One call per user turn: a W-7 takes 47 to 50 turns, an I-90 118 to 145. That is about 10 W-7 runs or 3 I-90 runs a day, less whatever a replay uses.
+- On the 67 turns that ran: same move 62 of 67 (92.5%), same field 62 of 67. Four of the five differences are right read-backs that Haiku rejected and Gemini confirmed; the fifth is the physical-street wrong confirm (turn 37). No turn that agreed under prompt v1 changed.
+- The full 270 under prompt v2 is still not measured. The 93.3% above stays an estimate.
+- Because the quota was spent on replays, no end-to-end `--actor gemini` run was possible on 2026-12-17.
