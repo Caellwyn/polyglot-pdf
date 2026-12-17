@@ -138,7 +138,8 @@ whole rule. A session gets Live 1 only when ALL of these hold:
 2. `LIVE_1_API_KEY` is set -- a key from a project with **billing off**, in a
    variable of its own so the text models and the editor cannot pick it up;
 3. the firm in the **verified token** has a record saying exactly
-   `kind: mock`.
+   `kind: mock`;
+4. Live 1 is not paused after a failure (next paragraph).
 
 No firm, an unknown firm, a failed lookup or a failed client build all mean
 Vertex `gemini-3.8-live`. The text models (validator, secretary, option
@@ -147,6 +148,16 @@ translation) and the editor stay on Vertex in every case. A Live 1 session's
 made-up details" notice for as long as it lasts. Live 1 also gets its own
 context-trimming sizes (see
 [context-compression.md](../components/context-compression.md)).
+
+**Automatic fallback.** When Live 1 refuses a connection, is not ready in 12
+seconds, or closes badly mid-form, the adapter pauses it for
+`LIVE_1_COOLDOWN_SEC` (default 600) and only then sends
+`gemini_session_dropped`. The browser's ordinary reconnect carries every answer
+and gets Vertex. The pause is provider health held in one process, never session
+state, so each Cloud Run instance learns of an outage separately. A `1000` or
+`1008` close after a minute of working is routine on AI Studio: the client
+reconnects and Live 1 is not paused. Only the Live 1 adapter is supervised this
+way; a Vertex session behaves as it did without the exception.
 
 ## Vertex location: Live is regional, text is `global`
 

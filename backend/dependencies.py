@@ -5,6 +5,7 @@ from fastapi import Depends
 from typing import Any
 from backend.config import MODEL_LIVE_1, Settings, get_settings
 from backend.ports.live_ai_port import ILiveAI
+from backend.services.live_provider import report_live_1_failure
 from backend.adapters.live_ai_gemini import LiveAIGemini
 from backend.ports.text_ai_port import ITextAI
 from backend.adapters.text_ai_gemini import TextAIGemini
@@ -32,7 +33,7 @@ def get_live_1_ai(settings: Settings) -> ILiveAI:
     polyglot-pdf-7wxkb). Fresh per connection, like get_live_ai. Only
     backend/services/live_provider.py decides that a session may have one."""
     return LiveAIGemini(api_key=settings.LIVE_1_API_KEY, model=MODEL_LIVE_1,
-                        vertexai=False)
+                        vertexai=False, on_provider_failure=report_live_1_failure)
 
 
 def get_text_ai(settings: Settings = Depends(get_settings)) -> ITextAI:

@@ -185,6 +185,20 @@ _COMPRESSION_TRIGGER_MAX_TOKENS = 128_000
 # code -- not merely "an exception was caught" -- is what distinguishes the case.
 _SPONTANEOUS_DROP_CLOSE_CODES = frozenset({1011, 1006})
 
+# Failover supervision (bd polyglot-pdf-vswq2), only for an adapter built with
+# on_provider_failure. A session not ready in this long has failed to connect.
+_FAILOVER_CONNECT_TIMEOUT_S = 12.0
+# AI Studio closes a gemini-live-1 session with 1008 after 120 s of no activity,
+# and has closed one with a plain 1000 mid-form (2026-12-16). After a minute of
+# working, those say nothing about the provider's health: reconnect, but do not
+# move off it. Sooner than that, any close counts against it.
+_FAILOVER_BENIGN_CLOSE_CODES = frozenset({1000, 1008})
+_FAILOVER_MIN_HEALTHY_S = 60.0
+# On an idle close, let the route's own idle watchdog (checks every 5 s) go
+# first: a user who walked away should see its Reconnect button, not a loop of
+# silent reconnects.
+_FAILOVER_IDLE_GRACE_S = 6.0
+
 
 def _merge_speech_config(config: Dict[str, Any], key: str, value: Any) -> None:
     """Set ONE key inside config['speech_config'], preserving whatever is
@@ -326,7 +340,8 @@ class LiveAIGemini(ILiveAI):
     def __init__(self, api_key: str | None = None, model: str = "gemini-3.8-live",
              vertexai: bool = False,
              project: str | None = None, 
-             location: str = "us-central1"):
+             location: str = "us-central1",
+             on_provider_failure=None):
         # Prefer constructing a genai.Client() instance. Tests should patch
         # `genai.Client` to return a mock client exposing `.aio.live`.
         self._client = None
@@ -475,6 +490,10 @@ class LiveAIGemini(ILiveAI):
         self._audio_queue: Optional[asyncio.Queue] = None
         self._text_queue: Optional[asyncio.Queue] = None  # Queue for text messages (hints)
         self._bg_task: Optional[asyncio.Task] = None
+        # Called with a reason when this session's provider proves unhealthy.
+        # None (every Vertex adapter) means no failover supervision at all.
+        self._on_provider_failure = on_provider_failure
+        self._failover_task: Optional[asyncio.Task] = None
         self._current_sender_task: Optional[asyncio.Task] = None
         self._current_text_sender_task: Optional[asyncio.Task] = None
         self._current_session: Optional[Any] = None  # Store active Gemini session for text messages
@@ -987,6 +1006,9 @@ class LiveAIGemini(ILiveAI):
             # reading shared drop markers could be beaten by a restart resetting them;
             # bd polyglot-pdf-bcrn). This callback keeps only its original job.
             self._bg_task.add_done_callback(lambda _t, _ev=closed_event: _ev.set())
+            if self._on_provider_failure is not None:
+                self._failover_task = asyncio.create_task(
+                    self._supervise_failover(self._bg_task))
             # Removed verbose logging - session start logged below
         else:
             self._log.warn("bg_task_already_running_callbacks_overwritten", 
@@ -1032,6 +1054,59 @@ class LiveAIGemini(ILiveAI):
             and not self._close_after_flush
             and not self._go_away_seen
         )
+
+    def _report_provider_failure(self, reason: str) -> None:
+        """Tell the provider choice this provider is unhealthy. Always BEFORE the
+        client is notified: its reconnect must already see the cooldown."""
+        if self._on_provider_failure is None:
+            return
+        try:
+            self._on_provider_failure(reason)
+        except Exception as e:
+            self._log.error("on_provider_failure_callback_error",
+                            error_type=type(e).__name__)
+
+    async def _supervise_failover(self, task: asyncio.Task) -> None:
+        """Make sure no ending of this session leaves the client on a dead one
+        (bd polyglot-pdf-vswq2).
+
+        The receive loop already reports a 1011/1006 drop itself. This covers
+        what it does not: a connect that fails or hangs, and any other close
+        code. Each reaches the client as the same session-dropped message, and
+        its ordinary reconnect -- which carries every answer -- then gets the
+        provider that choose_live_provider picks."""
+        deadline = time.monotonic() + _FAILOVER_CONNECT_TIMEOUT_S
+        while (not self._session_ready and not task.done()
+               and time.monotonic() < deadline):
+            await asyncio.sleep(0.05)
+
+        reason: Optional[str] = None
+        if self._session_ready:
+            ready_at = time.monotonic()
+            await asyncio.wait({task})
+            code = self._spontaneous_drop_code
+            lived = time.monotonic() - ready_at
+            if code == 1008 and lived >= _FAILOVER_MIN_HEALTHY_S:
+                await asyncio.sleep(_FAILOVER_IDLE_GRACE_S)
+            if code not in _FAILOVER_BENIGN_CLOSE_CODES or lived < _FAILOVER_MIN_HEALTHY_S:
+                reason = f"closed_{code}"
+        elif task.done():
+            reason = "connect_failed"
+        else:
+            reason = "connect_timeout"
+
+        # Endings that are not the provider's doing, or that the client is
+        # already handling. finalize() clears _bg_task; a restart replaces it.
+        if (self._bg_task is not task or self._intentional_shutdown
+                or self._close_after_flush or self._go_away_seen
+                or self._dropped_notified):
+            return
+        self._dropped_notified = True
+        if not task.done():
+            task.cancel()
+        if reason is not None:
+            self._report_provider_failure(reason)
+        await self._safe_notify_dropped()
 
     async def _safe_notify_dropped(self) -> None:
         """Await the on_session_dropped callback, swallowing errors (bd ppfy).
@@ -3717,6 +3792,8 @@ class LiveAIGemini(ILiveAI):
                                 and self._was_spontaneous_drop()
                             ):
                                 self._dropped_notified = True
+                                self._report_provider_failure(
+                                    f"closed_{close_code}")
                                 await self._safe_notify_dropped()
                             break
 

@@ -131,6 +131,8 @@ class Settings(BaseModel):
 	# GEMINI_API_KEY, cannot pick it up.
 	LIVE_1_DEMO_ENABLED: bool = os.getenv("LIVE_1_DEMO_ENABLED", "false").lower() == "true"
 	LIVE_1_API_KEY: str | None = os.getenv("LIVE_1_API_KEY")
+	# How long new demo sessions stay on Vertex after Live 1 fails.
+	LIVE_1_COOLDOWN_SEC: float = float(os.getenv("LIVE_1_COOLDOWN_SEC") or "600")
 
 	# Audio settings
 	AUDIO_IN_RATE: int = 16000
