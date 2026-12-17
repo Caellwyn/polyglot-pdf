@@ -31,6 +31,14 @@ Filed: `polyglot-pdf-4capq` (the model wrote "Not Applicable" into a field befor
 
 `vswq2` criterion 3 names an "existing error" for the case where Vertex also fails. There is none, which is what `lja0g` is for. The half that holds is "no retry loop": only the Live 1 adapter is supervised.
 
+Review: fresh-eyes (Sonnet) returned no gaps. The Opus cross-surface pass found three, all adopted:
+
+- Routine closes (1000, 1008) first reconnected to Live 1 without a pause. Someone typing in manual mode would have been interrupted every two minutes, because AI Studio counts only what the model hears. Now every unexpected ending pauses Live 1.
+- Four places still said a deployed service never uses AI Studio, and a new table row changed what "as above" meant in the row below it.
+- Marking a firm `mock` was described as a billing matter only, in the admin console and two scripts. It now also decides whether voice sessions may reach AI Studio, and all three say so.
+
+The pass also filed `polyglot-pdf-tt0z9` (a reconnect in manual mode makes the assistant speak; pre-existing).
+
 ## Lessons
 
 - **Pause the provider before telling the client.** The client reconnects at once. Told first, it can be given the provider that just failed.
@@ -43,6 +51,7 @@ Updated: `ai-models.md`, `config-deployment.md`, `security-posture.md`, `promoti
 
 ## Files touched
 
+- `admin-console/src/pages/FirmDetailPage.tsx`, `scripts/backfill_firm_kind.py`, `scripts/bootstrap_firm.py`, `backend/services/firms.py` (docstring), `README.md`, `.claude/skills/experimentation/SKILL.md`
 - `backend/services/live_provider.py`, `backend/config.py`, `backend/dependencies.py`, `backend/routes/websocket_routes.py`, `backend/services/form_filling_service.py`, `backend/adapters/live_ai_gemini.py`
 - `frontend/src/demo/DemoDataNotice.tsx`, `demoDataNoticeTranslations.ts`, `frontend/src/schema-forms/SchemaForm.tsx`, `frontend/src/shared/connection.ts`, `frontend/src/webFormConnection.ts`
 - `deploy/channels/staging.env`, `deploy/channels/demo.env`

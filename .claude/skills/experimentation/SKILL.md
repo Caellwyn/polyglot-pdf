@@ -141,7 +141,8 @@ estimated_cost = sum over each (model, arm) of:
    harnesses, spikes, production -- runs on Vertex (`GOOGLE_CLOUD_PROJECT` + ADC), never AI Studio
    (`GEMINI_API_KEY`), so spend lands on the tracked billing project. AI Studio
    is a deliberate, explicitly-flagged exception only (e.g. a model not yet
-   available on Vertex). If a script builds `genai.Client(api_key=...)`,
+   available on Vertex; in production, only the `gemini-live-1` demo exception in
+   `docs/standards/ai-models.md`). If a script builds `genai.Client(api_key=...)`,
    convert it to the Vertex-default pattern in `backend/adapters/text_ai_gemini.py`
    (`vertexai=True, project=os.getenv("GOOGLE_CLOUD_PROJECT")`) --
    `backend/scripts/probe_secretary_recall.py::_client` is the reference

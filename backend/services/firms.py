@@ -24,7 +24,10 @@ Doc shape (firms/{firm_id}):
     name: str              contact_email: str
     allowed_kits: [kit_id, ...]
     status: "active" | "suspended"
-    kind: "mock" | "live"  (required on CREATE; see firm_kind() below)
+    kind: "mock" | "live"  (required on CREATE; see firm_kind() below).
+                                    "mock" also lets the firm's voice sessions
+                                    run on AI Studio, where Google can train on
+                                    them (live_provider.py) -- never a real firm
     balance_credits: int          (materialized; written ONLY by the one
                                     transactional ledger helper,
                                     backend/services/credit_ledger.py -- Epic

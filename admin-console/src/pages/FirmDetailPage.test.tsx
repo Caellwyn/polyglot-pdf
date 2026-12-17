@@ -360,6 +360,22 @@ describe('FirmDetailPage', () => {
       expect(screen.queryByTestId('kind-confirm-dialog')).not.toBeInTheDocument();
     });
 
+    it.each([
+      ['live', 'mock', true],
+      ['mock', 'live', false],
+    ] as const)('changing %s to %s warns about client privacy: %s', async (from, to, warns) => {
+      vi.mocked(getFirm).mockResolvedValue({ ...FIRM_DETAIL, kind: from });
+      await renderLoaded();
+      fireEvent.click(screen.getByRole('button', { name: 'Change kind' }));
+      fireEvent.change(screen.getByLabelText('New kind'), { target: { value: to } });
+      fireEvent.change(screen.getByLabelText('Reason (required)', { selector: '#firm-kind-reason' }), {
+        target: { value: 'r' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      const dialog = await screen.findByTestId('kind-confirm-dialog');
+      expect(/train its models/.test(dialog.textContent ?? '')).toBe(warns);
+    });
+
     it('cancelling the confirm dialog never calls setFirmKind', async () => {
       await renderLoaded();
       fireEvent.click(screen.getByRole('button', { name: 'Change kind' }));

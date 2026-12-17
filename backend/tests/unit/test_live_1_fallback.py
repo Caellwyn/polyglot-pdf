@@ -25,7 +25,6 @@ from backend.tests.unit.test_ws_first_frame_credential import _HANDSHAKE, _ws
 def _healthy_live_1(monkeypatch):
     monkeypatch.setattr(lp, "_live_1_paused_until", 0.0)
     monkeypatch.setattr(lag, "_FAILOVER_CONNECT_TIMEOUT_S", 0.3)
-    monkeypatch.setattr(lag, "_FAILOVER_MIN_HEALTHY_S", 0.2)
     monkeypatch.setattr(lag, "_FAILOVER_IDLE_GRACE_S", 0.1)
 
 
@@ -76,17 +75,13 @@ def _closes(code, after):
     (_connect_hangs, "connect_timeout"),
     (_closes(1007, 0.4), "closed_1007"),
     (_closes(None, 0.4), "closed_None"),
-    # Too soon to be routine, whatever the code.
-    (_closes(1000, 0.1), "closed_1000"),
-    (_closes(1008, 0.1), "closed_1008"),
-], ids=["refused", "hangs", "1007", "ended-without-a-code", "early-1000", "early-1008"])
+    # Routine closes too: reconnecting to Live 1 would repeat them, every two
+    # minutes for someone typing in manual mode.
+    (_closes(1000, 0.4), "closed_1000"),
+    (_closes(1008, 0.4), "closed_1008"),
+], ids=["refused", "hangs", "1007", "ended-without-a-code", "1000", "1008"])
 def test_a_failure_pauses_live_1_first_and_then_tells_the_client(ending, reason):
     assert _run_session(ending) == [("pause", reason), ("client", None)]
-
-
-@pytest.mark.parametrize("code", [1000, 1008])
-def test_a_routine_close_reconnects_without_leaving_live_1(code):
-    assert _run_session(_closes(code, 0.4)) == [("client", None)]
 
 
 def test_an_adapter_without_failover_behaves_as_before():

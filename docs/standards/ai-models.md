@@ -150,13 +150,13 @@ context-trimming sizes (see
 [context-compression.md](../components/context-compression.md)).
 
 **Automatic fallback.** When Live 1 refuses a connection, is not ready in 12
-seconds, or closes badly mid-form, the adapter pauses it for
+seconds, or closes for any reason the app did not ask for, the adapter pauses it for
 `LIVE_1_COOLDOWN_SEC` (default 600) and only then sends
 `gemini_session_dropped`. The browser's ordinary reconnect carries every answer
 and gets Vertex. The pause is provider health held in one process, never session
-state, so each Cloud Run instance learns of an outage separately. A `1000` or
-`1008` close after a minute of working is routine on AI Studio: the client
-reconnects and Live 1 is not paused. Only the Live 1 adapter is supervised this
+state, so each Cloud Run instance learns of an outage separately. Routine closes
+count too: AI Studio ends a session after 120 s in which the model heard nothing,
+which someone typing in manual mode would otherwise hit every two minutes. Only the Live 1 adapter is supervised this
 way; a Vertex session behaves as it did without the exception.
 
 ## Vertex location: Live is regional, text is `global`
@@ -202,8 +202,8 @@ Routes depend on the service factory, so nothing else picks a runtime model.
 
 ## A/B-ing 3.8 vs 3.1
 
-**Locally only.** 3.1 is AI-Studio-only, and a deployed service cannot run the
-AI Studio path at all (Vertex-only rule above).
+**Locally only.** 3.1 is AI-Studio-only, and the one deployed use of AI Studio is
+the demo exception above, which serves `gemini-live-1` and nothing else.
 
 1. Set `USE_PREMIUM_MODEL=true` (or pin `MODEL_NATIVE=<id>`) and restart — no code
    change, no redeploy of a new image.

@@ -506,9 +506,9 @@ the script and must be configured separately (via
 `K_SERVICE`) **refuses to start** with `VERTEXAI=false`, and there is no
 override flag: only Vertex's privacy agreement keeps client data out of
 Google's model training. `GEMINI_API_KEY` is therefore not needed on the
-service. The AI Studio path is for **local development only** (e.g. trying a
-model that is not yet on Vertex); such a model ships only once it is GA for
-Vertex customers. See [docs/standards/ai-models.md](docs/standards/ai-models.md).
+service. The AI Studio path is for **local development** (e.g. trying a model
+that is not yet on Vertex), with one deployed exception, off by default: demo
+firms' voice sessions on `gemini-live-1`. See [docs/standards/ai-models.md](docs/standards/ai-models.md).
 
 ### Auth Setup (Firebase Console)
 

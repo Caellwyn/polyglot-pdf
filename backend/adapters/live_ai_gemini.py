@@ -188,15 +188,10 @@ _SPONTANEOUS_DROP_CLOSE_CODES = frozenset({1011, 1006})
 # Failover supervision (bd polyglot-pdf-vswq2), only for an adapter built with
 # on_provider_failure. A session not ready in this long has failed to connect.
 _FAILOVER_CONNECT_TIMEOUT_S = 12.0
-# AI Studio closes a gemini-live-1 session with 1008 after 120 s of no activity,
-# and has closed one with a plain 1000 mid-form (2026-12-16). After a minute of
-# working, those say nothing about the provider's health: reconnect, but do not
-# move off it. Sooner than that, any close counts against it.
-_FAILOVER_BENIGN_CLOSE_CODES = frozenset({1000, 1008})
-_FAILOVER_MIN_HEALTHY_S = 60.0
-# On an idle close, let the route's own idle watchdog (checks every 5 s) go
-# first: a user who walked away should see its Reconnect button, not a loop of
-# silent reconnects.
+# AI Studio closes a gemini-live-1 session with 1008 after 120 s in which the
+# model heard nothing. Let the route's own idle watchdog (checks every 5 s) go
+# first: a user who walked away should see its Reconnect button, not a silent
+# reconnect. A user still typing in manual mode outlasts the grace, and moves.
 _FAILOVER_IDLE_GRACE_S = 6.0
 
 
@@ -1073,23 +1068,19 @@ class LiveAIGemini(ILiveAI):
         The receive loop already reports a 1011/1006 drop itself. This covers
         what it does not: a connect that fails or hangs, and any other close
         code. Each reaches the client as the same session-dropped message, and
-        its ordinary reconnect -- which carries every answer -- then gets the
-        provider that choose_live_provider picks."""
+        its ordinary reconnect -- which carries every answer -- then lands on
+        Vertex. Every ending pauses the provider, routine ones included, so a
+        session can be moved once per cooldown and never loops."""
         deadline = time.monotonic() + _FAILOVER_CONNECT_TIMEOUT_S
         while (not self._session_ready and not task.done()
                and time.monotonic() < deadline):
             await asyncio.sleep(0.05)
 
-        reason: Optional[str] = None
         if self._session_ready:
-            ready_at = time.monotonic()
             await asyncio.wait({task})
-            code = self._spontaneous_drop_code
-            lived = time.monotonic() - ready_at
-            if code == 1008 and lived >= _FAILOVER_MIN_HEALTHY_S:
+            reason = f"closed_{self._spontaneous_drop_code}"
+            if self._spontaneous_drop_code == 1008:
                 await asyncio.sleep(_FAILOVER_IDLE_GRACE_S)
-            if code not in _FAILOVER_BENIGN_CLOSE_CODES or lived < _FAILOVER_MIN_HEALTHY_S:
-                reason = f"closed_{code}"
         elif task.done():
             reason = "connect_failed"
         else:
@@ -1104,8 +1095,7 @@ class LiveAIGemini(ILiveAI):
         self._dropped_notified = True
         if not task.done():
             task.cancel()
-        if reason is not None:
-            self._report_provider_failure(reason)
+        self._report_provider_failure(reason)
         await self._safe_notify_dropped()
 
     async def _safe_notify_dropped(self) -> None:

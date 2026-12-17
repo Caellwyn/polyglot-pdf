@@ -27,7 +27,9 @@ gated to minting only on the explicit demo channel
 (backend/routes/link_routes.py's mint gate). There is no default -- an
 operator who has not decided which this firm is must not silently get
 "live" (which mints for free until credit enforcement is switched on) or
-"mock" (which would make a real firm invisible to production billing). A
+"mock" (which would make a real firm invisible to production billing, and let
+its clients' voice sessions run on AI Studio, where Google can train on them:
+docs/standards/ai-models.md, "The demo exception"). A
 firm doc with no `kind` key at all -- pre-migration docs only -- is treated
 as "live" by the fail-closed service-layer reader
 (backend/services/firms.py:firm_kind()); local minting needs the dev

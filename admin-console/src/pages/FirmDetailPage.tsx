@@ -561,6 +561,13 @@ export const FirmDetailPage: React.FC<FirmDetailPageProps> = ({
                   Confirm: change {firm.firm_id} from {firm.kind} to {pendingKind}?
                   This affects real billing behavior.
                 </p>
+                {pendingKind === 'mock' && (
+                  <p className="text-red-800 mt-2">
+                    Never do this for a firm with real clients. A mock firm&apos;s voice
+                    sessions may run on a free Google service that can use what is said
+                    to train its models.
+                  </p>
+                )}
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"

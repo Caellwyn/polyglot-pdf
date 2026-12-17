@@ -25,8 +25,10 @@ plan's explicit allowlist model, not a guess from firm metadata: an operator
 names every firm that is a test/staging fixture; every firm NOT named is
 treated as a real paying customer. That is the conservative direction (see
 backend/services/firms.py's kind-defaulting docstring) -- a live firm
-wrongly marked mock merely fails to bill; a mock firm wrongly marked live
-mints for free once enforcement is on.
+wrongly marked mock fails to bill, and its clients' voice sessions may run on
+AI Studio, where Google can train on them (docs/standards/ai-models.md, "The
+demo exception"); a mock firm wrongly marked live mints for free once
+enforcement is on.
 
 WHAT GETS WRITTEN, PER FIRM:
   - `kind`: set ONLY when the firm doc has no `kind` key yet. A firm that
