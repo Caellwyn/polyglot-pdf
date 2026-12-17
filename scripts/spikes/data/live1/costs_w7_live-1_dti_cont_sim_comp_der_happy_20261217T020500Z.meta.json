@@ -408,7 +408,7 @@
   ],
   "cached_input": {
     "prompt_tokens": {
-      "TEXT": 115853,
+      "TEXT": 109924,
       "AUDIO": 10886
     },
     "cached_tokens": {
@@ -416,9 +416,10 @@
       "AUDIO": 3807
     },
     "cached_unattributed": 0,
-    "cached_share": 0.3686,
+    "cached_share": 0.3866,
     "rates_published": true,
-    "saved_usd": 0.041418
+    "saved_usd": 0.041418,
+    "greeting_saved_usd": 0.0
   },
   "free_only": true,
   "eviction_drops": [
@@ -956,5 +957,6 @@
     "stalls": 0,
     "stop_reason": "max_user_turns",
     "aborted": false
-  }
+  },
+  "greeting_events": 1
 }

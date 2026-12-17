@@ -14,7 +14,8 @@
     "events_mode": "none",
     "reactivity": null,
     "lang": "en",
-    "text_ai_wired": true
+    "text_ai_wired": true,
+    "free_only": true
   },
   "headline": {
     "all_in_usd": 1.238487,
@@ -22,7 +23,7 @@
     "voice_usd_cached": 0.621731,
     "cached_input": {
       "prompt_tokens": {
-        "TEXT": 768316,
+        "TEXT": 762387,
         "AUDIO": 176420
       },
       "cached_tokens": {
@@ -30,9 +31,10 @@
         "AUDIO": 106262
       },
       "cached_unattributed": 0,
-      "cached_share": 0.5788,
+      "cached_share": 0.5825,
       "rates_published": true,
-      "saved_usd": 0.616756
+      "saved_usd": 0.616756,
+      "greeting_saved_usd": 0.0
     },
     "text_usd": 0,
     "text_usd_by_caller": {},

@@ -172,14 +172,25 @@ def _modality_counts(details) -> dict:
 
 
 def cached_input_summary(usage_dumps: list, rates: dict,
-                         cached_rates: dict | None) -> dict:
+                         cached_rates: dict | None,
+                         greeting_events: int = 0) -> dict:
     """What input caching saved, from the per-event usage the server reported.
 
     The voice cost everywhere else in this harness prices every input token at
     the full rate. This is the correction: saved_usd is the discount on the
     cached tokens, per modality. Cached tokens the server did not attribute to
     text or audio are reported but earn no discount, so the saving is never
-    overstated."""
+    overstated.
+
+    greeting_events is how many leading events belong to the greeting turn.
+    voice_usd leaves the greeting out (it is greeting_usd), so its discount is
+    reported apart, as greeting_saved_usd."""
+    if greeting_events:
+        out = cached_input_summary(usage_dumps[greeting_events:], rates,
+                                   cached_rates)
+        out["greeting_saved_usd"] = cached_input_summary(
+            usage_dumps[:greeting_events], rates, cached_rates)["saved_usd"]
+        return out
     tot = {"prompt": {"TEXT": 0, "AUDIO": 0}, "cached": {"TEXT": 0, "AUDIO": 0}}
     headline = 0
     for d in usage_dumps:
@@ -201,6 +212,7 @@ def cached_input_summary(usage_dumps: list, rates: dict,
         "cached_share": round(attributed / prompt, 4) if prompt else None,
         "rates_published": bool(cached_rates),
         "saved_usd": round(saved, 6),
+        "greeting_saved_usd": 0.0,
     }
 
 
@@ -4572,6 +4584,7 @@ async def run(args) -> int:
         # folded into question 1 (bd 89mt).
         _greet_snap = tracker.snapshot()
         meta["greeting_cost_usd"] = round(_price_delta(_greet_snap, rates)["total_cost"], 6)
+        meta["greeting_events"] = len(usage_dumps)
         meta["greeting_breakdown"] = {
             "text_in": _greet_snap["_session_text_input_tokens"],
             "audio_in": _greet_snap["_session_audio_input_tokens"],
@@ -5565,7 +5578,8 @@ async def run(args) -> int:
     }
     meta["usage_events"] = usage_dumps
     meta["cached_input"] = cached_input_summary(
-        usage_dumps, rates, LIVE_CACHED_RATES_BY_TIER.get(args.model))
+        usage_dumps, rates, LIVE_CACHED_RATES_BY_TIER.get(args.model),
+        greeting_events=meta.get("greeting_events", 0))
     meta["free_only"] = bool(getattr(args, "free_only", False))
     meta["eviction_drops"] = [[i + 2, prompts[i], prompts[i + 1]]
                               for i in range(len(prompts) - 1)

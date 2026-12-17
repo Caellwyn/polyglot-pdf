@@ -14,25 +14,27 @@
     "events_mode": "none",
     "reactivity": null,
     "lang": "en",
-    "text_ai_wired": true
+    "text_ai_wired": true,
+    "free_only": true
   },
   "headline": {
     "all_in_usd": 3.686405,
     "voice_usd": 3.686405,
-    "voice_usd_cached": 1.880668,
+    "voice_usd_cached": 1.882887,
     "cached_input": {
       "prompt_tokens": {
-        "TEXT": 2084900,
+        "TEXT": 2079091,
         "AUDIO": 611311
       },
       "cached_tokens": {
-        "TEXT": 1153716,
+        "TEXT": 1150602,
         "AUDIO": 345163
       },
       "cached_unattributed": 0,
-      "cached_share": 0.5559,
+      "cached_share": 0.556,
       "rates_published": true,
-      "saved_usd": 1.805737
+      "saved_usd": 1.803518,
+      "greeting_saved_usd": 0.002219
     },
     "text_usd": 0,
     "text_usd_by_caller": {},
