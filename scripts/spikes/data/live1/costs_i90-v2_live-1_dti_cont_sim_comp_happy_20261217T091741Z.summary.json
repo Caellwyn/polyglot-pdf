@@ -1,0 +1,300 @@
+{
+  "run": {
+    "model": "gemini-live-1",
+    "tier": "live-1",
+    "schema": "i90-v2",
+    "arm": "dti",
+    "path": "happy",
+    "questions": 57,
+    "compression": true,
+    "trigger": 13000,
+    "window": 11000,
+    "continuous": true,
+    "started": "20261217T091741Z",
+    "events_mode": "none",
+    "reactivity": null,
+    "lang": "en",
+    "text_ai_wired": true,
+    "free_only": true
+  },
+  "headline": {
+    "all_in_usd": 3.242658,
+    "voice_usd": 3.234453,
+    "voice_usd_cached": 1.519499,
+    "cached_input": {
+      "prompt_tokens": {
+        "TEXT": 1959669,
+        "AUDIO": 485707
+      },
+      "cached_tokens": {
+        "TEXT": 1192277,
+        "AUDIO": 303669
+      },
+      "cached_unattributed": 0,
+      "unpriced_tokens": {
+        "TEXT": 0,
+        "AUDIO": 0
+      },
+      "cached_share": 0.6117,
+      "rates_published": true,
+      "saved_usd": 1.714954,
+      "greeting_saved_usd": 0.002219
+    },
+    "text_usd": 0.008205,
+    "text_usd_by_caller": {
+      "secretary": 0.008205
+    },
+    "greeting_usd": 0.011308,
+    "voice_tokens": 2485217,
+    "wall_clock_s": 4461.4,
+    "steps": 122,
+    "fill_accuracy": {
+      "matched": 57,
+      "total": 57,
+      "accuracy": 1.0
+    },
+    "fill_failure_modes": {
+      "missing": 0,
+      "format": 0,
+      "transcription": 0,
+      "wrong-field": 0,
+      "mismatch": 0,
+      "spurious": 0
+    },
+    "usd_per_correct_field": 0.0569
+  },
+  "validator": {
+    "windows_submitted": 0,
+    "boundaries": 0,
+    "calls": 0,
+    "window_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "verdict_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "pr": null,
+    "duplicate_steers": 0,
+    "steers": 0,
+    "steer_outcomes": {},
+    "steer_to_switch_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "fail_opens": 0,
+    "drains": {
+      "count": 0,
+      "delivered": 0,
+      "undelivered_retries": 0
+    },
+    "drain_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "pro_pass": {
+    "ran": false,
+    "model": null,
+    "usd": 0,
+    "latency_s": null,
+    "conflicts": 0,
+    "calls": 0
+  },
+  "secretary": {
+    "calls": 1,
+    "blocked_s": {
+      "n": 1,
+      "p50": 1.25,
+      "p90": 1.25,
+      "p95": 1.25,
+      "max": 1.25
+    },
+    "pending_detached": 0,
+    "recall_events": 0,
+    "tool_fired": 0,
+    "answers_correct": 0,
+    "answers_wrong": 0,
+    "cache_hit_rate": 0.0,
+    "warnings": 0
+  },
+  "navigation": {
+    "attempts": 0,
+    "switched": 0,
+    "hit_target": 0,
+    "seam_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "skips": {
+    "requested": 0,
+    "recorded": 0
+  },
+  "latency": {
+    "turn_s": {
+      "n": 107,
+      "p50": 1.125,
+      "p90": 1.454,
+      "p95": 1.657,
+      "max": 3.344
+    }
+  },
+  "errors": {
+    "close_1011": 0,
+    "go_away_announced": 1,
+    "reconnects": 1,
+    "reconnect_downtime_s": {
+      "n": 1,
+      "p50": 0.781,
+      "p90": 0.781,
+      "p95": 0.781,
+      "max": 0.781
+    },
+    "stalled_turns": 0,
+    "tool_callback_exceptions": 0,
+    "dti_coercions": 0,
+    "unknown_field_rejections": 0,
+    "spurious_fills": [],
+    "validation_dropped": 0,
+    "secretary_delivers_dropped": 0,
+    "dropped_drains": 0,
+    "unpriced_model_calls": [],
+    "captured_errors": 1
+  },
+  "sim_user": {
+    "persona_id": "i90v2_elena_nospell_v1",
+    "kit_sha256": "9a29668538c8cdd9253a8b4850346dbeb0da110af286e7f711c9060a517f19f9",
+    "user": "sim",
+    "ears": "transcript",
+    "actor": "haiku",
+    "tts_kind": "gtts",
+    "model": "gemini-live-1",
+    "max_user_turns": 220,
+    "filled_confirmed": 57,
+    "fact_fields": 57,
+    "correct_vs_factsheet": {
+      "matched": 57,
+      "total": 57,
+      "accuracy": 1.0
+    },
+    "off_sheet_values": 0,
+    "corrections": {
+      "facts_with_slips": 0,
+      "slips_spoken": 0,
+      "slips_corrected": 0,
+      "fields_uncorrected": [],
+      "reject_and_correct_turns": 1
+    },
+    "referee_overrides": {
+      "reject_to_confirm": 2,
+      "confirm_to_reject": 0
+    },
+    "gate_violations": 0,
+    "gate_timeouts": 0,
+    "silence_closes": 0,
+    "spellback_clips": 15,
+    "late_completions": 0,
+    "user_turns": 122,
+    "stalls": 0,
+    "render_errors": 0,
+    "stop_reason": "complete",
+    "aborted": false,
+    "abort_message": null,
+    "fallbacks": {
+      "count": 0,
+      "rate": 0.0,
+      "errors": []
+    },
+    "generations": 124,
+    "divergence": {
+      "n_generations": 124,
+      "n_scored": 103,
+      "n_divergent": 1,
+      "divergence_rate": 0.0097,
+      "verdict_counts": {
+        "ALIGNED": 102,
+        "NO_AUDIO": 15,
+        "SPELLING_DESYNC": 1,
+        "STT_ERROR": 6
+      },
+      "worst": [
+        {
+          "verdict": "SPELLING_DESYNC",
+          "divergence": 1.0,
+          "transcript": "To make sure I record it properly, could you please spell out your last name, letter by letter?",
+          "stt_text": "T O R M A N"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.2727,
+          "transcript": "I have recorded your date of birth as June third, nineteen eighty-five. Is that correct?",
+          "stt_text": "I have recorded your date of birth as June 3rd, 1985. Is that correct?"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.25,
+          "transcript": "I have recorded two one four zero Elmwood Drive. Is that correct?",
+          "stt_text": "I have recorded 2140 Elmwood Drive. Is that correct?"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.2381,
+          "transcript": "I have recorded your date of admission as August fifteenth, twenty twelve. Is that correct?",
+          "stt_text": "I have recorded your date of admission as August 15th, 2012. Is that correct?"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.2,
+          "transcript": "Is your mailing address in an apartment, suite, or floor? You may select Apt., Ste., or Flr.",
+          "stt_text": "Is your mailing address in an apartment, suite, or floor? You may select apt, step, or floor."
+        }
+      ],
+      "stt_billed_seconds": 0,
+      "stt_cost_usd": 0.0
+    },
+    "divergence_valid": true,
+    "stt": {
+      "valid": true,
+      "stt_calls": 109,
+      "stt_errors": 6,
+      "stt_error_rate": 0.055,
+      "first_error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g"
+    },
+    "tts": {
+      "kind": "gtts",
+      "chars": 3715,
+      "calls": 123
+    },
+    "actor_usage": {
+      "input": 419976,
+      "output": 2572,
+      "cache_read": 350872,
+      "cache_creation": 2876
+    },
+    "cost": {
+      "gemini_live_usd": 3.234453,
+      "sidecar_text_usd": 0.008205,
+      "actor_usd": 0.047152,
+      "tts_usd": 0.0,
+      "stt_usd": 0.0,
+      "total_usd": 3.28981
+    }
+  }
+}

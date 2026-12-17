@@ -296,6 +296,30 @@ def derive_compression_window(
     return {"floor": floor, "window": window, "trigger": trigger}
 
 
+# gemini-live-1 caches the prompt prefix in blocks of this many tokens, and a
+# block is only served once the previous call ran about 1,066 tokens past it.
+# Whatever lies beyond the last served block is re-read at full price on every
+# call (scripts/spikes/live1_cache_findings.md).
+LIVE_1_CACHE_BLOCK_TOKENS = 4096
+# How far past a block boundary the window sits. A trim lands the context up to
+# about 1,700 tokens BELOW the window, so 2,870 keeps every call past the
+# 1,066-token mark. It is also the offset of the measured 11,062 window.
+LIVE_1_WINDOW_PAST_BLOCK_TOKENS = 2870
+
+
+def snap_window_to_live_1_cache_block(min_window_tokens: int) -> int:
+    """The smallest window >= min_window_tokens that sits just past one of
+    gemini-live-1's cache blocks.
+
+    A window deeper into a block costs more for no gain: on one form 12,400
+    measured $1.88 where 11,000 measured $1.47, same accuracy. Rounding UP
+    never shrinks the room the caller asked for.
+    """
+    past = min_window_tokens - LIVE_1_WINDOW_PAST_BLOCK_TOKENS
+    blocks = max(1, -(-past // LIVE_1_CACHE_BLOCK_TOKENS))
+    return blocks * LIVE_1_CACHE_BLOCK_TOKENS + LIVE_1_WINDOW_PAST_BLOCK_TOKENS
+
+
 class LiveAIGeminiSession(LiveAISession):
     """Adapter for the Gemini Live AI session."""
 
@@ -2268,6 +2292,9 @@ class LiveAIGemini(ILiveAI):
                 )
                 trigger_tokens = derived["trigger"]
                 window_tokens = derived["window"]
+                if self._model_name == MODEL_LIVE_1:
+                    window_tokens = snap_window_to_live_1_cache_block(window_tokens)
+                    trigger_tokens = window_tokens + max(1, margin_tokens)
             else:
                 trigger_tokens = settings.CONTEXT_COMPRESSION_TRIGGER_TOKENS
                 window_tokens = settings.CONTEXT_COMPRESSION_WINDOW_TOKENS

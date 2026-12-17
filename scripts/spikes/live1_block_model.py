@@ -80,7 +80,8 @@ def main() -> None:
         # (fixed part, effective trigger, effective window). 11500 -> 9500
         # reproduces the W-7 runs at the 13000 -> 11000 setting; 12850 -> 10900
         # is the range the I-90 run at 14400 -> 12400 showed, which measured
-        # $1.88, so the I-90 lines run about 15% high. 9300 is the smallest
+        # $1.88, so the I-90 lines run about 15% high (the first line projects
+        # $1.65 where two runs measured $1.47 and $1.52). 9300 is the smallest
         # fixed part that keeps two blocks across a trim.
         for fixed, trig, win in ((5415, 11500, 9500), (5415, 12850, 10900),
                                  (9300, 15500, 14200)):

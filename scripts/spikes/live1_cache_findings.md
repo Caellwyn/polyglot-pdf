@@ -64,11 +64,24 @@ The I-90, same persona and form version (`9a296685...`) as the 3.8 baseline:
 | Run | Trim settings | Correct | User turns | Uncached | Cached |
 |---|---|---|---|---|---|
 | 3.8 baseline, n=3 | 10,876 to 9,376 (derived) | 55, 57, 54 of 57 | 131, 124, 145 | $3.55 mean | none |
-| Live 1 `T032317Z` | 14,400 to 12,400 | **57 of 57** | 125 | $3.69 | **$1.88 (-47%)** |
+| Live 1 `T032317Z` | 14,400 to 12,400 | **57 of 57** | 125 | $3.69 | $1.88 (-47%) |
+| Live 1 `T080538Z` | 13,000 to 11,000 | **57 of 57** | 118 | $3.13 | **$1.47 (-59%)** |
+| Live 1 `T091741Z` | 13,000 to 11,000 | **57 of 57** | 122 | $3.23 | **$1.52 (-57%)** |
 
-The I-90 goal is $1.77 or less, so it misses by $0.11. 56% of input tokens were
-cached. The block model put the W-7's trim points at $1.68 on this form; this run used
-a window 1,400 tokens larger.
+The I-90 goal is $1.77 or less. The first run missed it by $0.11 with a window 1,400
+tokens larger than the W-7's. On the W-7's own settings the I-90 meets it twice,
+averaging $1.50 (-58%): 61% of input tokens were cached, against 56%, and each call
+carried less context, so the uncached cost fell as well ($3.18 against $3.69).
+Section 5 explains the difference. The block model had projected $1.65 for these
+settings; it runs high on this form.
+
+**The app's default.** The window is derived per form: fixed part, plus the form's
+largest guidance block, plus headroom. With 3,500 of headroom that gave 13,062 to
+11,062 on the W-7 and 14,435 to 12,435 on the I-90, the expensive place. The default
+is now 2,000 of headroom, rounded up to the next point 2,870 tokens past a cache block
+(`snap_window_to_live_1_cache_block`, bd polyglot-pdf-9wlwp). Both forms derive
+13,062 to 11,062. A form whose largest guidance block is over 3,152 tokens moves to
+the next block, 17,158 to 15,158.
 
 ## 4. Connection behaviour
 
@@ -101,7 +114,8 @@ Worked out from the usage already recorded in the four long runs. No new calls.
 - **The I-90 run sat in a worse place.** At 14,400 to 12,400 its calls ranged from
   about 10,900 to 12,850: never enough for a third block (about 13,350), so each call
   re-read 3,700 to 5,600 tokens at full price where the W-7 re-read 2,100 to 4,400.
-  That is why 56% of its input was cached against 60% on the W-7.
+  That is why 56% of its input was cached against 60% on the W-7. Re-run at 13,000 to
+  11,000 it ranged from about 9,300 to 11,650, the same as the W-7, and 61% was cached.
 - **A trim costs one block once.** The first call after a trim matches only the fixed
   part and caches one block instead of two. About one user turn in five starts this
   way on both forms.
@@ -118,6 +132,8 @@ Worked out from the usage already recorded in the four long runs. No new calls.
 ## Limits
 
 - One or two runs per setting. The 3.8 baseline is three.
+- The two I-90 runs at 13,000 to 11,000 set those sizes by hand. The app's default
+  derives 13,062 to 11,062, which is 62 tokens larger and has not had its own run.
 - English only, one persona per form, clean synthetic speech.
 - Neither these runs nor the 3.8 baseline included the end-of-form pro check.
 - Costs leave out the opening greeting on both models (about 1 cent). The first four

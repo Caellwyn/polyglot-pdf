@@ -1451,30 +1451,95 @@ def test_build_live_config_derives_window_under_dti():
     assert comp["sliding_window"]["target_tokens"] != settings.CONTEXT_COMPRESSION_WINDOW_TOKENS
 
 
-@pytest.mark.parametrize("model,headroom,margin", [
-    ("gemini-live-1", 3500, 2000),
-    ("gemini-3.8-live", 599, 1500),
-])
-def test_the_compression_window_is_sized_for_the_adapters_own_model(
-        monkeypatch, model, headroom, margin):
-    """gemini-live-1 trims deeper than it is asked to; with 3.8's headroom it
-    deletes the current field's guidance and loops (bd polyglot-pdf-7wxkb)."""
+def _derived_compression(model, floor_tokens, injection_budget_tokens=0,
+                         **overrides):
+    """The compression config an adapter derives for a synthetic prompt of
+    exactly floor_tokens, with the production headroom and margin sizes."""
     from backend.adapters.live_ai_gemini import LiveAIGemini, estimate_si_floor_tokens
+    from backend.config import Settings
 
-    settings = _compression_settings(
-        CONTEXT_COMPRESSION_WINDOW_HEADROOM_TOKENS=599,
-        CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS=1500,
-        LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS=3500,
-        LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS=2000,
+    default = Settings()
+    sizes = dict(
+        CONTEXT_COMPRESSION_WINDOW_HEADROOM_TOKENS=default.CONTEXT_COMPRESSION_WINDOW_HEADROOM_TOKENS,
+        CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS=default.CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS,
+        LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS=default.LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS,
+        LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS=default.LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS,
     )
+    sizes.update(overrides)
     adapter = LiveAIGemini(api_key="test_key", model=model)
-    adapter._system_instruction = "z" * (7000 * 4)  # clear of the 5000 clamp
+    adapter._system_instruction = "z" * (floor_tokens * 4)
     adapter._function_declarations = None
+    adapter._injection_budget_tokens = injection_budget_tokens
+    assert estimate_si_floor_tokens(adapter._system_instruction, None) == floor_tokens
+    comp = adapter._build_live_config(
+        _compression_settings(**sizes))["context_window_compression"]
+    return comp["sliding_window"]["target_tokens"], comp["trigger_tokens"]
 
-    comp = adapter._build_live_config(settings)["context_window_compression"]
-    floor = estimate_si_floor_tokens(adapter._system_instruction, None)
-    assert comp["sliding_window"]["target_tokens"] == floor + headroom
-    assert comp["trigger_tokens"] == floor + headroom + margin
+
+@pytest.mark.parametrize("budget", [0, 1652, 3025])
+def test_3_8_keeps_its_own_window_sizes(budget):
+    """The cache-block rounding is gemini-live-1's alone: 3.8 on Vertex derives
+    floor + headroom + guidance budget, then the trigger margin, as before."""
+    window, trigger = _derived_compression("gemini-3.8-live", 7000, budget)
+    assert window == 7000 + 599 + budget
+    assert trigger == window + 1500
+
+
+@pytest.mark.parametrize("budget,window,trigger", [
+    (0, 11062, 13062),
+    (1652, 11062, 13062),      # a short form's guidance budget
+    (3025, 11062, 13062),      # a long form's: same block, not 1,400 deeper
+    (3152, 11062, 13062),      # the last budget that still fits the block
+    (3153, 15158, 17158),      # one more token moves to the next block
+    (7248, 15158, 17158),
+    (7249, 19254, 21254),
+])
+def test_live_1_rounds_its_window_up_to_the_next_cache_block(budget, window, trigger):
+    """gemini-live-1 re-reads at full price whatever lies past its last cache
+    block, so a window deep inside a block costs more for no gain (measured:
+    $1.88 at 12,400 against $1.47 at 11,000 on one form, same accuracy). The
+    derived window keeps its safety room and is then rounded UP to sit just
+    past a block (bd polyglot-pdf-9wlwp)."""
+    assert _derived_compression("gemini-live-1", 5910, budget) == (window, trigger)
+
+
+@pytest.mark.parametrize("floor,budget", [
+    (2000, 0), (5910, 500), (5910, 3025), (6400, 2900), (9000, 5300), (14000, 100),
+])
+def test_live_1_rounding_never_shrinks_the_room_it_was_asked_for(floor, budget):
+    """With 3.8's headroom gemini-live-1 lost the current field's guidance and
+    looped (bd polyglot-pdf-7wxkb), so rounding may only ever ADD room."""
+    from backend.adapters.live_ai_gemini import (
+        LIVE_1_CACHE_BLOCK_TOKENS, LIVE_1_WINDOW_PAST_BLOCK_TOKENS)
+
+    window, trigger = _derived_compression("gemini-live-1", floor, budget)
+    asked = floor + 2000 + budget
+    assert asked <= window < asked + LIVE_1_CACHE_BLOCK_TOKENS
+    assert (window - LIVE_1_WINDOW_PAST_BLOCK_TOKENS) % LIVE_1_CACHE_BLOCK_TOKENS == 0
+    assert trigger == window + 2000
+
+
+def test_live_1_reads_its_own_headroom_and_margin_settings():
+    """The two LIVE_1_* sizes are what gemini-live-1 uses, not 3.8's."""
+    window, trigger = _derived_compression(
+        "gemini-live-1", 5910,
+        LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS=5200,   # 11,110: past the block
+        LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS=777,
+    )
+    assert (window, trigger) == (15158, 15158 + 777)
+
+
+def test_a_static_window_override_is_not_rounded():
+    """With derivation off the operator's explicit sizes are sent as given, on
+    either model."""
+    for model in ("gemini-live-1", "gemini-3.8-live"):
+        window, trigger = _derived_compression(
+            model, 5910,
+            CONTEXT_COMPRESSION_DERIVE_FROM_SI_FLOOR=False,
+            CONTEXT_COMPRESSION_TRIGGER_TOKENS=9000,
+            CONTEXT_COMPRESSION_WINDOW_TOKENS=7000,
+        )
+        assert (window, trigger) == (7000, 9000)
 
 
 def test_build_live_config_clamps_trigger_to_api_minimum():

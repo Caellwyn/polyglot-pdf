@@ -579,10 +579,12 @@ class Settings(BaseModel):
 
 	# gemini-live-1 trims ~1,400 tokens earlier and deeper than it is asked to, so
 	# 3.8's headroom lets it delete the current field's guidance and the model loops
-	# (measured 2026-12-16, scripts/spikes/live1_cache_findings.md). These land
-	# within 125 tokens of the two settings that scored 22/22 and 57/57.
+	# (measured 2026-12-16, scripts/spikes/live1_cache_findings.md). This headroom
+	# is the MINIMUM room: the adapter then rounds the window up to the next of
+	# Live 1's cache blocks (snap_window_to_live_1_cache_block), which lands both
+	# measured forms on 11,062 -> trigger 13,062 (22/22 and 57/57).
 	LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS: int = int(
-		os.getenv("LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS") or "3500"
+		os.getenv("LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS") or "2000"
 	)
 	LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS: int = int(
 		os.getenv("LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS") or "2000"
