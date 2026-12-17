@@ -23,7 +23,20 @@ from backend.utils.json_recovery import extract_json_from_part
 from backend.utils.dev_file_logger import get_dev_logger, DEV_LOGGING_ENABLED
 from backend.utils.structured_logger import get_logger as get_structured_logger
 from backend.utils.token_file_logger import get_token_logger
-from backend.config import get_pricing_for_model, model_family
+from backend.config import (
+    MODEL_NATIVE_STANDARD,
+    MODEL_NATIVE_STANDARD_VERTEX,
+    get_pricing_for_model,
+    model_family,
+)
+
+# Live model ids endpoint-verified to accept a ROLE-LESS send_client_content
+# text turn (3.8 on Vertex, 2026-10-21, bd polyglot-pdf-bd1zs). Every other
+# non-3.1 model gets an explicit role="user": gemini-4-live closes a role-less
+# turn with 1007 "Request contains an invalid argument" (AI Studio, 2026-12-09,
+# bd polyglot-pdf-r3ham.30) while accepting the same turn with role="user".
+_ROLELESS_TEXT_TURN_MODELS = frozenset(
+    {MODEL_NATIVE_STANDARD, MODEL_NATIVE_STANDARD_VERTEX})
 
 from backend.ports.live_ai_port import ILiveAI, LiveAISession
 
@@ -1426,12 +1439,17 @@ class LiveAIGemini(ILiveAI):
         })
         if model_family(self._model_name) == "3.1":
             await session.send_realtime_input(text=text)
-        else:
-            # Preserve the EXACT pre-fix 2.5 shape (no explicit role -- the SDK
-            # defaults the turn author to "user"): the point of the model gate is
-            # to leave the 2.5 / prod path untouched. Do not add a role key here.
+        elif (self._model_name in _ROLELESS_TEXT_TURN_MODELS
+                or model_family(self._model_name) == "2.5"):
+            # The EXACT verified production shape (no explicit role -- the SDK
+            # defaults the turn author to "user"). Do not add a role key here.
             await session.send_client_content(
                 turns={"parts": [{"text": text}]},
+                turn_complete=True,
+            )
+        else:
+            await session.send_client_content(
+                turns={"role": "user", "parts": [{"text": text}]},
                 turn_complete=True,
             )
 
@@ -2049,8 +2067,12 @@ class LiveAIGemini(ILiveAI):
         # 2026-07-16). Applied only to transcription blocks already requested
         # above (the hint never turns transcription on by itself). getattr-guard:
         # minimal Settings stubs in unit tests may not define the flag.
+        # Vertex only: the google-genai SDK refuses `language_codes` on the AI
+        # Studio client ("only supported in Gemini Enterprise") and the session
+        # never connects (bd polyglot-pdf-r3ham.31).
         lang_codes = getattr(self, "_transcription_language_codes", None)
-        if lang_codes and getattr(settings, "TRANSCRIPTION_LANGUAGE_HINT_ENABLED", False):
+        if (lang_codes and self._vertexai
+                and getattr(settings, "TRANSCRIPTION_LANGUAGE_HINT_ENABLED", False)):
             if 'input_audio_transcription' in config:
                 config['input_audio_transcription'] = {'language_codes': list(lang_codes)}
             if 'output_audio_transcription' in config:

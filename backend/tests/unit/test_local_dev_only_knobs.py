@@ -121,6 +121,8 @@ def test_transcript_capture_does_not_disturb_the_language_bias():
         live_mod, "DEV_LOGGING_ENABLED", True
     ):
         adapter = live_mod.LiveAIGemini(model="gemini-live-2.5-flash-native-audio")
+        # The bias is Vertex-only (bd polyglot-pdf-r3ham.31); production is Vertex.
+        adapter._vertexai = True
         adapter._enable_transcripts = True
         adapter.set_transcription_language_codes(["es-US"])
         settings = Settings()

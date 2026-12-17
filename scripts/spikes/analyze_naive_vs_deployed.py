@@ -37,10 +37,10 @@ in one place):
     *token* columns at the stated rate and requires an exact match. This
     module's replay_total does the same recomputation and is expected to
     match the CSV's own "total cost" column exactly (that IS the pinned test).
-  - meta["tier"] ("2.5" / "3.1") is the correct key into
-    GEMINI_PRICING_BY_FAMILY for the WHOLE run -- true for every artifact
-    inspected (a run is single-model; GEMINI_PRICING_BY_FAMILY is keyed on the
-    same "2.5"/"3.1" strings the harness already writes to meta["tier"]).
+  - A run is single-model, priced by ONE GEMINI_PRICING_BY_FAMILY row. Its
+    family is meta["tier"] when that is a family key ("2.5", "3.1", "3.8");
+    otherwise model_family(meta["model"]) -- the harness tier "4"
+    (gemini-4-live) deliberately has no family row and prices as "3.8".
   - meta["cached_curve"] (bd 89mt), when present, is one entry per raw
     usage_metadata event, not per question -- replay_total sums it and treats
     ANY nonzero total as a hard error (see below), so this assumption only
@@ -82,7 +82,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from backend.config import GEMINI_PRICING_BY_FAMILY  # noqa: E402
+from backend.config import GEMINI_PRICING_BY_FAMILY, model_family  # noqa: E402
 
 _SPIKES_DIR = str(Path(__file__).resolve().parent)
 if _SPIKES_DIR not in sys.path:
@@ -166,7 +166,10 @@ def load_run(csv_path: Path, meta_path: Path | None = None) -> dict:
 
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     tier = meta.get("tier") or _tier_from_filename(csv_path.name)
-    if tier not in GEMINI_PRICING_BY_FAMILY:
+    family = tier
+    if family not in GEMINI_PRICING_BY_FAMILY and meta.get("model"):
+        family = model_family(meta["model"])
+    if family not in GEMINI_PRICING_BY_FAMILY:
         raise ValueError(
             f"{csv_path.name}: tier {tier!r} (from meta.json/filename) is not "
             f"a known pricing family {sorted(GEMINI_PRICING_BY_FAMILY)}")
@@ -183,10 +186,11 @@ def load_run(csv_path: Path, meta_path: Path | None = None) -> dict:
     return {
         "stamp": meta.get("started") or csv_path.stem,
         "tier": tier,
+        "family": family,
         "model": meta.get("model"),
         "arm": meta.get("arm"),
         "path": meta.get("path"),
-        "rates": meta.get("rates_per_token") or GEMINI_PRICING_BY_FAMILY[tier],
+        "rates": meta.get("rates_per_token") or GEMINI_PRICING_BY_FAMILY[family],
         "questions": questions,
         "recorded_total_cost": round(recorded_total, 6),
         "cached_total": cached_total,

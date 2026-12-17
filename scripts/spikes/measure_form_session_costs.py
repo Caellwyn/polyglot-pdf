@@ -132,11 +132,19 @@ from sim_user import actor as _sim_actor  # noqa: E402  (anthropic imported lazi
 # Vertex id (3.1 is AI-Studio-only).
 MODEL_25_AI_STUDIO = "gemini-2.5-flash-native-audio-preview-12-2025"
 MODEL_25_VERTEX = "gemini-live-2.5-flash-native-audio"
+MODEL_4_AI_STUDIO = "gemini-4-live"
 MODELS = {
     "3.8": {"ai_studio": MODEL_NATIVE_STANDARD,
             "vertex": MODEL_NATIVE_STANDARD_VERTEX},
     "3.1": {"ai_studio": MODEL_NATIVE_PREMIUM, "vertex": None},
     "2.5": {"ai_studio": MODEL_25_AI_STUDIO, "vertex": MODEL_25_VERTEX},
+    # gemini-4-live (Dec 2026): AI Studio only so far. On the free tier it is
+    # free of charge but capped at 65,000 input tokens per minute -- pace a
+    # run with --tpm-budget (bd polyglot-pdf-r3ham.30). It deliberately has no
+    # family row of its own: model_family() falls back to "3.8", so it prices
+    # at 3.8's (identical) published rates AND gets 3.8's live-adapter tool
+    # contract (BLOCKING declarations), as the migration guide asks.
+    "4": {"ai_studio": MODEL_4_AI_STUDIO, "vertex": None},
 }
 
 
@@ -2845,6 +2853,20 @@ def _make_stt_fn(project: str | None = None):
     return _fn
 
 
+def _make_gemini_stt_fn():
+    """STT through a free-tier Gemini text model (sim_user_stt.
+    recognize_pcm_gemini) on GEMINI_API_KEY -- no Cloud STT spend."""
+    from google import genai
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        raise SystemExit("--stt gemini needs GEMINI_API_KEY.")
+    client = genai.Client(api_key=key)
+
+    def _fn(pcm: bytes) -> dict:
+        return _sim_stt.recognize_pcm_gemini(client, pcm, SIM_MODEL_AUDIO_RATE)
+    return _fn
+
+
 def probe_stt(stt_fn) -> None:
     """Pre-flight: one short synthetic clip through the real STT path before
     any Gemini session is opened, so a missing quota project, a revoked
@@ -2854,7 +2876,7 @@ def probe_stt(stt_fn) -> None:
     res = stt_fn(pcm)
     if res.get("verdict") == "STT_ERROR" or res.get("error"):
         raise SystemExit(
-            "Cloud STT pre-flight failed (divergence logging would be "
+            "STT pre-flight failed (divergence logging would be "
             "empty): %s" % res.get("error", "unknown error"))
 
 
@@ -3669,6 +3691,70 @@ class CounterTracker:
         return delta
 
 
+class TokenRateGovernor:
+    """Keeps a run under a tokens-per-minute cap (the AI Studio free tier caps
+    gemini-4-live at 65,000 input tokens per minute; bd polyglot-pdf-r3ham.30).
+
+    record() logs each user turn's model input tokens (text + audio in);
+    wait_for_room() holds the NEXT turn until the tokens recorded in the
+    trailing window, plus an estimate of that turn (the largest of the last
+    three), fit under the budget. The hold happens before the user speaks, so
+    it never counts as model latency; report() states how long pacing held
+    the run. A single turn larger than the whole budget cannot fit: it waits
+    for an empty window, then goes, and is counted as over_budget_turns."""
+
+    def __init__(self, budget: int, window_s: float = 60.0,
+                 clock=time.monotonic, sleep=asyncio.sleep):
+        self.budget = int(budget)
+        self.window_s = window_s
+        self.clock = clock
+        self.sleep = sleep
+        self.log: list = []          # (ts, tokens) of recorded turns
+        self.recent: list = []       # last per-turn token counts
+        self.waits = 0
+        self.wait_s = 0.0
+        self.over_budget_turns = 0
+        self.max_window_tokens = 0
+
+    def record(self, tokens: int) -> None:
+        tokens = max(0, int(tokens or 0))
+        self.log.append((self.clock(), tokens))
+        self.recent = (self.recent + [tokens])[-3:]
+        self.max_window_tokens = max(self.max_window_tokens,
+                                     self.window_tokens())
+
+    def window_tokens(self) -> int:
+        now = self.clock()
+        self.log = [(t, n) for t, n in self.log if now - t < self.window_s]
+        return sum(n for _, n in self.log)
+
+    def estimate(self) -> int:
+        return max(self.recent) if self.recent else 0
+
+    async def wait_for_room(self) -> float:
+        est = self.estimate()
+        if est > self.budget:
+            self.over_budget_turns += 1
+        waited = 0.0
+        while True:
+            used = self.window_tokens()      # also drops expired entries
+            if not self.log or used + est <= self.budget:
+                break
+            pause = max(0.05, self.log[0][0] + self.window_s - self.clock())
+            await self.sleep(pause)
+            waited += pause
+        if waited:
+            self.waits += 1
+            self.wait_s += waited
+        return waited
+
+    def report(self) -> dict:
+        return {"tpm_budget": self.budget, "window_s": self.window_s,
+                "waits": self.waits, "wait_s": round(self.wait_s, 1),
+                "over_budget_turns": self.over_budget_turns,
+                "max_window_tokens": self.max_window_tokens}
+
+
 async def _wait_turn(adapter, tracker_field="_session_total_tokens",
                      last=0, timeout=40.0) -> int:
     waited = 0.0
@@ -3690,7 +3776,7 @@ async def run(args) -> int:
     # no Vertex id. google-genai's Client(vertexai=True, project=...,
     # location=...) reads the ADC file directly; no GOOGLE_GENAI_USE_VERTEXAI
     # env needed on this constructor-arg path.
-    if args.vertex and args.model == "3.1":
+    if args.vertex and MODELS[args.model]["vertex"] is None:
         # 3.1 is AI-Studio-only (backend/config.py: "There is no Vertex 3.1
         # (premium) id yet"); connecting it to Vertex 1008s. Vertex is now the
         # DEFAULT (bd kbi1), so a bare `--model 3.1` must fall BACK to AI
@@ -3708,13 +3794,17 @@ async def run(args) -> int:
         explicit_vertex = any(
             len(a) > 2 and "--vertex".startswith(a) for a in sys.argv)
         if explicit_vertex:
-            print("--vertex is not available for --model 3.1: the 3.1 Live "
-                  "model has no Vertex id (AI-Studio-only as of 2026-06). "
+            print(f"--vertex is not available for --model {args.model}: "
+                  "that Live model has no Vertex id (AI-Studio-only). "
                   "Use --model 3.8, or --no-vertex with GEMINI_API_KEY.")
             return 1
-        print("--model 3.1 has no Vertex id; falling back to the AI Studio "
-              "path (needs GEMINI_API_KEY).", flush=True)
+        print(f"--model {args.model} has no Vertex id; falling back to the "
+              "AI Studio path (needs GEMINI_API_KEY).", flush=True)
         args.vertex = False
+    if getattr(args, "tpm_budget", None) is not None and (
+            getattr(args, "user", "scripted") != "sim" or args.tpm_budget < 1):
+        print("--tpm-budget needs --user sim and a positive budget.")
+        return 1
     if not args.vertex and not os.getenv("GEMINI_API_KEY"):
         print("GEMINI_API_KEY not set; cannot run "
               "(the AI Studio path needs a key; Vertex is the default -- "
@@ -3765,8 +3855,11 @@ async def run(args) -> int:
         # STT is needed for the divergence log in BOTH ears modes; prove it
         # works (quota project, credentials, API enabled) before spending a
         # Gemini session.
-        sim_project = resolve_quota_project()
-        sim_stt_fn = _make_stt_fn(sim_project)
+        if getattr(args, "stt", "cloud") == "gemini":
+            sim_stt_fn = _make_gemini_stt_fn()
+        else:
+            sim_project = resolve_quota_project()
+            sim_stt_fn = _make_stt_fn(sim_project)
         probe_stt(sim_stt_fn)
         # Same for the mouth: Chirp3 is a paid Google API with the same
         # quota-project requirement as STT.
@@ -4028,22 +4121,24 @@ async def run(args) -> int:
 
         # Text sidecar (bd polyglot-pdf-eh1h): wire the REAL TextAIGemini so
         # the secretary tool + validator run in-session, exactly as production
-        # wires them (backend/dependencies.py get_text_ai). Model is PINNED to
-        # flash-lite at construction (the config default MODEL_LABELING is
-        # 2.5-flash, whose Vertex thinking-on default is the #1 cost-estimate
-        # buster); the lite fallback chain mirrors TextAIGemini's default.
+        # wires them (backend/dependencies.py get_text_ai). The model is the
+        # backend's own MODEL_LABELING (the production lite text model,
+        # bd polyglot-pdf-v8p2c), never a harness-local id; the lite fallback
+        # chain mirrors TextAIGemini's default.
         text_ai = None
         if use_text_ai or bool(getattr(args, "pro_pass", False)):
             from backend.adapters.text_ai_gemini import TextAIGemini
         if use_text_ai:
             if args.vertex:
+                # No location: the 3.x lite models are served on Vertex only
+                # at "global" (TextAIGemini's default; 404 at us-central1), the
+                # same way production's get_text_ai builds it.
                 text_ai = TextAIGemini(
-                    model="gemini-2.5-flash-lite", vertexai=True,
-                    project=_vertex_project(),
-                    location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"))
+                    model=settings.MODEL_LABELING, vertexai=True,
+                    project=_vertex_project())
             else:
                 text_ai = TextAIGemini(api_key=os.getenv("GEMINI_API_KEY"),
-                                       model="gemini-2.5-flash-lite")
+                                       model=settings.MODEL_LABELING)
             text_ai._log = _LogTap(text_ai._log, log_sink, _INFO_EVENTS)
             _tag_text_ai(text_ai, text_ledger_calls)
 
@@ -4796,6 +4891,10 @@ async def run(args) -> int:
                 d = tracker.delta_and_advance()
                 rows.append(_row_from_delta(n, d, rates))
                 _td = turn_tracker.delta_and_advance()
+                if tpm_governor is not None:
+                    tpm_governor.record(
+                        _td["_session_text_input_tokens"]
+                        + _td["_session_audio_input_tokens"])
                 _tc = _price_delta(_td, rates)
                 _cum_cost["v"] += _tc["total_cost"]
                 t_end = turn["_t_end"]
@@ -4817,6 +4916,16 @@ async def run(args) -> int:
                                   and client.first_audio_at > t_end else None)})
                 meta["per_question_tools"][str(n)] = [
                     t for (qq, t) in tool_log if qq == n]
+
+            tpm_governor = (TokenRateGovernor(args.tpm_budget)
+                            if getattr(args, "tpm_budget", None) else None)
+
+            async def _sim_paced_maintenance(turn_no: int) -> None:
+                # Pace first (the wait can be long), then reconnect if a
+                # GoAway arrived meanwhile.
+                if tpm_governor is not None:
+                    await tpm_governor.wait_for_room()
+                await _sim_maintenance(turn_no)
 
             async def _sim_maintenance(turn_no: int) -> None:
                 # Continuous-session GoAway / dead-session reconnect, the same
@@ -4865,9 +4974,13 @@ async def run(args) -> int:
                 max_user_turns=getattr(args, "max_user_turns",
                                        SIM_DEFAULT_MAX_USER_TURNS),
                 timing=sim_timing, rng=random.Random(0),
-                on_turn_done=_sim_turn_done, maintenance=_sim_maintenance,
+                on_turn_done=_sim_turn_done,
+                maintenance=_sim_paced_maintenance,
                 expected=expected_tbl)
             await sim_driver.run()
+            if tpm_governor is not None:
+                meta["tpm_pacing"] = tpm_governor.report()
+                print(f"[sim] tpm pacing: {meta['tpm_pacing']}", flush=True)
             if sim_driver.aborted:
                 print(f"[sim-abort] {sim_driver.abort_message}", flush=True)
             print(f"[sim] stop={sim_driver.stop_reason} "
@@ -5734,6 +5847,16 @@ def build_parser() -> argparse.ArgumentParser:
                     help="--user sim: the simulated user's mouth. gtts is "
                          "free; chirp3 is Cloud TTS Chirp3-HD, LINEAR16 at "
                          "16 kHz ($30 per 1M characters).")
+    ap.add_argument("--stt", choices=["cloud", "gemini"], default="cloud",
+                    help="--user sim: the divergence-log transcriber -- Cloud "
+                         "STT (default, billed) or a free-tier Gemini text "
+                         "model on GEMINI_API_KEY (sim_user_stt."
+                         "GEMINI_STT_MODEL)")
+    ap.add_argument("--tpm-budget", type=int, default=None, dest="tpm_budget",
+                    help="--user sim: hold each user turn until the model's "
+                         "input tokens in the last 60 s plus the next turn's "
+                         "estimate fit under this budget (the AI Studio free "
+                         "tier caps gemini-4-live at 65,000/min; use ~55000)")
     ap.add_argument("--max-user-turns", type=int,
                     default=SIM_DEFAULT_MAX_USER_TURNS, dest="max_user_turns",
                     help="--user sim: stop after this many user turns")

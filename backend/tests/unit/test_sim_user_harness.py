@@ -2423,3 +2423,44 @@ class TestActorVerdictIsRecorded:
         assert meta["referee_overrides"] == "v-referee_overrides"
         assert meta["corrections"] == "v-corrections"
         assert "extra_key_not_projected" not in meta
+
+
+class TestTpmPacingWiring:
+    """bd polyglot-pdf-r3ham.30: --tpm-budget feeds every user turn's model
+    input tokens to the pacer and waits on it before every user turn."""
+
+    def test_pacer_gets_every_turn_and_reports(self, sim_env, monkeypatch):
+        calls = []
+
+        class SpyGovernor(mfsc.TokenRateGovernor):
+            def __init__(self, budget, **kw):
+                super().__init__(budget, **kw)
+                calls.append(("init", budget))
+
+            def record(self, tokens):
+                calls.append(("record", tokens))
+                super().record(tokens)
+
+            async def wait_for_room(self):
+                calls.append(("wait",))
+                return 0.0
+
+        monkeypatch.setattr(mfsc, "TokenRateGovernor", SpyGovernor)
+        assert run_args(parse(sim_env, "--tpm-budget", "55000")) == 0
+        meta, _ = read_one(sim_env.tmp / "out", "*.meta.json")
+        turns = meta["turns"]
+        sim_turns = [t for t in turns if str(t["label"]).startswith("sim-")]
+        records = [c[1] for c in calls if c[0] == "record"]
+        waits = [c for c in calls if c[0] == "wait"]
+        assert calls[0] == ("init", 55000)
+        assert records == [t["text_in"] + t["audio_in"] for t in sim_turns]
+        assert len(waits) >= len(sim_turns)
+        assert meta["tpm_pacing"]["tpm_budget"] == 55000
+
+    def test_no_budget_no_pacer(self, sim_env, monkeypatch):
+        def boom(*a, **k):
+            raise AssertionError("pacer built without --tpm-budget")
+        monkeypatch.setattr(mfsc, "TokenRateGovernor", boom)
+        assert run_args(parse(sim_env)) == 0
+        meta, _ = read_one(sim_env.tmp / "out", "*.meta.json")
+        assert "tpm_pacing" not in meta
