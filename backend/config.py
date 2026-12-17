@@ -41,6 +41,10 @@ MODEL_NATIVE_STANDARD = "gemini-3.8-live"
 # VERTEXAI=true and the standard tier is active. There is no Vertex 3.1 (premium)
 # id: 3.1 is AI-Studio-only, so the premium tier still requires VERTEXAI=false.
 MODEL_NATIVE_STANDARD_VERTEX = "gemini-3.8-live"
+# gemini-live-1: 95% off cached input, AI Studio only as of 2026-12-16. Never
+# reached through USE_PREMIUM_MODEL or MODEL_NATIVE on a deployed service --
+# only through backend/services/live_provider.py, for demo firms.
+MODEL_LIVE_1 = "gemini-live-1"
 
 # --- DEV FEATURE: model A/B toggle (bd polyglot-pdf-kbf) -----------------------
 # To A/B these two models for tool-call reliability (e.g. "does 3.1 emit
@@ -101,7 +105,8 @@ class Settings(BaseModel):
 	# VERTEX IS THE ONLY PRODUCTION PATH (maintainer directive 2026-08-04, bd
 	# polyglot-pdf-5e6a). Vertex's privacy agreement is what prevents Google
 	# from using client data for model training -- the product's privacy promise
-	# depends on it, so AI Studio is NEVER acceptable on a deployed service.
+	# depends on it, so this switch can never select AI Studio on a deployed
+	# service. The one deployed exception is LIVE_1_DEMO_ENABLED below.
 	#
 	# True (DEFAULT) -> Vertex via service-account ADC + GOOGLE_CLOUD_PROJECT.
 	# False -> Gemini Developer API (AI Studio) via GEMINI_API_KEY. Permitted
@@ -117,6 +122,15 @@ class Settings(BaseModel):
 	# thing from the audio could only disagree with it. One turn signal, stated
 	# rather than guessed. See docs/standards/voice-and-vad.md.
 	GEMINI_API_KEY: str | None = os.getenv("GEMINI_API_KEY")
+	# The ONE deployed use of AI Studio (maintainer, 2026-12-16): the Live voice
+	# model for DEMO firms, on gemini-live-1, while Vertex does not have it. The
+	# switch is off unless the deploy channel sets it, and even then only a firm
+	# whose record says "mock" gets it -- the whole rule is in
+	# backend/services/live_provider.py. Setting this to false turns Live 1 off.
+	# Its key is a SEPARATE variable so the text models and the editor, which read
+	# GEMINI_API_KEY, cannot pick it up.
+	LIVE_1_DEMO_ENABLED: bool = os.getenv("LIVE_1_DEMO_ENABLED", "false").lower() == "true"
+	LIVE_1_API_KEY: str | None = os.getenv("LIVE_1_API_KEY")
 
 	# Audio settings
 	AUDIO_IN_RATE: int = 16000
@@ -561,16 +575,27 @@ class Settings(BaseModel):
 		os.getenv("CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS") or "1500"
 	)
 
+	# gemini-live-1 trims ~1,400 tokens earlier and deeper than it is asked to, so
+	# 3.8's headroom lets it delete the current field's guidance and the model loops
+	# (measured 2026-12-16, scripts/spikes/live1_cache_findings.md). These land
+	# within 125 tokens of the two settings that scored 22/22 and 57/57.
+	LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS: int = int(
+		os.getenv("LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS") or "3500"
+	)
+	LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS: int = int(
+		os.getenv("LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS") or "2000"
+	)
+
 	@model_validator(mode="after")
 	def _resolve_model(self) -> "Settings":
 		# Fail-closed guard (bd polyglot-pdf-z2is, HARDENED under bd
 		# polyglot-pdf-5e6a): a DEPLOYED service (K_SERVICE is set by Cloud Run)
 		# may NEVER run the AI Studio path. There is deliberately NO override
-		# flag -- the earlier ALLOW_AI_STUDIO acknowledgment was removed because
-		# no legitimate deployed AI Studio use exists: only Vertex's privacy
-		# agreement prevents Google from using client data for model training,
-		# and the product's privacy promise rests on it (maintainer directive
-		# 2026-08-04). Local dev, the voice harness, and probes have no
+		# flag: only Vertex's privacy agreement prevents Google from using client
+		# data for model training, and the product's privacy promise rests on it
+		# (maintainer directive 2026-08-04). LIVE_1_DEMO_ENABLED does not pass
+		# through here: it can move only a demo firm's voice session, never the
+		# text models or the editor, which follow VERTEXAI. Local dev, the voice harness, and probes have no
 		# K_SERVICE and remain free to use AI Studio for pre-GA 3.1 testing.
 		if not self.VERTEXAI and os.getenv("K_SERVICE"):
 			raise ValueError(

@@ -29,6 +29,7 @@ import { StaffHeader } from "./StaffHeader";
 import { isFormComplete } from "../../navigation";
 import { hasClientLinkToken } from "../../shared/sessionCredential";
 import { FIELD_HIGHLIGHT_DURATION_MS } from "../utils/fieldHighlight";
+import { DemoDataNotice } from "../../demo/DemoDataNotice";
 import { VoiceOverlay } from "../../demo/VoiceOverlay";
 import { VoiceOverlayMobile } from "../../demo/VoiceOverlayMobile";
 import { createConnectionManager, type ConnectionManager } from "../../shared/connection";
@@ -190,6 +191,7 @@ export function SchemaForm({ schema, kitId, pdfUrl, pdfFile, onSubmit, onSection
   // exists, so wiring it only in the overlays (as first done) made it a no-op here
   // (fresh-eyes finding).
   const [thinking, setThinking] = useState<boolean>(false);
+  const [demoDataNotice, setDemoDataNotice] = useState<boolean>(false);
   const [sharedStream, setSharedStream] = useState<MediaStream | null>(null);
   const [streamError, setStreamError] = useState<string | null>(null);
   const [streamReady, setStreamReady] = useState(false);
@@ -563,7 +565,8 @@ export function SchemaForm({ schema, kitId, pdfUrl, pdfFile, onSubmit, onSection
         sharedStream || undefined,
         handleNextField,
         getToken,
-        (isThinking: boolean) => setThinking(isThinking) // bd polyglot-pdf-wpw.5
+        (isThinking: boolean) => setThinking(isThinking), // bd polyglot-pdf-wpw.5
+        setDemoDataNotice
       );
       connectionManagerRef.current = manager;
       setConnectionManager(manager);
@@ -1394,6 +1397,11 @@ export function SchemaForm({ schema, kitId, pdfUrl, pdfFile, onSubmit, onSection
           </React.Suspense>
         </PdfViewErrorBoundary>
       )}
+
+      <DemoDataNotice
+        visible={demoDataNotice}
+        language={state.selectedLanguage || initialLanguage}
+      />
 
       {/* Voice Overlay - Render mobile or desktop based on screen size */}
       {/* Only render when stream is ready to prevent race conditions */}

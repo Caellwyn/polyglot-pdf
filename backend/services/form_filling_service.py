@@ -173,6 +173,15 @@ class FormFillingService:
         # Rate-limit stamp for the switch-window audio-drop log (stream_audio).
         self._last_switch_drop_log: float = 0.0
 
+    def use_live_ai(self, live_ai: ILiveAI) -> None:
+        """Replace the Live adapter BEFORE start_session, once the route knows
+        which provider this session may use (bd polyglot-pdf-7wxkb). Refused
+        afterwards: the callbacks and the audio handler are already bound to
+        the old adapter."""
+        if self._audio_handler is not None:
+            raise RuntimeError("use_live_ai must be called before start_session")
+        self._live_ai = live_ai
+
     @property
     def live_ai(self):
         """The live AI adapter, or None (bd polyglot-pdf-ik7e).

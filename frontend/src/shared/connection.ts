@@ -372,7 +372,9 @@ export function createConnectionManager(
 	// Thinking-indicator signal (bd polyglot-pdf-wpw.5): true while the agent is
 	// processing a turn (user-turn-end -> first response audio). Optional so existing
 	// callers are unaffected; the overlays pass it to drive a calm "thinking" UI.
-	onThinkingChange?: (thinking: boolean) => void
+	onThinkingChange?: (thinking: boolean) => void,
+	// Free-tier demo session: show the "use made-up details" notice.
+	onDemoDataNoticeChange?: (show: boolean) => void
 ): ConnectionManager {
 	// Get production backend URL from environment or default
 	const wsUrl = getBackendUrl()
@@ -692,6 +694,7 @@ export function createConnectionManager(
 			// Forward the backend-driven thinking signal to the UI (bd polyglot-pdf-wpw.5).
 			if (onThinkingChange) onThinkingChange(thinking)
 		},
+		onDemoDataNoticeChange,
 		onSessionReady: (sessionId) => {
 			onStatusChange('connected')
 

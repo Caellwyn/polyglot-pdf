@@ -3,7 +3,7 @@ import threading
 
 from fastapi import Depends
 from typing import Any
-from backend.config import Settings, get_settings
+from backend.config import MODEL_LIVE_1, Settings, get_settings
 from backend.ports.live_ai_port import ILiveAI
 from backend.adapters.live_ai_gemini import LiveAIGemini
 from backend.ports.text_ai_port import ITextAI
@@ -25,6 +25,14 @@ def get_live_ai(settings: Settings = Depends(get_settings)) -> ILiveAI:
     # a `genai.Client(api_key=...)` when possible. This matches
     # LabelingAIGemini's constructor convention.
     return LiveAIGemini(api_key=settings.GEMINI_API_KEY, model=model_name, vertexai=vertexai)
+
+
+def get_live_1_ai(settings: Settings) -> ILiveAI:
+    """The Live adapter for a DEMO session on gemini-live-1 (bd
+    polyglot-pdf-7wxkb). Fresh per connection, like get_live_ai. Only
+    backend/services/live_provider.py decides that a session may have one."""
+    return LiveAIGemini(api_key=settings.LIVE_1_API_KEY, model=MODEL_LIVE_1,
+                        vertexai=False)
 
 
 def get_text_ai(settings: Settings = Depends(get_settings)) -> ITextAI:

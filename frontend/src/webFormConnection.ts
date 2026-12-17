@@ -145,6 +145,9 @@ export interface ConnectionCallbacks {
   // while true. Guaranteed to clear (first-audio / turn_complete / error /
   // disconnect / section-switch / max-duration safety) so it can never stick on.
   onThinkingChange?: (thinking: boolean) => void;
+  // True while the session runs on the free-tier demo model, so the UI must ask
+  // for made-up details (bd polyglot-pdf-7wxkb). Sent on every session_ready.
+  onDemoDataNoticeChange?: (show: boolean) => void;
   onSessionReady?: (sessionId: string) => void;
   onSessionRestarted?: () => void;
   onSectionChanged?: () => void;
@@ -882,7 +885,8 @@ export class WebFormConnection {
    * Handle session_ready message from backend
    */
   private handleSessionReady(message: any): void {
-    const { session_id, ephemeral, jit_mode_enabled, dti_mode_enabled, continuous_session_enabled } = message;
+    const { session_id, ephemeral, jit_mode_enabled, dti_mode_enabled, continuous_session_enabled, demo_data_notice } = message;
+    this.callbacks.onDemoDataNoticeChange?.(demo_data_notice === true);
 
     // Captured at ENTRY, before any of this handler's own state writes: the
     // setSessionId/setJitMode/setContinuousSession mutators below PERSIST

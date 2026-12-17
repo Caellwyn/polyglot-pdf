@@ -24,6 +24,7 @@ from backend.utils.dev_file_logger import get_dev_logger, DEV_LOGGING_ENABLED
 from backend.utils.structured_logger import get_logger as get_structured_logger
 from backend.utils.token_file_logger import get_token_logger
 from backend.config import (
+    MODEL_LIVE_1,
     MODEL_NATIVE_STANDARD,
     MODEL_NATIVE_STANDARD_VERTEX,
     get_pricing_for_model,
@@ -2186,12 +2187,17 @@ class LiveAIGemini(ILiveAI):
                 and getattr(settings, "USE_DTI", False)
                 and bool(self._system_instruction)
             )
+            headroom_tokens = settings.CONTEXT_COMPRESSION_WINDOW_HEADROOM_TOKENS
+            margin_tokens = settings.CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS
+            if self._model_name == MODEL_LIVE_1:
+                headroom_tokens = settings.LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS
+                margin_tokens = settings.LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS
             if derive:
                 derived = derive_compression_window(
                     self._system_instruction,
                     self._function_declarations,
-                    window_headroom_tokens=settings.CONTEXT_COMPRESSION_WINDOW_HEADROOM_TOKENS,
-                    trigger_margin_tokens=settings.CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS,
+                    window_headroom_tokens=headroom_tokens,
+                    trigger_margin_tokens=margin_tokens,
                     injection_budget_tokens=getattr(
                         self, "_injection_budget_tokens", 0),
                 )
@@ -2232,8 +2238,7 @@ class LiveAIGemini(ILiveAI):
                 if derive and trigger_was_raised:
                     retuned_window = max(
                         window_tokens,
-                        trigger_tokens
-                        - settings.CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS,
+                        trigger_tokens - margin_tokens,
                     )
                     if retuned_window != window_tokens:
                         self._log.warning(

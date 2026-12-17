@@ -2,7 +2,7 @@
 
 **Tracks:** backend/routes/websocket_routes.py frontend/src/webFormConnection.ts frontend/src/schema-forms/state/schemaFormState.ts
 
-*Last updated: 2026-11-21 (bd polyglot-pdf-r3ham.26: `spellback_response` reason `tts_http_406` -- no voice in the session language for a digit value.)*
+*Last updated: 2026-12-16 (bd polyglot-pdf-7wxkb: demo firms may run the voice model on gemini-live-1 through AI Studio.)*
 
 *Last updated: 2026-09-08 (bd polyglot-pdf-96um6: `manual_field_update` carries `verified` -- the field's verification STATE, phrased to the model as state rather than provenance; absent reads as false, the safe direction.)*
 
@@ -95,6 +95,7 @@ The backend replies with `session_ready` (websocket_routes.py, the
 | `jit_mode_enabled` | bool | Mirrors backend `USE_DTI` (the JIT SI mode was removed, bd polyglot-pdf-en2j); names the manifest-first handshake TRANSPORT the client should build next time -- DTI rides it. |
 | `dti_mode_enabled` | bool | Mirrors backend `USE_DTI`; consumed by the client's `handleSessionReady` destructure (sent-but-undocumented until the ceyt contract tests caught it). |
 | `continuous_session_enabled` | bool | Mirrors backend `CONTINUOUS_SESSION`; when true the client builds a single whole-form handshake and stops advancing sections, so the whole form runs as one compression-bounded session (bd polyglot-pdf-x8rt). |
+| `demo_data_notice` | bool | True when this session runs on `gemini-live-1` through AI Studio (demo firms only, bd polyglot-pdf-7wxkb). The client shows the "use made-up details" notice until a `session_ready` without it. |
 
 ---
 
