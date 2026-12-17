@@ -416,6 +416,10 @@
       "AUDIO": 3807
     },
     "cached_unattributed": 0,
+    "unpriced_tokens": {
+      "TEXT": 0,
+      "AUDIO": 0
+    },
     "cached_share": 0.3866,
     "rates_published": true,
     "saved_usd": 0.041418,

@@ -132,6 +132,15 @@ class TestCachedInput:
         assert got["saved_usd"] == 0
         assert got["cached_unattributed"] == 500
 
+    def test_tokens_no_row_charged_for_lose_their_discount(self):
+        ev = [self._event(1000, 500, 800, 300)]
+        got = mfsc.cached_input_summary(ev, self.RATES, self.CACHED,
+                                        priced={"TEXT": 900, "AUDIO": 100})
+        # text: 100 uncharged, so 700 of 800; audio: 400 uncharged, so none
+        assert got["saved_usd"] == pytest.approx(
+            700 * (0.75 - 0.0375) / 1e6, abs=1e-6)
+        assert got["unpriced_tokens"] == {"TEXT": 100, "AUDIO": 400}
+
     def test_a_tier_without_published_cached_rates_saves_nothing(self):
         got = mfsc.cached_input_summary(
             [self._event(1000, 0, 900, 0)], self.RATES, None)

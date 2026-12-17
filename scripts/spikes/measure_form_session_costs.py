@@ -173,7 +173,8 @@ def _modality_counts(details) -> dict:
 
 def cached_input_summary(usage_dumps: list, rates: dict,
                          cached_rates: dict | None,
-                         greeting_events: int = 0) -> dict:
+                         greeting_events: int = 0,
+                         priced: dict | None = None) -> dict:
     """What input caching saved, from the per-event usage the server reported.
 
     The voice cost everywhere else in this harness prices every input token at
@@ -184,10 +185,16 @@ def cached_input_summary(usage_dumps: list, rates: dict,
 
     greeting_events is how many leading events belong to the greeting turn.
     voice_usd leaves the greeting out (it is greeting_usd), so its discount is
-    reported apart, as greeting_saved_usd."""
+    reported apart, as greeting_saved_usd.
+
+    priced is {"TEXT": n, "AUDIO": n}, the input tokens voice_usd charged for.
+    Usage can arrive that no cost row covers (after the last row, or between a
+    row and a reconnect). Which cached tokens those were is unknown, so all of
+    them are assumed cached and lose their discount: the saving can come out
+    low, never high."""
     if greeting_events:
         out = cached_input_summary(usage_dumps[greeting_events:], rates,
-                                   cached_rates)
+                                   cached_rates, priced=priced)
         out["greeting_saved_usd"] = cached_input_summary(
             usage_dumps[:greeting_events], rates, cached_rates)["saved_usd"]
         return out
@@ -200,15 +207,19 @@ def cached_input_summary(usage_dumps: list, rates: dict,
             for mod in tot[kind]:
                 tot[kind][mod] += int(by_mod.get(mod) or 0)
     saved = 0.0
+    unpriced = {mod: max(0, tot["prompt"][mod] - priced[mod]) if priced else 0
+                for mod in tot["prompt"]}
     for mod, key in (("TEXT", "text_input"), ("AUDIO", "audio_input")):
         if cached_rates:
-            n = min(tot["cached"][mod], tot["prompt"][mod])
+            n = max(0, min(tot["cached"][mod], tot["prompt"][mod])
+                    - unpriced[mod])
             saved += n * (rates[key] - cached_rates[key])
     attributed = sum(tot["cached"].values())
     prompt = sum(tot["prompt"].values())
     return {
         "prompt_tokens": tot["prompt"], "cached_tokens": tot["cached"],
         "cached_unattributed": max(0, headline - attributed),
+        "unpriced_tokens": unpriced,
         "cached_share": round(attributed / prompt, 4) if prompt else None,
         "rates_published": bool(cached_rates),
         "saved_usd": round(saved, 6),
@@ -5579,7 +5590,9 @@ async def run(args) -> int:
     meta["usage_events"] = usage_dumps
     meta["cached_input"] = cached_input_summary(
         usage_dumps, rates, LIVE_CACHED_RATES_BY_TIER.get(args.model),
-        greeting_events=meta.get("greeting_events", 0))
+        greeting_events=meta.get("greeting_events", 0),
+        priced={"TEXT": sum(r["text in tokens"] for r in rows),
+                "AUDIO": sum(r["audio in tokens"] for r in rows)})
     meta["free_only"] = bool(getattr(args, "free_only", False))
     meta["eviction_drops"] = [[i + 2, prompts[i], prompts[i + 1]]
                               for i in range(len(prompts) - 1)
