@@ -16,9 +16,11 @@ cached-token field as absent, and `gemini-live-1` was released on 2026-12-16.
   7,210 or 11,306. In the form runs one usage event adds up every model call in a user
   turn, so its cached value is a sum of those (within 2 tokens), and its prompt value
   can be two or three times the trim trigger without the context having passed it.
-- **A block is usable once an earlier request with the same prefix was somewhat longer
-  than 4096k.** 5,415 tokens earned the first block; 4,296 did not. 9,892 earned the
-  second; 8,440 did not.
+- **A block is usable once an earlier request with the same prefix was about 1,066
+  tokens longer than 4096k.** In the probe, 5,415 tokens earned the first block and
+  4,296 did not; 9,892 earned the second and 8,440 did not. The form runs narrow it:
+  the second block first appears when the previous call was between about 9,250 and
+  9,350 tokens, and the third never appeared up to 12,852 (section 5).
 - **Blocks carried over between sessions** minutes apart (first turn of `history`).
 - After a history trim only the fixed part (instructions + tools, about 5,415 tokens)
   still matches, so one block is the usual minimum on today's prompt.
@@ -51,9 +53,11 @@ form version (`5f255774...`) as the 3.8 baseline. Temperature 0.4, spell-back cl
 
 ## 3. Cost against the 50% goal
 
-The W-7 averages $0.61, -42% (goal: $0.53 or less). `live1_block_model.py` projected $0.61 for
-those settings. It projects $0.52 if the fixed part grew to
-about 8,750 tokens, which would keep a second block after each trim.
+The W-7 averages $0.61, -42% (goal: $0.53 or less). `live1_block_model.py` projects
+$0.61 for those settings. An earlier version projected $0.52 for a fixed part of about
+8,750 tokens; that assumed the second block was earned 500 tokens past the boundary.
+The runs show about 1,066, and with that the larger fixed part projects $0.62
+(section 5).
 
 The I-90, same persona and form version (`9a296685...`) as the 3.8 baseline:
 
@@ -80,6 +84,36 @@ a window 1,400 tokens larger.
 - **The daily cap is not counted per turn.** The free tier allows 20 requests a day,
   and one evening's runs reached 305 user turns without a refusal. It is probably
   counted per session.
+
+## 5. Why the short form stops near -43%
+
+Worked out from the usage already recorded in the four long runs. No new calls.
+
+- **The newest 2,048 to 6,144 tokens of every call are never cached.** A call caches
+  `4096k - 982` tokens, where k is the number of whole blocks the previous call passed
+  by about 1,066 tokens. The two offsets are consistent with 982 unreported tokens in
+  front of the prompt and a block becoming usable half a block (2,048 tokens) after it
+  is passed. Both offsets are inferred from the counts, not documented.
+- **13,000 to 11,000 already sits in the cheapest place for the second block.** Per
+  call, the W-7 runs ranged from about 9,300 just after a trim to about 11,650 just
+  before one. The second block needs about 9,260. Trimming any deeper would drop some
+  calls to one block.
+- **The I-90 run sat in a worse place.** At 14,400 to 12,400 its calls ranged from
+  about 10,900 to 12,850: never enough for a third block (about 13,350), so each call
+  re-read 3,700 to 5,600 tokens at full price where the W-7 re-read 2,100 to 4,400.
+  That is why 56% of its input was cached against 60% on the W-7.
+- **A trim costs one block once.** The first call after a trim matches only the fixed
+  part and caches one block instead of two. About one user turn in five starts this
+  way on both forms.
+- **A larger fixed prompt does not help.** Keeping two blocks across a trim needs a
+  fixed part of about 9,300 tokens, and then the same history only fits in the third
+  block's range. The uncached tail is the same size, the trim still loses one block,
+  and every call carries 4,096 more cached tokens. `live1_block_model.py` puts that at
+  $0.62 on the W-7 against $0.61 today.
+- **What is left on the W-7** is the number of model calls (two per user turn) and how
+  long the model speaks. Spoken output is $0.12 of the $0.60, and the model's own
+  speech stays in the context as audio, which costs four times text. Neither is a
+  trim setting.
 
 ## Limits
 

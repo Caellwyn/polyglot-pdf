@@ -3,7 +3,7 @@
 NOT a measurement: it replays the recorded 3.8 sim-user runs' turn counts and
 context growth under the rule in live1_cache_findings.md (cached tokens are
 4096k - 982, usable once an earlier request with the same prefix passed 4096k
-by about 500 tokens). Two model calls per user turn. No API calls.
+by about 1,066 tokens). Two model calls per user turn. No API calls.
 
   python scripts/spikes/live1_block_model.py      (from the repo root)
 """
@@ -25,7 +25,7 @@ def read_turns(path):
                 for r in csv.DictReader(fh)]
 
 
-def cached_tokens(prompt: float, margin: int = 500) -> int:
+def cached_tokens(prompt: float, margin: int = 1066) -> int:
     k = int((prompt - margin) // 4096)
     return 4096 * k - 982 if k > 0 else 0
 
@@ -77,8 +77,13 @@ def main() -> None:
         scale = (actual - output) / input_cost(
             turns, FIXED_3P8, runs[0][3], runs[0][4], growth, cache=False)
         print(f"{name}: 3.8 measured ${actual:.2f}, {turns} turns")
-        for fixed, trig, win in ((5415, 8260, 6760), (5415, 11600, 9600),
-                                 (4950, 11100, 9100), (8750, 14900, 12900)):
+        # (fixed part, effective trigger, effective window). 11500 -> 9500
+        # reproduces the W-7 runs at the 13000 -> 11000 setting; 12850 -> 10900
+        # is the range the I-90 run at 14400 -> 12400 showed, which measured
+        # $1.88, so the I-90 lines run about 15% high. 9300 is the smallest
+        # fixed part that keeps two blocks across a trim.
+        for fixed, trig, win in ((5415, 11500, 9500), (5415, 12850, 10900),
+                                 (9300, 15500, 14200)):
             c = input_cost(turns, fixed, trig, win, growth) * scale + output
             print(f"  fixed part {fixed}, trims {trig} -> {win}: "
                   f"${c:.2f} ({c / actual - 1:+.0%})")
