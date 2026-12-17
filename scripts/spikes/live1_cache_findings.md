@@ -21,7 +21,9 @@ cached-token field as absent, and `gemini-live-1` was released on 2026-12-16.
   second; 8,440 did not.
 - **Blocks carried over between sessions** minutes apart (first turn of `history`).
 - After a history trim only the fixed part (instructions + tools, about 5,415 tokens)
-  still matches, so one block is the guaranteed minimum on today's prompt.
+  still matches, so one block is the usual minimum on today's prompt.
+- **A hit is never guaranteed.** Four events partway through the form runs had no
+  cached tokens at all, three of them right after a reconnect.
 
 ## 2. Today's trimming breaks Live 1
 
@@ -50,7 +52,7 @@ form version (`5f255774...`) as the 3.8 baseline. Temperature 0.4, spell-back cl
 
 The W-7 is at -41% (goal: $0.53 or less). `live1_block_model.py` projected $0.61 for
 those settings against $0.62 measured. It projects $0.52 if the fixed part grew to
-about 8,750 tokens, which would guarantee a second block.
+about 8,750 tokens, which would keep a second block after each trim.
 
 The I-90, same persona and form version (`9a296685...`) as the 3.8 baseline:
 

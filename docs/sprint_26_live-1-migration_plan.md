@@ -55,7 +55,7 @@ One run per setting so far. The cost model built from the block rule projected $
 for the larger-window W-7, and $1.68 for the
 I-90 at slightly tighter settings than the $1.88 run. Treat it as a guide, not a
 measurement. It projects $0.52 (-51%) if the fixed part
-grows to about 8,750 tokens and guarantees a second block. Details:
+grows to about 8,750 tokens and keeps a second block after each trim. Details:
 [`live1_cache_findings.md`](../scripts/spikes/live1_cache_findings.md).
 
 ## Design
@@ -107,7 +107,7 @@ simplicity and speed, not money. Each is removed only if accuracy holds.
 
 | # | Criterion | Verify |
 |---|---|---|
-| 1 | Computed Live cost averages <= $0.53 per W-7 (3 or more complete runs) and <= $1.77 per I-90 (2 or more), on the settings that ship. Baselines: $1.055 and $3.554. | `voice_usd_cached` in the committed run summaries |
+| 1 | Computed Live cost averages <= $0.53 per W-7 (3 or more complete runs) and <= $1.77 per I-90 (2 or more), on the settings that ship. Baselines: $1.055 and $3.546. | `voice_usd_cached` in the committed run summaries |
 | 2 | On those same runs, W-7 scores 22/22 every time and I-90 averages at least 55.3 of 57 (the 3.8 baseline), with the same persona and form version. | `correct_vs_factsheet` and `kit_sha256` in the summaries |
 | 3 | A demo-firm session on the deployed demo runs on Live 1. With Live 1 forced to fail mid-form it continues on Vertex with every field intact. A live-firm session uses Vertex from the start. | test drive on staging, then the demo; model id in the session logs |
 | 4 | Every helper marked as a trial above is either removed or kept with run evidence, and the pro model is gone. | findings doc + code |
