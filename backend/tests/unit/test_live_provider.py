@@ -104,6 +104,28 @@ def test_a_channel_that_has_not_opted_in_never_even_looks_up_the_firm(monkeypatc
     assert reads == []
 
 
+@pytest.mark.parametrize("stored, read", [
+    ("abc123", "abc123"), ("abc123\n", "abc123"), ("  abc123\r\n", "abc123"),
+    ("", None), (" \n", None), (None, None),
+], ids=["plain", "trailing-newline", "padded-crlf", "empty", "blank", "unset"])
+def test_a_key_stored_with_stray_whitespace_is_read_clean(monkeypatch, stored, read):
+    from backend.config import _env_secret
+
+    if stored is None:
+        monkeypatch.delenv("LIVE_1_TEST_SECRET", raising=False)
+    else:
+        monkeypatch.setenv("LIVE_1_TEST_SECRET", stored)
+    assert _env_secret("LIVE_1_TEST_SECRET") == read
+
+
+def test_the_live_1_key_is_read_through_the_whitespace_guard():
+    import inspect
+
+    import backend.config as config
+
+    assert 'LIVE_1_API_KEY: str | None = _env_secret("LIVE_1_API_KEY")' in inspect.getsource(config.Settings)
+
+
 def test_the_switch_is_off_unless_the_environment_sets_it(monkeypatch):
     # The class default was read at import, so check the field's own default
     # in a process whose environment does not set it.

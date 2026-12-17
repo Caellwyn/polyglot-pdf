@@ -62,6 +62,13 @@ MODEL_LIVE_1 = "gemini-live-1"
 
 
 
+def _env_secret(name: str) -> str | None:
+	"""An env-supplied secret with surrounding whitespace removed, or None when
+	blank. A secret stored with a trailing newline would otherwise reach the
+	provider as an invalid header value."""
+	return (os.getenv(name) or "").strip() or None
+
+
 class Settings(BaseModel):
 	# === Model selection (env-swappable for A/B testing without redeploy) ===
 	# We run native audio-to-audio Live models only (no cascade/half-cascade).
@@ -130,7 +137,7 @@ class Settings(BaseModel):
 	# Its key is a SEPARATE variable so the text models and the editor, which read
 	# GEMINI_API_KEY, cannot pick it up.
 	LIVE_1_DEMO_ENABLED: bool = os.getenv("LIVE_1_DEMO_ENABLED", "false").lower() == "true"
-	LIVE_1_API_KEY: str | None = os.getenv("LIVE_1_API_KEY")
+	LIVE_1_API_KEY: str | None = _env_secret("LIVE_1_API_KEY")
 	# How long new demo sessions stay on Vertex after Live 1 fails.
 	LIVE_1_COOLDOWN_SEC: float = float(os.getenv("LIVE_1_COOLDOWN_SEC") or "600")
 

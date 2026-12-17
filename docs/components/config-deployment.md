@@ -112,11 +112,12 @@ The schema+PDF store backing PDF fill ([pdf-filling.md](pdf-filling.md)):
   lists to be identical.
 - **`LIVE_1_DEMO_ENABLED`** (default `false`) and **`LIVE_1_API_KEY`** — the demo
   exception (bd `polyglot-pdf-7wxkb`): demo firms' voice sessions run
-  `gemini-live-1` on AI Studio. Both channel files set the switch to `false`. To
-  turn it on: create the `LIVE_1_API_KEY` secret from a project with billing off,
-  let the runtime service account read it, then in BOTH channel files add
-  `LIVE_1_API_KEY=LIVE_1_API_KEY:latest` under `[SET_SECRETS]` and set the switch
-  to `true`. Binding a secret that does not exist fails the deploy.
+  `gemini-live-1` on AI Studio. Both channel files set the switch to `true` and
+  bind `LIVE_1_API_KEY=LIVE_1_API_KEY:latest` under `[SET_SECRETS]`. The secret
+  holds a key from a project with billing off, and the runtime service account
+  reads it through its project-level `roles/secretmanager.secretAccessor`. A
+  deploy fails if the secret does not exist. To turn Live 1 off, set the switch
+  to `false` in BOTH channel files; the binding can stay.
   `LIVE_1_COOLDOWN_SEC` (default `600`) is how long one instance keeps new demo
   sessions on Vertex after Live 1 fails. The rule for who gets it: [ai-models.md](../standards/ai-models.md#the-demo-exception-gemini-live-1).
 - **`backend/.env.DEV` marker file** — this **file's existence** (NOT an env var)
