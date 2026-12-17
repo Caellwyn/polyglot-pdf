@@ -2,7 +2,7 @@
 
 **Tracks:** backend/adapters/live_ai_gemini.py backend/config.py backend/services/form_filling_service.py
 
-*Last updated: 2026-12-16 (bd polyglot-pdf-7wxkb: demo firms may run the voice model on gemini-live-1 through AI Studio.)*
+*Last updated: 2026-12-17 (bd polyglot-pdf-9wlwp: gemini-live-1's derived window is rounded up to its next cache block.)*
 
 > **STATUS: SHIPPED as the production default (bd polyglot-pdf-7872).**
 > `CONTEXT_COMPRESSION_ENABLED` defaults TRUE; the continuous whole-form session
@@ -157,7 +157,7 @@ per-form** (below); the static token values are the override:
 | `CONTEXT_COMPRESSION_DERIVE_FROM_SI_FLOOR` | Size the window per-form from the rendered SI+tools floor (bd `jnjj.35`) | `True` -- on under DTI; off elsewhere |
 | `CONTEXT_COMPRESSION_WINDOW_HEADROOM_TOKENS` | Tokens added ABOVE the estimated floor for the derived window | `599` (calibrated against the I-90's measured eviction floor -- see below) |
 | `CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS` | Tokens added above the window for the derived trigger | `1500` (bd polyglot-pdf-7872; on today's DTI SI this derives ~6509/8009 with the clamp NOT firing -- see below) |
-| `LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS` / `LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS` | The same two sizes for `gemini-live-1` only, which trims about 1,400 tokens earlier and deeper than it is asked to. With 3.8's sizes it lost the current field's guidance and looped (`scripts/spikes/live1_cache_findings.md`) | `3500` / `2000` (bd polyglot-pdf-7wxkb) |
+| `LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS` / `LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS` | The same two sizes for `gemini-live-1` only. It trims about 1,400 tokens earlier and deeper than it is asked to; with 3.8's sizes it lost the current field's guidance and looped. The headroom is a MINIMUM: the adapter then rounds the window UP to the next point 2,870 tokens past one of Live 1's 4,096-token cache blocks (`snap_window_to_live_1_cache_block`), because whatever lies past the last cached block is re-read at full price on every call. On the shipped prompt every form whose guidance budget is 3,152 tokens or less derives 11,062 with trigger 13,062; a larger budget moves to 15,158. Measured on one long form: $1.88 at 12,400 against $1.47 at 11,000, same accuracy (`scripts/spikes/live1_cache_findings.md`). A static window (derivation off) is sent as given | `2000` / `2000` (bd polyglot-pdf-9wlwp) |
 | `CONTEXT_COMPRESSION_TRIGGER_TOKENS` | Static `trigger_tokens` (the OVERRIDE: used when derivation is off, or no DTI SI to measure) | `5000` |
 | `CONTEXT_COMPRESSION_WINDOW_TOKENS` | Static `target_tokens` to retain, `< trigger` (the OVERRIDE) | `3000` |
 
