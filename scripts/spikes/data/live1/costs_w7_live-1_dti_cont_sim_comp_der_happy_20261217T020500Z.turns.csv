@@ -1,0 +1,9 @@
+turn,q,field_id,label,stalled,prompt_tokens,text_in,audio_in,text_out,audio_out,total_tokens,cost_usd,cumulative_cost_usd,latency_s
+1,1,application_type,sim-answer,False,12847,12167,680,195,118,13160,0.013459,0.022826,1.594
+2,2,none,sim-confirm,False,13933,13421,512,641,1708,16282,0.034982,0.057808,1.141
+3,3,reason,sim-answer,False,5535,5423,112,386,154,6088,0.007988,0.065796,0.344
+4,4,none,sim-acknowledge,False,5804,5517,287,515,145,6464,0.009056,0.074853,0.75
+5,5,name_1a_first,sim-answer,False,6066,5570,496,152,176,6394,0.008462,0.083314,0.734
+6,6,name_1a_first,sim-spell,False,36298,32513,3785,1233,190,37721,0.043568,0.126882,3.938
+7,7,none,sim-confirm,False,23776,20830,2946,450,0,24226,0.026486,0.153368,
+8,8,none,sim-confirm,False,16551,14483,2068,230,186,16967,0.020333,0.173701,1.187

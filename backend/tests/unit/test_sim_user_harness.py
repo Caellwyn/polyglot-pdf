@@ -1393,6 +1393,50 @@ class TestRunLevelEndToEnd:
             cost["gemini_live_usd"] + cost["sidecar_text_usd"]
             + cost["actor_usd"] + cost["tts_usd"] + cost["stt_usd"], abs=1e-5)
 
+    @pytest.mark.parametrize("stray_event", [False, True])
+    def test_only_tokens_voice_usd_charged_are_discounted(
+            self, sim_env, monkeypatch, stray_event):
+        """voice_usd leaves out the greeting and any usage no cost row covers,
+        so neither may be discounted from it. Every fake turn here reports 60
+        text tokens, 40 of them cached -- the greeting included. The stray
+        event reports the same usage without reaching the counters."""
+        detail = lambda n: [SimpleNamespace(modality="TEXT", token_count=n)]  # noqa: E731
+
+        class CachingService(FakeService):
+            async def _respond(self, out):
+                self.adapter._on_raw_usage(SimpleNamespace(
+                    prompt_token_count=80, total_token_count=100,
+                    cached_content_token_count=40,
+                    prompt_tokens_details=detail(60),
+                    cache_tokens_details=detail(40)))
+                await super()._respond(out)
+                if stray_event and self.hub.n_responses == 3:
+                    self.adapter._on_raw_usage(SimpleNamespace(
+                        prompt_token_count=60, total_token_count=60,
+                        cached_content_token_count=60,
+                        prompt_tokens_details=detail(60),
+                        cache_tokens_details=detail(60)))
+
+        monkeypatch.setattr(
+            mfsc, "FormFillingService",
+            lambda **k: CachingService(hub=sim_env.hub, **k))
+        monkeypatch.setenv("GEMINI_API_KEY", "not-a-real-key")
+        assert run_args(parse(sim_env, "--model", "live-1")) == 0
+        out = sim_env.tmp / "out"
+        head = read_one(out, "*.summary.json")[0]["headline"]
+        meta = read_one(out, "*.meta.json")[0]
+        events = len(meta["usage_events"]) - stray_event
+        assert head["cached_input"]["unpriced_tokens"] == {
+            "TEXT": 60 * stray_event, "AUDIO": 0}
+        assert meta["greeting_events"] == 1 and events > 2
+        one = 40 * (0.75 - 0.0375) / 1e6
+        assert head["cached_input"]["saved_usd"] == pytest.approx(
+            (events - 1) * one, abs=1e-6)
+        assert head["cached_input"]["greeting_saved_usd"] == pytest.approx(
+            one, abs=1e-6)
+        assert head["voice_usd_cached"] == pytest.approx(
+            head["voice_usd"] - (events - 1) * one, abs=2e-6)
+
     def test_gtts_costs_nothing(self, sim_env):
         run_args(parse(sim_env))
         summary, _ = read_one(sim_env.tmp / "out", "*.summary.json")
