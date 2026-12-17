@@ -12,9 +12,10 @@ cached-token field as absent, and `gemini-live-1` was released on 2026-12-16.
 
 `live1_cache_probe.py`, output in `data/live1/cache_probe_20261217.txt`.
 
-- **Cached tokens come in blocks: 4096k - 982.** Every per-call value seen was 3,114,
-  7,210 or 11,306. The reported event value is a multiple or a sum when one user turn
-  takes several model calls.
+- **Cached tokens come in blocks: 4096k - 982.** Every value in the probe was 3,114,
+  7,210 or 11,306. In the form runs one usage event adds up every model call in a user
+  turn, so its cached value is a sum of those (within 2 tokens), and its prompt value
+  can be two or three times the trim trigger without the context having passed it.
 - **A block is usable once an earlier request with the same prefix was somewhat longer
   than 4096k.** 5,415 tokens earned the first block; 4,296 did not. 9,892 earned the
   second; 8,440 did not.
