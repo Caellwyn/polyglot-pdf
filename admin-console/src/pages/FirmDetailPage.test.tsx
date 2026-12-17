@@ -373,7 +373,7 @@ describe('FirmDetailPage', () => {
       });
       fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
       const dialog = await screen.findByTestId('kind-confirm-dialog');
-      expect(/train its models/.test(dialog.textContent ?? '')).toBe(warns);
+      expect(within(dialog).queryAllByTestId('mock-firm-warning')).toHaveLength(warns ? 1 : 0);
     });
 
     it('cancelling the confirm dialog never calls setFirmKind', async () => {

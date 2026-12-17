@@ -50,8 +50,8 @@ the invariant it rests on lives in the mint route, not in this module.
 kind DEFAULTING. A firm doc with NO `kind` key -- the window between this
 code deploying and the backfill migration (Epic 2 bead A6) running -- is
 treated as `live` by firm_kind() below. This is the deliberately
-conservative direction: a mis-defaulted `mock` firm merely blocks staging
-testing, while a mis-defaulted `live` firm mints for free. Every firm
+conservative direction: `mock` would also open the firm's voice sessions to
+AI Studio, and `live` is the kind the mint gate restricts. Every firm
 created from here on (scripts/bootstrap_firm.py, which now requires
 --kind) carries an explicit kind; only pre-migration docs and hand-crafted
 test fixtures ever hit the missing-key fallback in production.

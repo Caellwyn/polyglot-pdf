@@ -35,7 +35,7 @@ Review: fresh-eyes (Sonnet) returned no gaps. The Opus cross-surface pass found 
 
 - Routine closes (1000, 1008) first reconnected to Live 1 without a pause. Someone typing in manual mode would have been interrupted every two minutes, because AI Studio counts only what the model hears. Now every unexpected ending pauses Live 1.
 - Four places still said a deployed service never uses AI Studio, and a new table row changed what "as above" meant in the row below it.
-- Marking a firm `mock` was described as a billing matter only, in the admin console and two scripts. It now also decides whether voice sessions may reach AI Studio, and all three say so.
+- Marking a firm `mock` was described as a billing matter only, in the admin console, the scripts and several comments. It now also decides whether voice sessions may reach AI Studio. The first fix covered only changing a firm's kind; a second pass found that creating one, and five more sentences, had been missed. The set should have been listed before the first fix.
 
 The pass also filed `polyglot-pdf-tt0z9` (a reconnect in manual mode makes the assistant speak; pre-existing).
 
@@ -51,8 +51,8 @@ Updated: `ai-models.md`, `config-deployment.md`, `security-posture.md`, `promoti
 
 ## Files touched
 
-- `admin-console/src/pages/FirmDetailPage.tsx`, `scripts/backfill_firm_kind.py`, `scripts/bootstrap_firm.py`, `backend/services/firms.py` (docstring), `README.md`, `.claude/skills/experimentation/SKILL.md`
+- `admin-console/src/components/MockFirmWarning.tsx`, `admin-console/src/pages/FirmDetailPage.tsx`, `FirmsPage.tsx`, `scripts/backfill_firm_kind.py`, `scripts/bootstrap_firm.py`, `backend/services/firms.py` (docstring), `README.md`, `.claude/skills/experimentation/SKILL.md`
 - `backend/services/live_provider.py`, `backend/config.py`, `backend/dependencies.py`, `backend/routes/websocket_routes.py`, `backend/services/form_filling_service.py`, `backend/adapters/live_ai_gemini.py`
-- `frontend/src/demo/DemoDataNotice.tsx`, `demoDataNoticeTranslations.ts`, `frontend/src/schema-forms/SchemaForm.tsx`, `frontend/src/shared/connection.ts`, `frontend/src/webFormConnection.ts`
+- `frontend/src/demo/DemoDataNotice.tsx`, `demoDataNoticeTranslations.ts`, `frontend/src/schema-forms/components/SchemaForm.tsx`, `frontend/src/shared/connection.ts`, `frontend/src/webFormConnection.ts`
 - `deploy/channels/staging.env`, `deploy/channels/demo.env`
 - Tests: `test_live_provider.py`, `test_live_1_fallback.py`, `test_live_ai_gemini.py`, `DemoDataNotice.test.tsx`, `translationMapLockstep.test.ts`

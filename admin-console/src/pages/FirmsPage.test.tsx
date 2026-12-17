@@ -100,6 +100,18 @@ describe('FirmsPage', () => {
     expect(screen.getByRole('button', { name: 'Create firm' })).toBeDisabled();
   });
 
+  it('creating a mock firm warns about client privacy; a live one does not', async () => {
+    render(<FirmsPage onAuthExpired={noAuthExpired} onOpenFirm={noOpenFirm} />);
+    await screen.findByText('Acme LLP');
+    const select = document.getElementById('firms-new-kind') as HTMLSelectElement;
+
+    expect(screen.queryByTestId('mock-firm-warning')).not.toBeInTheDocument();
+    fireEvent.change(select, { target: { value: 'live' } });
+    expect(screen.queryByTestId('mock-firm-warning')).not.toBeInTheDocument();
+    fireEvent.change(select, { target: { value: 'mock' } });
+    expect(screen.getByTestId('mock-firm-warning')).toBeInTheDocument();
+  });
+
   it('choosing a kind enables create, and submits it', async () => {
     vi.mocked(createFirm).mockResolvedValue({
       firm_id: 'firm-c', created: true, request_id: 'req-1',

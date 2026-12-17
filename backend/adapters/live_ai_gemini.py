@@ -1070,7 +1070,7 @@ class LiveAIGemini(ILiveAI):
         code. Each reaches the client as the same session-dropped message, and
         its ordinary reconnect -- which carries every answer -- then lands on
         Vertex. Every ending pauses the provider, routine ones included, so a
-        session can be moved once per cooldown and never loops."""
+        session can be moved once per instance per cooldown and never loops."""
         deadline = time.monotonic() + _FAILOVER_CONNECT_TIMEOUT_S
         while (not self._session_ready and not task.done()
                and time.monotonic() < deadline):

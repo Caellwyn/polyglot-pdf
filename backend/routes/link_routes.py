@@ -144,8 +144,7 @@ def _live_firm_channel_ok(firm_kind: Optional[str]) -> bool:
     still REFUSING live firms. A firm with no `kind` at all -- the window
     between this code deploying and the backfill (Epic 2 bead A6) -- is
     treated as live, the same fail-closed polarity firms.firm_kind() uses,
-    because a mis-defaulted mock firm merely blocks staging while a
-    mis-defaulted live firm mints for free.
+    because live is the kind this gate restricts.
     """
     if firm_kind == FIRM_KIND_MOCK:
         return True

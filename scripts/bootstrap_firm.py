@@ -171,8 +171,9 @@ def main(argv=None) -> int:
         "--kind",
         required=True,
         choices=KIND_CHOICES,
-        help="mock (staging test firm, no real money) or live (paying "
-        "customer, mints only on the explicit demo channel) -- REQUIRED, "
+        help="mock (test firm: no real money, and never real clients, whose "
+        "voice sessions could run on AI Studio where Google can train on them) "
+        "or live (mints only on the explicit demo channel) -- REQUIRED, "
         "no default (see the module docstring for why)",
     )
     parser.add_argument(

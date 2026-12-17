@@ -3,8 +3,7 @@
 
 WHY THIS EXISTS. Bead A1 added `kind` and `balance_credits` to
 `firms/{firm_id}`, and `backend/services/firms.py:firm_kind()` treats a doc
-with NO `kind` key as `"live"` (fail-closed: a mis-defaulted mock firm only
-blocks staging testing, a mis-defaulted live firm mints for free). That
+with NO `kind` key as `"live"` (fail-closed: see RULE below). That
 default is a SAFE STOPGAP, not a place to leave firm docs indefinitely -- an
 admin console that lists firms wants a real, stored `kind` on every row, and
 `CREDITS_ENFORCED` (bead A3) needs every firm to carry an actual
@@ -167,7 +166,8 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--mock", default=None,
-        help="comma-separated firm_ids to mark kind=mock; every OTHER firm "
+        help="comma-separated firm_ids to mark kind=mock -- never a firm with "
+        "real clients (see RULE in the module docstring); every OTHER firm "
         "this run touches becomes kind=live",
     )
     parser.add_argument(
