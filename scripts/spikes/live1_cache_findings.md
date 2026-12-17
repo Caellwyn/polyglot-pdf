@@ -35,6 +35,7 @@ form version (`5f255774...`) as the 3.8 baseline. Temperature 0.4, spell-back cl
 | 3.8 baseline, n=3 | 9,503 to 8,003 (derived) | 22, 22, 22 | 49, 48, 49 | $1.06 mean | none |
 | Live 1 `T021806Z` | 9,661 to 8,161 (derived) | 21 of 22 | 75 | $1.23 | $0.85 |
 | Live 1 `T025211Z` | 13,000 to 11,000 | 22 of 22 | 50 | $1.24 | **$0.62** |
+| Live 1 `T044051Z` | 13,000 to 11,000 | 22 of 22 | 47 | $1.25 | **$0.60** |
 
 - In the first run the context fell to 5,925 tokens at question 2, the size of the
   bare instructions. The current question's guidance was gone. The model re-asked
@@ -44,14 +45,14 @@ form version (`5f255774...`) as the 3.8 baseline. Temperature 0.4, spell-back cl
 - Ordinary trims landed near 6,800 tokens when 8,161 was asked for, and fired near
   8,300 rather than 9,661. That is consistent with Live 1 counting about 1,400 tokens
   the usage report does not show. This offset is inferred, not documented.
-- With the larger window the loop did not occur and cost fell. n=1 per setting.
+- With the larger window the loop did not occur and cost fell, in both runs.
 - The one miss is ordering: it stored "Springfield, OR 97477, United States" where the
-  strict scorer wants the ZIP last. No wrong fact was stored in either run.
+  strict scorer wants the ZIP last. No wrong fact was stored in any run.
 
 ## 3. Cost against the 50% goal
 
-The W-7 is at -41% (goal: $0.53 or less). `live1_block_model.py` projected $0.61 for
-those settings against $0.62 measured. It projects $0.52 if the fixed part grew to
+The W-7 averages $0.61, -42% (goal: $0.53 or less). `live1_block_model.py` projected $0.61 for
+those settings. It projects $0.52 if the fixed part grew to
 about 8,750 tokens, which would keep a second block after each trim.
 
 The I-90, same persona and form version (`9a296685...`) as the 3.8 baseline:
@@ -71,20 +72,21 @@ a window 1,400 tokens larger.
   finished form; it would also hit a person who goes to find their passport.
 - The I-90 session ran 57 minutes before a GoAway warned of the close, matching
   Google's stated limit of about 60. 3.8 drops a session about every 10 minutes.
-- The two W-7 runs each had one unexplained mid-form close, after 8.5 minutes (code
-  1000) and 15 minutes (code 1011). The I-90 had none. Our log does not keep Google's reason text. The
+- Two of the three complete W-7 runs had one unexplained mid-form close, after 8.5 minutes (code
+  1000) and 15 minutes (code 1011). The third W-7 and the
+  I-90 had none. Our log does not keep Google's reason text. The
   1011 came near the free tier's 65,000-tokens-a-minute cap, but nothing confirms that
   as the cause. Reconnecting took about 0.8 s and lost no answers.
 - **The daily cap is not counted per turn.** The free tier allows 20 requests a day,
-  and one evening's runs passed 250 user turns without a refusal. It is probably
+  and one evening's runs reached 305 user turns without a refusal. It is probably
   counted per session.
 
 ## Limits
 
-- One run per setting. The 3.8 baseline is three.
+- One or two runs per setting. The 3.8 baseline is three.
 - English only, one persona per form, clean synthetic speech.
 - Neither these runs nor the 3.8 baseline included the end-of-form pro check.
-- Costs leave out the opening greeting on both models (about 1 cent). The four saved
+- Costs leave out the opening greeting on both models (about 1 cent). The first four
   runs had their cached cost recomputed from their recorded usage after the first version
   took the greeting discount off a total that excludes it. The I-90 moved by $0.002.
   In all four, the cost rows cover every input token reported after the greeting.

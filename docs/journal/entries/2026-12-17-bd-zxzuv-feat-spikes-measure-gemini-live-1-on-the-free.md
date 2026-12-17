@@ -17,7 +17,7 @@ tags: [harness, performance, testing]
 - **Cached-input cost**: cached tokens per modality, and `voice_usd_cached` next to the unchanged `voice_usd`.
 - **`live1_cache_probe.py`** and **`live1_block_model.py`**, the findings doc, the run data, and the sprint 26 plan.
 
-Results: W-7 22 of 22 at $0.62 (3.8: $1.06). I-90 57 of 57 at $1.88 (3.8: $3.55). One run each. Both need a larger history window than 3.8 uses.
+Results: W-7 22 of 22 twice, at $0.62 and $0.60 (3.8: $1.06). I-90 57 of 57 at $1.88 (3.8: $3.55), one run. Both need a larger history window than 3.8 uses.
 
 ## Lessons
 

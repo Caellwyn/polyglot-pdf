@@ -46,12 +46,13 @@ Measured on complete W-7 runs (3.8 baseline: $1.06, 22 of 22, 48-49 user turns):
 | Setting | Computed cost | Correct | User turns |
 |---|---|---|---|
 | Today's trimming (9,661 down to 8,161) | $0.85 (-20%) | 21 of 22 (one address in a different order) | 75, about 25 of them lost to the loop |
-| Larger window (13,000 down to 11,000) | $0.62 (-41%) | 22 of 22 | 50 |
+| Larger window (13,000 down to 11,000), run 1 | $0.62 (-41%) | 22 of 22 | 50 |
+| Larger window, run 2 | $0.60 (-43%) | 22 of 22 | 47 |
 
 On the I-90 (3.8 baseline $3.55, average 55.3 of 57), the larger window scored 57 of 57
 at $1.88 (-47%).
 
-One run per setting so far. The cost model built from the block rule projected $0.61
+The W-7 has two runs on the larger window; the I-90 has one. The cost model built from the block rule projected $0.61
 for the larger-window W-7, and $1.68 for the
 I-90 at slightly tighter settings than the $1.88 run. Treat it as a guide, not a
 measurement. It projects $0.52 (-51%) if the fixed part
