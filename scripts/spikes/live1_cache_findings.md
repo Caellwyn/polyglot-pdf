@@ -51,23 +51,34 @@ The W-7 is at -41% (goal: $0.53 or less). `live1_block_model.py` projected $0.61
 those settings against $0.62 measured. It projects $0.52 if the fixed part grew to
 about 8,750 tokens, which would guarantee a second block.
 
-The I-90 run is recorded below when complete.
+The I-90, same persona and form version (`9a296685...`) as the 3.8 baseline:
+
+| Run | Trim settings | Correct | User turns | Uncached | Cached |
+|---|---|---|---|---|---|
+| 3.8 baseline, n=3 | 10,876 to 9,376 (derived) | 55, 57, 54 of 57 | 131, 124, 145 | $3.55 mean | none |
+| Live 1 `T032317Z` | 14,400 to 12,400 | **57 of 57** | 125 | $3.69 | **$1.88 (-47%)** |
+
+The I-90 goal is $1.77 or less, so it misses by $0.11. 56% of input tokens were
+cached. The block model put the W-7's trim points at $1.68 on this form; this run used
+a window 1,400 tokens larger.
 
 ## 4. Connection behaviour
 
 - **120 seconds with no activity closes the session** (code 1008). Seen after each
   finished form; it would also hit a person who goes to find their passport.
-- Each complete W-7 run had one unexplained mid-form close, after 8.5 minutes (code
-  1000) and 15 minutes (code 1011). Our log does not keep Google's reason text. The
+- The I-90 session ran 57 minutes before a GoAway warned of the close, matching
+  Google's stated limit of about 60. 3.8 drops a session about every 10 minutes.
+- The two W-7 runs each had one unexplained mid-form close, after 8.5 minutes (code
+  1000) and 15 minutes (code 1011). The I-90 had none. Our log does not keep Google's reason text. The
   1011 came near the free tier's 65,000-tokens-a-minute cap, but nothing confirms that
   as the cause. Reconnecting took about 0.8 s and lost no answers.
 - **The daily cap is not counted per turn.** The free tier allows 20 requests a day,
-  and one evening's runs passed 130 user turns without a refusal. It is probably
+  and one evening's runs passed 250 user turns without a refusal. It is probably
   counted per session.
 
 ## Limits
 
 - One run per setting. The 3.8 baseline is three.
-- English only, one persona, clean synthetic speech.
-- `T021806Z` and `T025211Z` did not run the end-of-form pro check, which costs about
-  $0.003 and is retired on the free tier.
+- English only, one persona per form, clean synthetic speech.
+- No Live 1 run included the end-of-form pro check (about $0.003; `--free-only` refuses
+  it). The 3.8 baseline did.

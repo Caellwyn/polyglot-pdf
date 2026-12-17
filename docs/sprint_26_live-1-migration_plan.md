@@ -48,8 +48,11 @@ Measured on complete W-7 runs (3.8 baseline: $1.06, 22 of 22, 48-49 user turns):
 | Today's trimming (9,661 down to 8,161) | $0.85 (-20%) | 21 of 22 (one address in a different order) | 75, about 25 of them lost to the loop |
 | Larger window (13,000 down to 11,000) | $0.62 (-41%) | 22 of 22 | 50 |
 
+On the I-90 (3.8 baseline $3.55, average 55.3 of 57), the larger window scored 57 of 57
+at $1.88 (-47%).
+
 One run per setting so far. The cost model built from the block rule projected $0.61
-for the second row, so it is a fair guide: it projects $0.52 (-51%) if the fixed part
+for the larger-window W-7, so it is a fair guide: it projects $0.52 (-51%) if the fixed part
 grows to about 8,750 tokens and guarantees a second block. Details:
 [`live1_cache_findings.md`](../scripts/spikes/live1_cache_findings.md).
 
