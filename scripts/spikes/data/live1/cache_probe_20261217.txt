@@ -1,0 +1,28 @@
+exact
+  turn 0 t=2.4 prompt=5415 cached=None
+  turn 1 t=6.8 prompt=5475 cached=3114
+  turn 2 t=14.6 prompt=5525 cached=3114
+  turn 3 t=18.8 prompt=5674 cached=3114
+  turn 4 t=28.3 prompt=5712 cached=3114
+  turn 5 t=36.2 prompt=5913 cached=3114
+history
+  turn 0 t=3.4 prompt=6895 cached=3114
+  turn 1 t=7.8 prompt=8440 cached=3114
+  turn 2 t=15.7 prompt=9892 cached=3114
+  turn 3 t=20.3 prompt=11506 cached=7210
+  turn 4 t=24.9 prompt=13111 cached=7210
+  turn 5 t=32.2 prompt=14617 cached=11306
+bigsi
+  turn 0 t=2.5 prompt=15197 cached=None
+  turn 1 t=9.5 prompt=15257 cached=11306
+  turn 2 t=17.3 prompt=15386 cached=11306
+  turn 3 t=21.9 prompt=15529 cached=11306
+  turn 4 t=29.4 prompt=15577 cached=11306
+  turn 5 t=36.4 prompt=15709 cached=11306
+notools
+  turn 0 t=2.0 prompt=3785 cached=None
+  turn 1 t=8.9 prompt=3839 cached=None
+  turn 2 t=18.5 prompt=3964 cached=None
+  turn 3 t=25.6 prompt=4166 cached=None
+  turn 4 t=33.1 prompt=4296 cached=None
+  turn 5 t=40.7 prompt=4431 cached=None

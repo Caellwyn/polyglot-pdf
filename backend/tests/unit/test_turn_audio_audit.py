@@ -254,9 +254,10 @@ class TestModelTierResolution:
 
     def test_every_tier_label_matches_its_family(self):
         # The uzecd defect: a tier labelled X ran a model of family Y.
-        # Tier "4" (gemini-4-live) is the one deliberate exception: it runs
-        # in the 3.8 family (same rates, same BLOCKING tool contract).
-        expected_family = {"4": "3.8"}
+        # Tiers "4" (gemini-4-live) and "live-1" (gemini-live-1) are deliberate
+        # exceptions: they run in the 3.8 family (same list rates, same
+        # BLOCKING tool contract).
+        expected_family = {"4": "3.8", "live-1": "3.8"}
         for tier, ids in harness.MODELS.items():
             for svc, mid in ids.items():
                 if mid is None:

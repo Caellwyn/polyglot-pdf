@@ -133,6 +133,7 @@ from sim_user import actor as _sim_actor  # noqa: E402  (anthropic imported lazi
 MODEL_25_AI_STUDIO = "gemini-2.5-flash-native-audio-preview-12-2025"
 MODEL_25_VERTEX = "gemini-live-2.5-flash-native-audio"
 MODEL_4_AI_STUDIO = "gemini-4-live"
+MODEL_LIVE_1_AI_STUDIO = "gemini-live-1"
 MODELS = {
     "3.8": {"ai_studio": MODEL_NATIVE_STANDARD,
             "vertex": MODEL_NATIVE_STANDARD_VERTEX},
@@ -145,7 +146,62 @@ MODELS = {
     # at 3.8's (identical) published rates AND gets 3.8's live-adapter tool
     # contract (BLOCKING declarations), as the migration guide asks.
     "4": {"ai_studio": MODEL_4_AI_STUDIO, "vertex": None},
+    # gemini-live-1 (Dec 2026): AI Studio only so far; the first Live model
+    # with implicit context caching. Same family fallback as "4", for the same
+    # reasons; its cached-input rates are in LIVE_CACHED_RATES_BY_TIER.
+    "live-1": {"ai_studio": MODEL_LIVE_1_AI_STUDIO, "vertex": None},
 }
+
+# Cached-input rates (USD per token) for Live tiers that publish them. A tier
+# with no row has no published cached rate, so its cached tokens are priced at
+# the full input rate.
+LIVE_CACHED_RATES_BY_TIER = {
+    "live-1": {"text_input": 0.0375 / 1_000_000,
+               "audio_input": 0.15 / 1_000_000},
+}
+
+
+def _modality_counts(details) -> dict:
+    """{"TEXT": n, "AUDIO": n, ...} from a list of ModalityTokenCount."""
+    out: dict = {}
+    for d in details or []:
+        mod = getattr(d, "modality", None)
+        name = str(getattr(mod, "value", mod) or "").upper()
+        out[name] = out.get(name, 0) + int(getattr(d, "token_count", 0) or 0)
+    return out
+
+
+def cached_input_summary(usage_dumps: list, rates: dict,
+                         cached_rates: dict | None) -> dict:
+    """What input caching saved, from the per-event usage the server reported.
+
+    The voice cost everywhere else in this harness prices every input token at
+    the full rate. This is the correction: saved_usd is the discount on the
+    cached tokens, per modality. Cached tokens the server did not attribute to
+    text or audio are reported but earn no discount, so the saving is never
+    overstated."""
+    tot = {"prompt": {"TEXT": 0, "AUDIO": 0}, "cached": {"TEXT": 0, "AUDIO": 0}}
+    headline = 0
+    for d in usage_dumps:
+        headline += int(d.get("cached") or 0)
+        for kind in tot:
+            by_mod = d.get(f"{kind}_by_modality") or {}
+            for mod in tot[kind]:
+                tot[kind][mod] += int(by_mod.get(mod) or 0)
+    saved = 0.0
+    for mod, key in (("TEXT", "text_input"), ("AUDIO", "audio_input")):
+        if cached_rates:
+            n = min(tot["cached"][mod], tot["prompt"][mod])
+            saved += n * (rates[key] - cached_rates[key])
+    attributed = sum(tot["cached"].values())
+    prompt = sum(tot["prompt"].values())
+    return {
+        "prompt_tokens": tot["prompt"], "cached_tokens": tot["cached"],
+        "cached_unattributed": max(0, headline - attributed),
+        "cached_share": round(attributed / prompt, 4) if prompt else None,
+        "rates_published": bool(cached_rates),
+        "saved_usd": round(saved, 6),
+    }
 
 
 def resolve_model_id(tier: str, vertex: bool) -> str:
@@ -2175,6 +2231,7 @@ def build_summary(meta: dict, rows: list, log_sink: list, client,
     live session. All dollar figures include the text sidecar."""
     voice_usd = round(sum(r.get("total cost", 0) for r in rows), 6)
     voice_tokens = sum(r.get("total tokens", 0) for r in rows)
+    cached_input = meta.get("cached_input") or {}
 
     usage_events = [e for e in log_sink if e.get("event") == "text_ai_usage"]
     text_rows = []
@@ -2289,7 +2346,13 @@ def build_summary(meta: dict, rows: list, log_sink: list, client,
                  "events_mode", "reactivity", "lang", "text_ai_wired")},
         "headline": {
             "all_in_usd": round(voice_usd + text_usd, 6),
+            # voice_usd prices every input token at the full rate, so it stays
+            # comparable with runs on models that do not cache;
+            # voice_usd_cached is the same run at the published cached rates.
             "voice_usd": voice_usd,
+            "voice_usd_cached": round(
+                voice_usd - cached_input.get("saved_usd", 0.0), 6),
+            "cached_input": cached_input,
             "text_usd": text_usd,
             # bd polyglot-pdf-89mt: split the text sidecar by CALLER. "text_usd"
             # lumps the secretary, the per-window lite validator and the W6 pro
@@ -2921,6 +2984,40 @@ def resolve_sim_persona(args):
     if getattr(args, "persona", None):
         return _sim_actor.load_persona(args.persona)
     return _sim_actor.load_default_persona(args.schema)
+
+
+def enforce_free_only(args, env=None) -> None:
+    """--free-only: refuse anything Google would bill, then point every AI
+    Studio client in this process at the free key.
+
+    GEMINI_API_KEY is not assumed to be free: on the maintainer's machine it
+    belongs to the billed project, and a "free" run on it is a paid run. The
+    run uses FREE_GEMINI_API_KEY (a project with no billing account). The
+    other key variables are overwritten or removed, because the SDK prefers
+    GOOGLE_API_KEY over GEMINI_API_KEY when both are set."""
+    env = os.environ if env is None else env
+    free = (env.get("FREE_GEMINI_API_KEY") or "").strip()
+    bad = []
+    if not free:
+        bad.append("FREE_GEMINI_API_KEY is not set")
+    elif free in ((env.get("GEMINI_API_KEY") or "").strip(),
+                  (env.get("GOOGLE_API_KEY") or "").strip()):
+        bad.append("FREE_GEMINI_API_KEY is the same key as GEMINI_API_KEY or "
+                   "GOOGLE_API_KEY, so which project it bills is unclear")
+    if args.vertex:
+        bad.append("Vertex is billed (use a --model with no Vertex id, or "
+                   "--no-vertex)")
+    if getattr(args, "pro_pass", False):
+        bad.append("--pro-pass uses a pro model")
+    if getattr(args, "user", "script") == "sim":
+        if args.stt != "gemini":
+            bad.append("--stt cloud is billed (use --stt gemini)")
+        if args.tts != "gtts":
+            bad.append(f"--tts {args.tts} is billed (use --tts gtts)")
+    if bad:
+        raise SystemExit("--free-only refused: " + "; ".join(bad) + ".")
+    env["GEMINI_API_KEY"] = free
+    env.pop("GOOGLE_API_KEY", None)
 
 
 def validate_sim_args(args, persona) -> None:
@@ -3805,6 +3902,8 @@ async def run(args) -> int:
             getattr(args, "user", "scripted") != "sim" or args.tpm_budget < 1):
         print("--tpm-budget needs --user sim and a positive budget.")
         return 1
+    if getattr(args, "free_only", False):
+        enforce_free_only(args)
     if not args.vertex and not os.getenv("GEMINI_API_KEY"):
         print("GEMINI_API_KEY not set; cannot run "
               "(the AI Studio path needs a key; Vertex is the default -- "
@@ -4116,6 +4215,11 @@ async def run(args) -> int:
             "prompt": getattr(u, "prompt_token_count", None),
             "total": getattr(u, "total_token_count", None),
             "cached": getattr(u, "cached_content_token_count", None),
+            "prompt_by_modality": _modality_counts(
+                getattr(u, "prompt_tokens_details", None)),
+            "cached_by_modality": _modality_counts(
+                getattr(u, "cache_tokens_details", None)),
+            "t": round(time.monotonic() - t_run_start, 2),
             "traffic_type": str(getattr(u, "traffic_type", None) or ""),
         })
 
@@ -5450,6 +5554,10 @@ async def run(args) -> int:
         "total_cached_tokens": sum(cached_nums),
         "total_prompt_tokens": sum(prompts),
     }
+    meta["usage_events"] = usage_dumps
+    meta["cached_input"] = cached_input_summary(
+        usage_dumps, rates, LIVE_CACHED_RATES_BY_TIER.get(args.model))
+    meta["free_only"] = bool(getattr(args, "free_only", False))
     meta["eviction_drops"] = [[i + 2, prompts[i], prompts[i + 1]]
                               for i in range(len(prompts) - 1)
                               if prompts[i + 1] < prompts[i] - 50]
@@ -5857,6 +5965,10 @@ def build_parser() -> argparse.ArgumentParser:
                          "input tokens in the last 60 s plus the next turn's "
                          "estimate fit under this budget (the AI Studio free "
                          "tier caps gemini-4-live at 65,000/min; use ~55000)")
+    ap.add_argument("--free-only", action="store_true", dest="free_only",
+                    help="refuse to start if anything in the run would be "
+                         "billed by Google, and use FREE_GEMINI_API_KEY (the "
+                         "unbilled project) instead of GEMINI_API_KEY")
     ap.add_argument("--max-user-turns", type=int,
                     default=SIM_DEFAULT_MAX_USER_TURNS, dest="max_user_turns",
                     help="--user sim: stop after this many user turns")

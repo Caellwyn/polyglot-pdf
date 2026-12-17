@@ -1,0 +1,290 @@
+{
+  "run": {
+    "model": "gemini-live-1",
+    "tier": "live-1",
+    "schema": "w7",
+    "arm": "dti",
+    "path": "happy",
+    "questions": 22,
+    "compression": true,
+    "trigger": 13000,
+    "window": 11000,
+    "continuous": true,
+    "started": "20261217T025211Z",
+    "events_mode": "none",
+    "reactivity": null,
+    "lang": "en",
+    "text_ai_wired": true
+  },
+  "headline": {
+    "all_in_usd": 1.238487,
+    "voice_usd": 1.238487,
+    "voice_usd_cached": 0.621731,
+    "cached_input": {
+      "prompt_tokens": {
+        "TEXT": 768316,
+        "AUDIO": 176420
+      },
+      "cached_tokens": {
+        "TEXT": 440574,
+        "AUDIO": 106262
+      },
+      "cached_unattributed": 0,
+      "cached_share": 0.5788,
+      "rates_published": true,
+      "saved_usd": 0.616756
+    },
+    "text_usd": 0,
+    "text_usd_by_caller": {},
+    "greeting_usd": 0.009544,
+    "voice_tokens": 955110,
+    "wall_clock_s": 1815.8,
+    "steps": 50,
+    "fill_accuracy": {
+      "matched": 22,
+      "total": 22,
+      "accuracy": 1.0
+    },
+    "fill_failure_modes": {
+      "missing": 0,
+      "format": 0,
+      "transcription": 0,
+      "wrong-field": 0,
+      "mismatch": 0,
+      "spurious": 0
+    },
+    "usd_per_correct_field": 0.0563
+  },
+  "validator": {
+    "windows_submitted": 0,
+    "boundaries": 0,
+    "calls": 0,
+    "window_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "verdict_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "pr": null,
+    "duplicate_steers": 0,
+    "steers": 0,
+    "steer_outcomes": {},
+    "steer_to_switch_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "fail_opens": 0,
+    "drains": {
+      "count": 0,
+      "delivered": 0,
+      "undelivered_retries": 0
+    },
+    "drain_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "pro_pass": {
+    "ran": false,
+    "model": null,
+    "usd": 0,
+    "latency_s": null,
+    "conflicts": 0,
+    "calls": 0
+  },
+  "secretary": {
+    "calls": 0,
+    "blocked_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "pending_detached": 0,
+    "recall_events": 0,
+    "tool_fired": 0,
+    "answers_correct": 0,
+    "answers_wrong": 0,
+    "cache_hit_rate": null,
+    "warnings": 0
+  },
+  "navigation": {
+    "attempts": 0,
+    "switched": 0,
+    "hit_target": 0,
+    "seam_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "skips": {
+    "requested": 0,
+    "recorded": 0
+  },
+  "latency": {
+    "turn_s": {
+      "n": 41,
+      "p50": 1.344,
+      "p90": 1.609,
+      "p95": 1.641,
+      "max": 6.078
+    }
+  },
+  "errors": {
+    "close_1011": 1,
+    "go_away_announced": 0,
+    "reconnects": 1,
+    "reconnect_downtime_s": {
+      "n": 1,
+      "p50": 0.829,
+      "p90": 0.829,
+      "p95": 0.829,
+      "max": 0.829
+    },
+    "stalled_turns": 0,
+    "tool_callback_exceptions": 0,
+    "dti_coercions": 0,
+    "unknown_field_rejections": 0,
+    "spurious_fills": [],
+    "validation_dropped": 0,
+    "secretary_delivers_dropped": 0,
+    "dropped_drains": 0,
+    "unpriced_model_calls": [],
+    "captured_errors": 2
+  },
+  "sim_user": {
+    "persona_id": "w7_ana_nospell_v1",
+    "kit_sha256": "5f25577435f51b15a68ef676c6cf1709dbf14ceb25907ab3def8138f7724581e",
+    "user": "sim",
+    "ears": "transcript",
+    "actor": "haiku",
+    "tts_kind": "gtts",
+    "model": "gemini-live-1",
+    "max_user_turns": 100,
+    "filled_confirmed": 22,
+    "fact_fields": 22,
+    "correct_vs_factsheet": {
+      "matched": 22,
+      "total": 22,
+      "accuracy": 1.0
+    },
+    "off_sheet_values": 0,
+    "corrections": {
+      "facts_with_slips": 0,
+      "slips_spoken": 0,
+      "slips_corrected": 0,
+      "fields_uncorrected": [],
+      "reject_and_correct_turns": 5
+    },
+    "referee_overrides": {
+      "reject_to_confirm": 0,
+      "confirm_to_reject": 0
+    },
+    "gate_violations": 0,
+    "gate_timeouts": 0,
+    "silence_closes": 0,
+    "spellback_clips": 9,
+    "late_completions": 0,
+    "user_turns": 50,
+    "stalls": 0,
+    "render_errors": 0,
+    "stop_reason": "complete",
+    "aborted": false,
+    "abort_message": null,
+    "fallbacks": {
+      "count": 0,
+      "rate": 0.0,
+      "errors": []
+    },
+    "generations": 52,
+    "divergence": {
+      "n_generations": 52,
+      "n_scored": 43,
+      "n_divergent": 0,
+      "divergence_rate": 0.0,
+      "verdict_counts": {
+        "ALIGNED": 43,
+        "NO_AUDIO": 9
+      },
+      "worst": [
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.3,
+          "transcript": "I have recorded the expiration date as August thirtieth, twenty twenty-nine.",
+          "stt_text": "I have recorded the expiration date as August 30th, 2029."
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.2941,
+          "transcript": "You stated your date of birth is March fourteenth, nineteen ninety. Please confirm if that is correct.",
+          "stt_text": "You stated your date of birth is March 14th, 1990. Please confirm if that is correct."
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.2857,
+          "transcript": "You are submitting Form W-seven as a nonresident alien filing a U.S. federal tax return. Is that correct?",
+          "stt_text": "You are submitting form W-7 as a non-resident alien filing a US federal tax return. Is that correct?"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.25,
+          "transcript": "You stated your mailing street address is four eighteen Willow Street, Apartment two B. Let me verify that with you.",
+          "stt_text": "You stated your mailing street address is 418 Willow Street, Apartment 2B. Let me verify that with you."
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.2308,
+          "transcript": "I have recorded June eleventh, twenty twenty-three, as your date of entry into the United States.",
+          "stt_text": "I have recorded June 11th, 2023, as your date of entry into the United States."
+        }
+      ],
+      "stt_billed_seconds": 0,
+      "stt_cost_usd": 0.0
+    },
+    "divergence_valid": true,
+    "stt": {
+      "valid": true,
+      "stt_calls": 43,
+      "stt_errors": 0,
+      "stt_error_rate": 0.0,
+      "first_error": null
+    },
+    "tts": {
+      "kind": "gtts",
+      "chars": 1618,
+      "calls": 51
+    },
+    "actor_usage": {
+      "input": 94859,
+      "output": 1145,
+      "cache_read": 87150,
+      "cache_creation": 1743
+    },
+    "cost": {
+      "gemini_live_usd": 1.238487,
+      "sidecar_text_usd": 0,
+      "actor_usd": 0.011148,
+      "tts_usd": 0.0,
+      "stt_usd": 0.0,
+      "total_usd": 1.249635
+    }
+  }
+}
