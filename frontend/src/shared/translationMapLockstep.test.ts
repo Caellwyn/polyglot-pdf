@@ -41,6 +41,7 @@ import { join, relative } from 'path';
 import { SPOKEN_LANGUAGES } from './languages';
 
 import { OVERLAY_TRANSLATIONS } from '../demo/overlayTranslations';
+import { DEMO_DATA_NOTICE_TRANSLATIONS } from '../demo/demoDataNoticeTranslations';
 import { CONNECTION_TIMEOUT_TRANSLATIONS } from '../schema-forms/components/connectionTimeoutTranslations';
 import {
   BUTTON_TRANSLATIONS,
@@ -66,6 +67,7 @@ const MAP_EXPORT_RE = () =>
 
 const MAPS: Record<string, Record<string, unknown>> = {
   OVERLAY_TRANSLATIONS,
+  DEMO_DATA_NOTICE_TRANSLATIONS,
   CONNECTION_TIMEOUT_TRANSLATIONS,
   BUTTON_TRANSLATIONS,
   DISCLAIMER_TRANSLATIONS,

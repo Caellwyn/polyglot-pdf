@@ -12,7 +12,8 @@ from ..services.kit_gates import (
 	require_published as _require_published,
 	require_visible as _require_visible,
 )
-from ..dependencies import get_form_filling_service
+from ..dependencies import get_form_filling_service, get_live_1_ai
+from ..services.live_provider import choose_live_provider
 from ..utils.dev_file_logger import DEV_LOGGING_ENABLED
 from ..utils.confirmation_logger import (
 	log_form_session_start,
@@ -28,6 +29,23 @@ _log = structlog.get_logger(router="websocket_routes")
 
 router = APIRouter(prefix="/ws", tags=["websocket"])
 settings = get_settings()
+
+async def _apply_live_provider(service, firm_id: str | None, log) -> bool:
+	"""Put this session on gemini-live-1 if live_provider allows it. Returns
+	whether it did. Any failure leaves the service on its default adapter,
+	which is Vertex on every deployed service."""
+	try:
+		provider = await asyncio.to_thread(choose_live_provider, settings, firm_id)
+		if not provider.is_live_1:
+			return False
+		# Off the loop: building a client is slow (see get_form_filling_service).
+		service.use_live_ai(await asyncio.to_thread(get_live_1_ai, settings))
+	except Exception as exc:
+		log.error("live_1_setup_failed", error_type=type(exc).__name__)
+		return False
+	log.info("live_provider_selected", provider=provider.name, model=provider.model)
+	return True
+
 
 @router.websocket("/echo")
 async def ws_echo(
@@ -2067,6 +2085,10 @@ async def fill_form_from_schema(
 	print(f"Resume: {is_reconnect}")
 	print(f"{'='*80}\n")
 
+	# Which provider runs this session's voice model. firm_id is the verified
+	# token's, never the handshake's.
+	on_live_1 = await _apply_live_provider(service, firm_id, log)
+
 	# Acknowledge handshake
 	await websocket.send_json({
 		"type": "session_ready",
@@ -2084,6 +2106,10 @@ async def fill_form_from_schema(
 		# single whole-form handshake and stop advancing sections, so the whole form
 		# runs as one compression-bounded session.
 		"continuous_session_enabled": settings.CONTINUOUS_SESSION,
+		# A demo session on gemini-live-1 runs on AI Studio's free tier, where
+		# the app's normal privacy wording is not true: the client shows a
+		# "use made-up details" notice (bd polyglot-pdf-7wxkb).
+		"demo_data_notice": on_live_1,
 		# NOTE: `native_vad` is GONE from this payload (bd polyglot-pdf-v1m8g).
 		# It told the client whether Gemini's own VAD was driving turns; that mode
 		# no longer exists, so there is nothing to signal -- push-to-talk is the

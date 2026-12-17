@@ -2,7 +2,7 @@
 
 **Tracks:** backend/adapters/live_ai_gemini.py backend/config.py backend/services/form_filling_service.py
 
-*Last updated: 2026-11-21. See [2026-11-21-bd-r3ham.26-digit-readback-clip](../journal/entries/2026-11-21-bd-r3ham.26-digit-readback-clip.md) for closeout details.*
+*Last updated: 2026-12-16 (bd polyglot-pdf-7wxkb: demo firms may run the voice model on gemini-live-1 through AI Studio.)*
 
 > **STATUS: SHIPPED as the production default (bd polyglot-pdf-7872).**
 > `CONTEXT_COMPRESSION_ENABLED` defaults TRUE; the continuous whole-form session
@@ -157,6 +157,7 @@ per-form** (below); the static token values are the override:
 | `CONTEXT_COMPRESSION_DERIVE_FROM_SI_FLOOR` | Size the window per-form from the rendered SI+tools floor (bd `jnjj.35`) | `True` -- on under DTI; off elsewhere |
 | `CONTEXT_COMPRESSION_WINDOW_HEADROOM_TOKENS` | Tokens added ABOVE the estimated floor for the derived window | `599` (calibrated against the I-90's measured eviction floor -- see below) |
 | `CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS` | Tokens added above the window for the derived trigger | `1500` (bd polyglot-pdf-7872; on today's DTI SI this derives ~6509/8009 with the clamp NOT firing -- see below) |
+| `LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS` / `LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS` | The same two sizes for `gemini-live-1` only, which trims about 1,400 tokens earlier and deeper than it is asked to. With 3.8's sizes it lost the current field's guidance and looped (`scripts/spikes/live1_cache_findings.md`) | `3500` / `2000` (bd polyglot-pdf-7wxkb) |
 | `CONTEXT_COMPRESSION_TRIGGER_TOKENS` | Static `trigger_tokens` (the OVERRIDE: used when derivation is off, or no DTI SI to measure) | `5000` |
 | `CONTEXT_COMPRESSION_WINDOW_TOKENS` | Static `target_tokens` to retain, `< trigger` (the OVERRIDE) | `3000` |
 

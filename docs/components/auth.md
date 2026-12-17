@@ -676,8 +676,9 @@ container, a misconfigured revision) look like the demo and let it debit a
 paying firm. Both halves of that are deliberate and both are pinned: an
 unset channel still mints `aud=demo` tokens for **mock** firms, while
 refusing live ones. A firm with no `kind` is treated as live, the same
-fail-closed polarity `firms.firm_kind()` uses -- a mis-defaulted mock firm
-merely blocks staging, a mis-defaulted live firm mints for free. This is
+fail-closed polarity `firms.firm_kind()` uses: live is the kind this gate
+restricts, and `mock` would also open the firm's voice sessions to AI Studio
+([ai-models.md](../standards/ai-models.md#the-demo-exception-gemini-live-1)). This is
 what makes staging-vs-demo firm-billing isolation a CODE property rather
 than an operational habit (see
 [../doctrine/promotion-tiers.md](../doctrine/promotion-tiers.md)).

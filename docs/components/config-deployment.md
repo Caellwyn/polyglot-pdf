@@ -1,6 +1,6 @@
 # Config & deployment
 
-*Last updated: 2026-11-21. See [2026-11-21-bd-r3ham.26-digit-readback-clip](../journal/entries/2026-11-21-bd-r3ham.26-digit-readback-clip.md) for closeout details.*
+*Last updated: 2026-12-16 (bd polyglot-pdf-7wxkb: demo firms may run the voice model on gemini-live-1 through AI Studio.)*
 
 **Tracks:** backend/config.py backend/main.py admin_backend/main.py admin_backend/services/admin_auth.py admin_backend/services/audit_log.py admin_backend/services/promotion_gate.py admin_backend/routes/whoami.py admin_backend/routes/config_routes.py admin_backend/routes/audit_routes.py scripts/bootstrap_admin_user.py backend/utils/dev_file_logger.py backend/services/callback_handler.py Dockerfile .gcloudignore cloudbuild.yaml deploy/channels/ scripts/deploy_preflight.sh scripts/setup-cloud-build.sh scripts/record_build_check.py scripts/record_deployment.py scripts/promotion_gate.py scripts/verify_service_reachable.py scripts/deploy_build_targets.sh scripts/write_kits_manifest.py scripts/audit/infra_posture.sh deploy-all.sh deploy-admin.sh deploy-admin-console.sh deploy-editor.sh deploy-demo.sh deploy-staging.sh deploy-production.sh backend/deploy-new.sh firebase.json .firebaserc admin-console/ frontend/src/shared/config.ts firestore.rules frontend/vite.config.schema.ts
 
@@ -29,6 +29,7 @@ which bypasses the cache).
 
 - **Env-overridable** (the field calls `os.getenv`): `USE_PREMIUM_MODEL`,
   `MODEL_NATIVE`, `MODEL_LABELING`, `GEMINI_API_KEY`, `VERTEXAI`,
+  `LIVE_1_DEMO_ENABLED`, `LIVE_1_API_KEY`, `LIVE_1_COOLDOWN_SEC`,
   `USE_DTI`, `SECRETARY_TIMEOUT_S`,
   `FORM_KITS_MODE`, `FORM_KITS_LOCAL_ROOT`, `FORM_KITS_GCS_BUCKET`,
   `FORM_KITS_REMOTE_PREFIX`,
@@ -109,6 +110,15 @@ The schema+PDF store backing PDF fill ([pdf-filling.md](pdf-filling.md)):
   `deploy/channels/staging.env` and `deploy/channels/demo.env` if a channel
   ever needs the AI Studio path -- the parity test requires the two secret
   lists to be identical.
+- **`LIVE_1_DEMO_ENABLED`** (default `false`) and **`LIVE_1_API_KEY`** — the demo
+  exception (bd `polyglot-pdf-7wxkb`): demo firms' voice sessions run
+  `gemini-live-1` on AI Studio. Both channel files set the switch to `false`. To
+  turn it on: create the `LIVE_1_API_KEY` secret from a project with billing off,
+  let the runtime service account read it, then in BOTH channel files add
+  `LIVE_1_API_KEY=LIVE_1_API_KEY:latest` under `[SET_SECRETS]` and set the switch
+  to `true`. Binding a secret that does not exist fails the deploy.
+  `LIVE_1_COOLDOWN_SEC` (default `600`) is how long one instance keeps new demo
+  sessions on Vertex after Live 1 fails. The rule for who gets it: [ai-models.md](../standards/ai-models.md#the-demo-exception-gemini-live-1).
 - **`backend/.env.DEV` marker file** — this **file's existence** (NOT an env var)
   flips `DEV_LOGGING_ENABLED` in `backend/utils/dev_file_logger.py`, which is the
   **single gate** for *both* dev-logging paths: the `DevFileLogger` itself **and**
@@ -144,10 +154,10 @@ The schema+PDF store backing PDF fill ([pdf-filling.md](pdf-filling.md)):
   `polyglot-pdf-5e6a`). `VERTEXAI=false` on a DEPLOYED service (`K_SERVICE`
   present ⇒ Cloud Run) makes `Settings` fail startup, and there is **no
   override flag** — the former `ALLOW_AI_STUDIO` acknowledgment was removed
-  because no legitimate deployed AI Studio use exists. Only Vertex's privacy
-  agreement keeps client data out of Google's model training. AI Studio is
-  permitted **locally only** (no `K_SERVICE`), for testing a model before it
-  reaches Vertex GA. See [../standards/ai-models.md](../standards/ai-models.md).
+  because only Vertex's privacy agreement keeps client data out of Google's model
+  training. AI Studio is permitted **locally** (no `K_SERVICE`), for testing a
+  model before it reaches Vertex GA, and deployed ONLY for demo firms' voice
+  sessions through `LIVE_1_DEMO_ENABLED`, which this guard does not touch. See [../standards/ai-models.md](../standards/ai-models.md).
 - **Deployed verbosity floors** (bd `polyglot-pdf-wfgjz`, sprint 23 B1a). With
   `K_SERVICE` set, no env knob can raise log volume into payload territory:
   `LOG_LEVEL` below INFO is clamped to INFO by `configure_logging`;

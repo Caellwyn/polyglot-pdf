@@ -24,6 +24,7 @@ from backend.utils.dev_file_logger import get_dev_logger, DEV_LOGGING_ENABLED
 from backend.utils.structured_logger import get_logger as get_structured_logger
 from backend.utils.token_file_logger import get_token_logger
 from backend.config import (
+    MODEL_LIVE_1,
     MODEL_NATIVE_STANDARD,
     MODEL_NATIVE_STANDARD_VERTEX,
     get_pricing_for_model,
@@ -184,6 +185,15 @@ _COMPRESSION_TRIGGER_MAX_TOKENS = 128_000
 # code -- not merely "an exception was caught" -- is what distinguishes the case.
 _SPONTANEOUS_DROP_CLOSE_CODES = frozenset({1011, 1006})
 
+# Failover supervision (bd polyglot-pdf-vswq2), only for an adapter built with
+# on_provider_failure. A session not ready in this long has failed to connect.
+_FAILOVER_CONNECT_TIMEOUT_S = 12.0
+# AI Studio closes a gemini-live-1 session with 1008 after 120 s in which the
+# model heard nothing. Let the route's own idle watchdog (checks every 5 s) go
+# first: a user who walked away should see its Reconnect button, not a silent
+# reconnect. A user still typing in manual mode outlasts the grace, and moves.
+_FAILOVER_IDLE_GRACE_S = 6.0
+
 
 def _merge_speech_config(config: Dict[str, Any], key: str, value: Any) -> None:
     """Set ONE key inside config['speech_config'], preserving whatever is
@@ -325,7 +335,8 @@ class LiveAIGemini(ILiveAI):
     def __init__(self, api_key: str | None = None, model: str = "gemini-3.8-live",
              vertexai: bool = False,
              project: str | None = None, 
-             location: str = "us-central1"):
+             location: str = "us-central1",
+             on_provider_failure=None):
         # Prefer constructing a genai.Client() instance. Tests should patch
         # `genai.Client` to return a mock client exposing `.aio.live`.
         self._client = None
@@ -474,6 +485,10 @@ class LiveAIGemini(ILiveAI):
         self._audio_queue: Optional[asyncio.Queue] = None
         self._text_queue: Optional[asyncio.Queue] = None  # Queue for text messages (hints)
         self._bg_task: Optional[asyncio.Task] = None
+        # Called with a reason when this session's provider proves unhealthy.
+        # None (every Vertex adapter) means no failover supervision at all.
+        self._on_provider_failure = on_provider_failure
+        self._failover_task: Optional[asyncio.Task] = None
         self._current_sender_task: Optional[asyncio.Task] = None
         self._current_text_sender_task: Optional[asyncio.Task] = None
         self._current_session: Optional[Any] = None  # Store active Gemini session for text messages
@@ -986,6 +1001,9 @@ class LiveAIGemini(ILiveAI):
             # reading shared drop markers could be beaten by a restart resetting them;
             # bd polyglot-pdf-bcrn). This callback keeps only its original job.
             self._bg_task.add_done_callback(lambda _t, _ev=closed_event: _ev.set())
+            if self._on_provider_failure is not None:
+                self._failover_task = asyncio.create_task(
+                    self._supervise_failover(self._bg_task))
             # Removed verbose logging - session start logged below
         else:
             self._log.warn("bg_task_already_running_callbacks_overwritten", 
@@ -1031,6 +1049,54 @@ class LiveAIGemini(ILiveAI):
             and not self._close_after_flush
             and not self._go_away_seen
         )
+
+    def _report_provider_failure(self, reason: str) -> None:
+        """Tell the provider choice this provider is unhealthy. Always BEFORE the
+        client is notified: its reconnect must already see the cooldown."""
+        if self._on_provider_failure is None:
+            return
+        try:
+            self._on_provider_failure(reason)
+        except Exception as e:
+            self._log.error("on_provider_failure_callback_error",
+                            error_type=type(e).__name__)
+
+    async def _supervise_failover(self, task: asyncio.Task) -> None:
+        """Make sure no ending of this session leaves the client on a dead one
+        (bd polyglot-pdf-vswq2).
+
+        The receive loop already reports a 1011/1006 drop itself. This covers
+        what it does not: a connect that fails or hangs, and any other close
+        code. Each reaches the client as the same session-dropped message, and
+        its ordinary reconnect -- which carries every answer -- then lands on
+        Vertex. Every ending pauses the provider, routine ones included, so a
+        session can be moved once per instance per cooldown and never loops."""
+        deadline = time.monotonic() + _FAILOVER_CONNECT_TIMEOUT_S
+        while (not self._session_ready and not task.done()
+               and time.monotonic() < deadline):
+            await asyncio.sleep(0.05)
+
+        if self._session_ready:
+            await asyncio.wait({task})
+            reason = f"closed_{self._spontaneous_drop_code}"
+            if self._spontaneous_drop_code == 1008:
+                await asyncio.sleep(_FAILOVER_IDLE_GRACE_S)
+        elif task.done():
+            reason = "connect_failed"
+        else:
+            reason = "connect_timeout"
+
+        # Endings that are not the provider's doing, or that the client is
+        # already handling. finalize() clears _bg_task; a restart replaces it.
+        if (self._bg_task is not task or self._intentional_shutdown
+                or self._close_after_flush or self._go_away_seen
+                or self._dropped_notified):
+            return
+        self._dropped_notified = True
+        if not task.done():
+            task.cancel()
+        self._report_provider_failure(reason)
+        await self._safe_notify_dropped()
 
     async def _safe_notify_dropped(self) -> None:
         """Await the on_session_dropped callback, swallowing errors (bd ppfy).
@@ -2186,12 +2252,17 @@ class LiveAIGemini(ILiveAI):
                 and getattr(settings, "USE_DTI", False)
                 and bool(self._system_instruction)
             )
+            headroom_tokens = settings.CONTEXT_COMPRESSION_WINDOW_HEADROOM_TOKENS
+            margin_tokens = settings.CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS
+            if self._model_name == MODEL_LIVE_1:
+                headroom_tokens = settings.LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS
+                margin_tokens = settings.LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS
             if derive:
                 derived = derive_compression_window(
                     self._system_instruction,
                     self._function_declarations,
-                    window_headroom_tokens=settings.CONTEXT_COMPRESSION_WINDOW_HEADROOM_TOKENS,
-                    trigger_margin_tokens=settings.CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS,
+                    window_headroom_tokens=headroom_tokens,
+                    trigger_margin_tokens=margin_tokens,
                     injection_budget_tokens=getattr(
                         self, "_injection_budget_tokens", 0),
                 )
@@ -2232,8 +2303,7 @@ class LiveAIGemini(ILiveAI):
                 if derive and trigger_was_raised:
                     retuned_window = max(
                         window_tokens,
-                        trigger_tokens
-                        - settings.CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS,
+                        trigger_tokens - margin_tokens,
                     )
                     if retuned_window != window_tokens:
                         self._log.warning(
@@ -3712,6 +3782,8 @@ class LiveAIGemini(ILiveAI):
                                 and self._was_spontaneous_drop()
                             ):
                                 self._dropped_notified = True
+                                self._report_provider_failure(
+                                    f"closed_{close_code}")
                                 await self._safe_notify_dropped()
                             break
 

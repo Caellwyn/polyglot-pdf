@@ -3,6 +3,7 @@ import {
   listFirms, createFirm, FIRM_KINDS,
   type FirmRow, type FirmKind, type FirmStatus,
 } from '../utils/adminApi';
+import { MockFirmWarning } from '../components/MockFirmWarning';
 import { PageIntro } from '../components/PageIntro';
 
 interface FirmsPageProps {
@@ -29,11 +30,9 @@ interface FirmsPageProps {
  * so this page starts the select on an explicit placeholder value the
  * button's disabled-until-chosen guard treats as "not yet chosen", forcing
  * an operator to make an active choice between mock and live rather than
- * silently inheriting whichever option happens to render first. This
- * matters because a mis-defaulted LIVE firm can mint for real money (plan:
- * "a mis-defaulted mock firm merely blocks staging while a mis-defaulted
- * live firm mints for free") -- so a client-side default here would be the
- * more dangerous direction to get wrong.
+ * silently inheriting whichever option happens to render first. Both are
+ * costly to get wrong: live can mint for real money, and mock can send real
+ * clients' speech to a service that trains on it (see MockFirmWarning).
  *
  * LOADS ON MOUNT (unlike UsersPage, which waits for a firm_id): there is no
  * per-row filter to wait for -- GET /admin/firms is deliberately
@@ -179,6 +178,7 @@ export const FirmsPage: React.FC<FirmsPageProps> = ({ onAuthExpired, onOpenFirm 
             ))}
           </select>
         </div>
+        {newKind === 'mock' && <MockFirmWarning />}
         <button type="submit" className="btn btn-primary" disabled={creating || !newKind}>
           {creating ? 'Creating...' : 'Create firm'}
         </button>

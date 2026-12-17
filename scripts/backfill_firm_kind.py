@@ -3,8 +3,7 @@
 
 WHY THIS EXISTS. Bead A1 added `kind` and `balance_credits` to
 `firms/{firm_id}`, and `backend/services/firms.py:firm_kind()` treats a doc
-with NO `kind` key as `"live"` (fail-closed: a mis-defaulted mock firm only
-blocks staging testing, a mis-defaulted live firm mints for free). That
+with NO `kind` key as `"live"` (fail-closed: see RULE below). That
 default is a SAFE STOPGAP, not a place to leave firm docs indefinitely -- an
 admin console that lists firms wants a real, stored `kind` on every row, and
 `CREDITS_ENFORCED` (bead A3) needs every firm to carry an actual
@@ -25,8 +24,10 @@ plan's explicit allowlist model, not a guess from firm metadata: an operator
 names every firm that is a test/staging fixture; every firm NOT named is
 treated as a real paying customer. That is the conservative direction (see
 backend/services/firms.py's kind-defaulting docstring) -- a live firm
-wrongly marked mock merely fails to bill; a mock firm wrongly marked live
-mints for free once enforcement is on.
+wrongly marked mock fails to bill, and its clients' voice sessions may run on
+AI Studio, where Google can train on them (docs/standards/ai-models.md, "The
+demo exception"); a mock firm wrongly marked live mints for free once
+enforcement is on.
 
 WHAT GETS WRITTEN, PER FIRM:
   - `kind`: set ONLY when the firm doc has no `kind` key yet. A firm that
@@ -165,7 +166,8 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--mock", default=None,
-        help="comma-separated firm_ids to mark kind=mock; every OTHER firm "
+        help="comma-separated firm_ids to mark kind=mock -- never a firm with "
+        "real clients (see RULE in the module docstring); every OTHER firm "
         "this run touches becomes kind=live",
     )
     parser.add_argument(

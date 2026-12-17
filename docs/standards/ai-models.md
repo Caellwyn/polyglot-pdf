@@ -2,7 +2,7 @@
 
 **Tracks:** backend/config.py backend/dependencies.py backend/adapters/live_ai_gemini.py backend/adapters/text_ai_gemini.py
 
-*Last updated: 2026-11-21. See [2026-11-21-bd-r3ham.26-digit-readback-clip](../journal/entries/2026-11-21-bd-r3ham.26-digit-readback-clip.md) for closeout details.*
+*Last updated: 2026-12-16 (bd polyglot-pdf-7wxkb: demo firms may run the voice model on gemini-live-1 through AI Studio.)*
 
 How the Gemini models are selected, how to A/B two voice tiers in live testing,
 and how that selection drives cost. The cost mechanics themselves live in
@@ -110,6 +110,12 @@ location (endpoint-verified 2026-10-21).
   > **no override flag**. AI Studio is permitted **for local development only** (no
   > `K_SERVICE`), e.g. testing a model that is not yet on Vertex. A model ships
   > only once it is **GA for Vertex customers**.
+  >
+  > **ONE exception, for DEMO sessions** (maintainer 2026-12-16, bd
+  > `polyglot-pdf-7wxkb`): the Live voice model of a firm whose record says
+  > `kind: mock` may run `gemini-live-1` on AI Studio -- see
+  > [below](#the-demo-exception-gemini-live-1). It does not go through
+  > `VERTEXAI`, whose guard is unchanged.
 
   The **demo** runs `VERTEXAI=true` (Vertex, SA ADC) with `USE_PREMIUM_MODEL=false`
   and does **not** pin `MODEL_NATIVE`, so on its next deploy the standard tier
@@ -118,6 +124,40 @@ location (endpoint-verified 2026-10-21).
   (`VERTEXAI=false`, `USE_PREMIUM_MODEL=true`), so it is a **LOCAL-ONLY** exercise.
   Not surfaced on `/health` (which reports no configuration at all since
   sprint 23 B1b); the startup refusal IS the enforcement.
+
+## The demo exception: `gemini-live-1`
+
+`gemini-live-1` takes 95% off cached input and is on AI Studio only (as of
+2026-12-16). Until Vertex has it, demo sessions may use it there. AI Studio's
+free tier lets Google read and train on what it is sent, so no client data may
+reach it. `choose_live_provider` (`backend/services/live_provider.py`) is the
+whole rule. A session gets Live 1 only when ALL of these hold:
+
+1. `LIVE_1_DEMO_ENABLED=true` on the deploy channel (default `false`; setting
+   it to `false` turns Live 1 off);
+2. `LIVE_1_API_KEY` is set -- a key from a project with **billing off**, in a
+   variable of its own so the text models and the editor cannot pick it up;
+3. the firm in the **verified token** has a record saying exactly
+   `kind: mock`;
+4. Live 1 is not paused after a failure (next paragraph).
+
+No firm, an unknown firm, a failed lookup or a failed client build all mean
+Vertex `gemini-3.8-live`. The text models (validator, secretary, option
+translation) and the editor stay on Vertex in every case. A Live 1 session's
+`session_ready` carries `demo_data_notice: true`, and the client shows a "use
+made-up details" notice for as long as it lasts. Live 1 also gets its own
+context-trimming sizes (see
+[context-compression.md](../components/context-compression.md)).
+
+**Automatic fallback.** When Live 1 refuses a connection, is not ready in 12
+seconds, or closes for any reason the app did not ask for, the adapter pauses it for
+`LIVE_1_COOLDOWN_SEC` (default 600) and only then sends
+`gemini_session_dropped`. The browser's ordinary reconnect carries every answer
+and gets Vertex. The pause is provider health held in one process, never session
+state, so each Cloud Run instance learns of an outage separately. Routine closes
+count too: AI Studio ends a session after 120 s in which the model heard nothing,
+which someone typing in manual mode would otherwise hit every two minutes. Only the Live 1 adapter is supervised this
+way; a Vertex session behaves as it did without the exception.
 
 ## Vertex location: Live is regional, text is `global`
 
@@ -153,15 +193,17 @@ discipline; see [validation-delegation.md](validation-delegation.md)).
 `backend/dependencies.py` is the **one** place runtime models reach adapters:
 `get_live_ai()` constructs `LiveAIGemini(api_key=settings.GEMINI_API_KEY,
 model=settings.MODEL_NATIVE, vertexai=settings.VERTEXAI)` (a fresh instance per
-connection -- a CRITICAL bug-fix comment there). `get_text_ai()` constructs
+connection -- a CRITICAL bug-fix comment there). `get_live_1_ai()` builds the
+demo exception's adapter; the voice route swaps it in before the session starts.
+`get_text_ai()` constructs
 `TextAIGemini(api_key=settings.GEMINI_API_KEY, model=settings.MODEL_LABELING,
 vertexai=settings.VERTEXAI)` for the cheap text-gen validator/secretary path.
 Routes depend on the service factory, so nothing else picks a runtime model.
 
 ## A/B-ing 3.8 vs 3.1
 
-**Locally only.** 3.1 is AI-Studio-only, and a deployed service cannot run the
-AI Studio path at all (Vertex-only rule above).
+**Locally only.** 3.1 is AI-Studio-only, and the one deployed use of AI Studio is
+the demo exception above, which serves `gemini-live-1` and nothing else.
 
 1. Set `USE_PREMIUM_MODEL=true` (or pin `MODEL_NATIVE=<id>`) and restart — no code
    change, no redeploy of a new image.

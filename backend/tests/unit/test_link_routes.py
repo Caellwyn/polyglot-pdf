@@ -820,8 +820,7 @@ def test_live_firm_mints_only_on_explicit_demo_channel(
     unset-nokind refuse while unset-mock still mints.
 
     A firm with NO kind is treated as live -- the fail-closed polarity
-    firms.firm_kind() uses, because a mis-defaulted mock firm merely blocks
-    staging while a mis-defaulted live firm mints for free. So demo-nokind
+    firms.firm_kind() uses, because live is the kind this gate restricts. So demo-nokind
     MINTS (demo is the one channel a live firm may be charged from) while
     unset-nokind REFUSES: kindless behaves exactly like live, in both
     directions, which is the whole content of "treated as live".

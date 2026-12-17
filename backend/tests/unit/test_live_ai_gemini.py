@@ -1451,6 +1451,32 @@ def test_build_live_config_derives_window_under_dti():
     assert comp["sliding_window"]["target_tokens"] != settings.CONTEXT_COMPRESSION_WINDOW_TOKENS
 
 
+@pytest.mark.parametrize("model,headroom,margin", [
+    ("gemini-live-1", 3500, 2000),
+    ("gemini-3.8-live", 599, 1500),
+])
+def test_the_compression_window_is_sized_for_the_adapters_own_model(
+        monkeypatch, model, headroom, margin):
+    """gemini-live-1 trims deeper than it is asked to; with 3.8's headroom it
+    deletes the current field's guidance and loops (bd polyglot-pdf-7wxkb)."""
+    from backend.adapters.live_ai_gemini import LiveAIGemini, estimate_si_floor_tokens
+
+    settings = _compression_settings(
+        CONTEXT_COMPRESSION_WINDOW_HEADROOM_TOKENS=599,
+        CONTEXT_COMPRESSION_TRIGGER_MARGIN_TOKENS=1500,
+        LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS=3500,
+        LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS=2000,
+    )
+    adapter = LiveAIGemini(api_key="test_key", model=model)
+    adapter._system_instruction = "z" * (7000 * 4)  # clear of the 5000 clamp
+    adapter._function_declarations = None
+
+    comp = adapter._build_live_config(settings)["context_window_compression"]
+    floor = estimate_si_floor_tokens(adapter._system_instruction, None)
+    assert comp["sliding_window"]["target_tokens"] == floor + headroom
+    assert comp["trigger_tokens"] == floor + headroom + margin
+
+
 def test_build_live_config_clamps_trigger_to_api_minimum():
     """Live API bound (wire-verified 2026-07-05 on Vertex): trigger_tokens outside
     [5000, 128000] kills the connect with 1007 BEFORE the session opens. A derived

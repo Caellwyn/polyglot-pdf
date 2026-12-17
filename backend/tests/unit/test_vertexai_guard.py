@@ -6,6 +6,10 @@ training, and the product's privacy promise rests on that. AI Studio is
 permitted ONLY for local development (e.g. testing 3.1 before it reaches Vertex
 GA); 3.1 deploys only once it is GA for Vertex customers.
 
+The one deployed exception, demo firms' voice sessions on gemini-live-1
+(2026-12-16, bd polyglot-pdf-7wxkb), does not go through VERTEXAI and is pinned
+in test_live_provider.py.
+
 So on a DEPLOYED service (K_SERVICE set by Cloud Run) `VERTEXAI=false` must
 fail startup with NO override flag. The earlier `ALLOW_AI_STUDIO`
 acknowledgment escape hatch was REMOVED -- these tests pin that it cannot come
