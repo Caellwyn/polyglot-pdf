@@ -303,6 +303,52 @@ def test_the_full_replay_of_the_shipped_actor_holds_its_reported_agreement():
     assert sum(x["gemini_field"] == x["haiku_field"] for x in rows) == 254
 
 
+def _run_file(tmp_path, name, **blocks):
+    run = {"persona_id": "w7_ana_nospell_v1",
+           "user_turns": [_turn(1, "q1", "answer", "a"),
+                          _turn(2, "q2", "answer", "b")], **blocks}
+    path = tmp_path / (name + ".sim-user.json")
+    path.write_text(json.dumps(run), encoding="utf-8")
+    return str(path)
+
+
+@pytest.mark.parametrize("blocks", [
+    {"run_meta": {"actor": "gemini"}},
+    {"summary": {"actor": "gemini"}},
+    {"run_meta": {"actor": "stub"}, "summary": {"actor": "stub"}},
+])
+def test_a_run_another_actor_drove_is_not_a_haiku_baseline(tmp_path, blocks):
+    """Only Haiku's recorded moves are the baseline: a run driven by another
+    actor is skipped whole and counted, whichever block names the actor."""
+    files = [_run_file(tmp_path, "haiku_run", run_meta={"actor": "haiku"}),
+             _run_file(tmp_path, "other_run", **blocks)]
+    turns, skipped, per_run = rp.load_all(files)
+    assert {t["run"] for t in turns} == {"haiku_run"}
+    assert dict(per_run) == {"haiku_run": 2}
+    actor = next(iter(blocks.values()))["actor"]
+    assert skipped == {"run recorded with --actor %s, not Haiku" % actor: 2}
+
+
+def test_a_run_that_names_no_actor_is_a_haiku_run(tmp_path):
+    turns, skipped, _ = rp.load_all([_run_file(tmp_path, "legacy_run")])
+    assert len(turns) == 2 and not skipped
+
+
+def test_no_committed_run_from_another_actor_reaches_the_baseline():
+    """Over every committed run file: each turn load_all returns comes from a
+    run Haiku drove, and at least one committed run is from another actor (so
+    the filter is exercised on real data)."""
+    files = rp.find_run_files()
+    actors = {}
+    for f in files:
+        with open(f, "r", encoding="utf-8") as fh:
+            actors[Path(f).name.replace(".sim-user.json", "")] = (
+                rp.recorded_actor(json.load(fh)))
+    assert set(actors.values()) - {"haiku"}
+    turns, _, _ = rp.load_all(files)
+    assert {actors[t["run"]] for t in turns} == {"haiku"}
+
+
 def test_scorer_counts_a_wrong_value_confirm_after_the_referee(tmp_path):
     """A confirm of a read-back that says the persona's recorded slip is wrong
     in the raw move; the referee turns it into a reject, so after the referee

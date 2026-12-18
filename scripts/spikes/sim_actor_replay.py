@@ -124,6 +124,16 @@ def rebuild_turns(run: dict, run_name: str) -> tuple[list, Counter]:
     return out, skipped
 
 
+def recorded_actor(run: dict) -> str:
+    """Which actor chose the moves in a recorded run. A run that does not say
+    is a Haiku run (the only actor before the field existed)."""
+    for block in ("run_meta", "summary"):
+        actor = (run.get(block) or {}).get("actor")
+        if actor:
+            return str(actor)
+    return "haiku"
+
+
 def load_all(files: list) -> tuple[list, Counter, Counter]:
     turns: list = []
     skipped: Counter = Counter()
@@ -132,6 +142,13 @@ def load_all(files: list) -> tuple[list, Counter, Counter]:
         with open(f, "r", encoding="utf-8") as fh:
             run = json.load(fh)
         name = Path(f).name.replace(".sim-user.json", "")
+        actor = recorded_actor(run)
+        if actor != "haiku":
+            # the baseline is Haiku's recorded choice; another actor's run
+            # (gemini, stub) holds that actor's moves, not Haiku's
+            skipped["run recorded with --actor %s, not Haiku" % actor] += len(
+                run.get("user_turns", []))
+            continue
         if persona_by_id(run.get("persona_id")) is None:
             skipped["persona file not found: %s" % run.get("persona_id")] += len(
                 run.get("user_turns", []))
