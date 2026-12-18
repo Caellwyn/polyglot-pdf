@@ -62,7 +62,17 @@ recorded usage events of four gemini-live-1 W-7 runs
 (`scripts/spikes/data/live1/*.meta.json`) and reproduces the harness's
 `saved_usd` to the last printed digit on each (0.3832, 0.5687, 0.6168, 0.6477).
 
-Review: see the PR body for the exit-criteria scorecard and the review record.
+Review. Fresh-eyes (Sonnet) took two rounds. Round 1 found three gaps, all
+adopted: no test drove the adapter `get_live_1_ai` builds; the harness and the
+app were pinned to the same cached rates but not the same answer; and
+`logging-and-cost.md` said the harness shares the app's arithmetic function when
+it shares only the rates. Round 2: no gaps. The Opus cross-surface review traced
+all eleven changed contracts into their consumers and cleared in one pass; it
+also confirmed against the installed SDK and about 370 recorded Live 1 usage
+events that prompt token counts include cached tokens, so "input minus cached"
+cannot under-state cost. One stale harness comment it flagged was reworded
+here; the other non-blocking findings (two of them pre-existing) are filed
+together as `polyglot-pdf-qx43b`.
 
 ## Lessons
 

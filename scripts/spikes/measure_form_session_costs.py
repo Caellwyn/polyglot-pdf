@@ -5575,11 +5575,11 @@ async def run(args) -> int:
     # the run would burn real money and answer nothing about caching.
     #
     # cache_summary is the headline: if `reported` is False, the Live API never
-    # populated cached_content_token_count and our full-rate pricing is correct.
-    # If it is True with non-zero totals, the Live cost path is MISSING a
-    # discount and every figure this harness has ever produced is an
-    # over-estimate (live_ai_gemini._cost_for_turn prices all prompt tokens at
-    # the full input rate; GEMINI_PRICING_BY_FAMILY has no cached row).
+    # populated cached_content_token_count and full-rate pricing is correct.
+    # If it is True with non-zero totals, this harness's full-rate rows
+    # over-state the run and cached_input (below) holds the correction. The
+    # app's own meter applies the discount only for a model with cached rates
+    # in GEMINI_PRICING_BY_MODEL (gemini-live-1); no family row has any.
     cached_vals = [d.get("cached") for d in usage_dumps]
     cached_nums = [c for c in cached_vals if isinstance(c, (int, float))]
     meta["cached_curve"] = cached_vals
