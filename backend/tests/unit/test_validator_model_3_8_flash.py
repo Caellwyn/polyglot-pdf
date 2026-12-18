@@ -1,5 +1,5 @@
 """bd polyglot-pdf-r3ham.18: the whole-form end-of-form check runs on
-gemini-3.8-flash (gemini-2.5-pro was retired on Vertex 2026-10-20).
+gemini-3.8-flash.
 
 Pins: the default model id, that its price row is found by the lookup and is not
 confused with neighbouring keys, and that the pro adapter is still built with the

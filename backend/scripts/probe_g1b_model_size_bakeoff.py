@@ -22,7 +22,7 @@ MODELS:
   gemini-3.1-flash-lite, gemini-3-flash-preview, gemini-3.5-flash,
   gemini-2.5-pro (the far-pair coverage candidate, bd W5 / g0w1 -- run with a
   BOUNDED thinking_budget; see THINKING_BUDGET below, it CANNOT be turned off),
-  gemini-3.8-flash (the production whole-form validator since bd
+  gemini-3.8-flash (the production whole-form validator, bd
   polyglot-pdf-r3ham.18; same bounded budget of 512).
   LIVE bidi path (the voice model, gemini-2.5-flash-native-audio): it is bidi-ONLY
   (no generateContent and TEXT modality is rejected, error 1007), so it IS run
@@ -64,6 +64,7 @@ from google.genai import types
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
+from backend.scripts.free_only_key import free_only_key  # noqa: E402
 from backend.scripts.g1b_corpus import build_corpus  # noqa: E402
 from backend.scripts.g1b_corpus import corpus_fingerprint  # noqa: E402
 
@@ -202,28 +203,6 @@ def _payload_json(fields: list) -> str:
     return json.dumps({"fields": filled}, indent=None)
 
 
-def _free_only_key(env=None) -> str:
-    """--free-only: the ONLY key this run may use is FREE_GEMINI_API_KEY (a project
-    with no billing account). GEMINI_API_KEY on the maintainer's machine is the
-    BILLED project, so a missing FREE key, or one equal to GEMINI_API_KEY /
-    GOOGLE_API_KEY, refuses the run. Also removes the other key variables and the
-    SDK's use-Vertex switches from the process env so nothing can route a call to
-    a billed endpoint. Returns the free key."""
-    env = os.environ if env is None else env
-    free = (env.get("FREE_GEMINI_API_KEY") or "").strip()
-    if not free:
-        raise SystemExit("--free-only refused: FREE_GEMINI_API_KEY is not set.")
-    if free in ((env.get("GEMINI_API_KEY") or "").strip(),
-                (env.get("GOOGLE_API_KEY") or "").strip()):
-        raise SystemExit("--free-only refused: FREE_GEMINI_API_KEY is the same key "
-                         "as GEMINI_API_KEY or GOOGLE_API_KEY, so which project it "
-                         "bills is unclear.")
-    env["GEMINI_API_KEY"] = free
-    for name in ("GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_GENAI_USE_ENTERPRISE"):
-        env.pop(name, None)
-    return free
-
-
 def _client(free_only: bool = False) -> genai.Client:
     """Vertex by DEFAULT (maintainer directive 2026-07-12: all live-model work
     runs on Vertex so costs land on the tracked billing project). Mirrors the
@@ -233,7 +212,7 @@ def _client(free_only: bool = False) -> genai.Client:
     an AI Studio client from FREE_GEMINI_API_KEY alone (vertexai=False).
     """
     if free_only:
-        return genai.Client(vertexai=False, api_key=_free_only_key())
+        return genai.Client(vertexai=False, api_key=free_only_key())
     if os.environ.get("VERTEXAI", "true").lower() == "true":
         project = os.environ.get("GOOGLE_CLOUD_PROJECT")
         if not project:
@@ -545,7 +524,7 @@ async def main() -> None:
     args = ap.parse_args()
     global _FREE_ONLY
     if args.free_only:
-        _free_only_key()  # refuse to start (even on --dry-run) if the key is unsafe
+        free_only_key()  # refuse to start (even on --dry-run) if the key is unsafe
         _FREE_ONLY = True
     if args.pace_s < 0:
         sys.exit("--pace-s must be >= 0")

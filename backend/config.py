@@ -209,10 +209,9 @@ class Settings(BaseModel):
 	# W6 (bd polyglot-pdf-gbus): the whole-form gemini-3.8-flash contradiction pass at
 	# form_complete -- the SOLE end-of-form report, catching cross-page (far-pair)
 	# contradictions the ~20-field lite windows cannot see. W5 (bd polyglot-pdf-g0w1)
-	# measured far-pair recall = 1.000 (GO) on the then-model (gemini-2.5-pro) with
-	# thinking bounded to 512; gemini-3.8-flash replaced it when Google retired
-	# 2.5-pro on Vertex (bd polyglot-pdf-r3ham.18) and is re-measured with
-	# backend/scripts/probe_g1b_model_size_bakeoff.py --models gemini-3.8-flash.
+	# measured far-pair recall = 1.000 (GO) with gemini-2.5-pro and thinking bounded
+	# to 512; the gemini-3.8-flash measurement is in
+	# scripts/spikes/validator_3_8_flash_findings.md.
 	# DEFAULT-ON (maintainer directive 2026-08-03): the end-of-form report is part of
 	# the product, and its per-form cost is a number we WANT in the accounting rather
 	# than an unmeasured absence. Cost is bounded by design: the client's

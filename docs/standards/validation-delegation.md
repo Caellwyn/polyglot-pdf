@@ -210,8 +210,8 @@ whole-form **gemini-3.8-flash** contradiction pass (`handle_form_complete_pro`, 
 bounded to 512 as a cost bound; model env knob `VALIDATOR_PRO_MODEL`, Vertex location
 `global`, empty fallback chain) -- the tier that catches the cross-page FAR-PAIR contradictions the
 ~20-field lite windows structurally cannot see (W5 / bd polyglot-pdf-g0w1 measured
-far-pair recall = 1.000, GO, on the earlier gemini-2.5-pro model; the current model is
-re-measured with `backend/scripts/probe_g1b_model_size_bakeoff.py --models gemini-3.8-flash`). It is REPORT-ONLY exactly like the lite windows:
+far-pair recall = 1.000, GO, measured with gemini-2.5-pro; the current model is
+measured with `backend/scripts/probe_g1b_model_size_bakeoff.py --models gemini-3.8-flash`). It is REPORT-ONLY exactly like the lite windows:
 its surviving conflicts ride the SAME `validation_result` -> `validatorFindingsQueue`
 -> `drain_findings` path (zero client change). Two behaviors are W6-specific:
 (1) the pass is FED the already-steered field ids as prompt context AND its conflicts
