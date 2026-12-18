@@ -56,8 +56,19 @@ Exit criteria as amended: 1 PASS (136 of 136 after the referee, 0 wrong values
 confirmed, all 17 disagreements listed with who was right), 2 PASS (the whole
 W-7 above, under `--free-only`), 3 PASS (500 calls a day, about 10 W-7 runs).
 
-Review record: see the pull request. Not done here: an I-90 run with the free
-actor, and run-to-run spread across several W-7 runs.
+Review record. Fresh-eyes (Sonnet), one round, NO-GAPS: its suggestion to pin
+the final replay file in a test was adopted; two minor items (retry detection
+by message text; two stale sentences in the findings file) are filed as bd
+`polyglot-pdf-vn4py`. Opus cross-surface review, two rounds: round 1 found that
+the replay tool would take the Gemini-driven W-7 committed here as a Haiku
+baseline in any replay not pinned to the original run list; fixed (`load_all`
+skips and counts a run another actor drove), re-reviewed, NO-GAPS. It also
+found that the experimentation skill still says "Vertex only" with no
+free-tier exception; that predates this branch and is filed as bd
+`polyglot-pdf-3lbaa`.
+
+Not done here: an I-90 run with the free actor, and run-to-run spread across
+several W-7 runs.
 
 ## Lessons
 
@@ -71,6 +82,9 @@ actor, and run-to-run spread across several W-7 runs.
 - One verdict table needs one rule per shape of turn. Two turns of the same
   shape (a read-back followed by a question for another field) had different
   hand verdicts until the builder flagged it.
+- A file that records who produced it is only useful if its readers check.
+  The run files already named their actor; the replay tool read every one as
+  Haiku's until a run from a second actor was committed beside them.
 
 ## Doc freshness
 
