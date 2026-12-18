@@ -633,6 +633,25 @@ def _usage_dict(u: Any) -> dict:
             "cache_creation": g("cache_creation_input_tokens")}
 
 
+_SILENCE_MARKER = re.compile(
+    r"<\s*no\s+speech\s*>|\{\s*pause\s*\}|\(\s*silence\s*\)", re.I)
+_SILENCE_FILLER = re.compile(r"[\s.\u2026]+")
+
+
+def is_silence(text) -> bool:
+    """True when the heard text holds no words: None, empty or whitespace,
+    "(silence)", only dots or ellipses, or only "<no speech>" / "{pause}"
+    markers in any combination. Any real word or digit, however short or
+    however many markers precede it, makes it NOT silence ("<no speech>{pause}
+    You said A, N, N, A. Is that correct?" is a read-back)."""
+    if text is None:
+        return True
+    if not isinstance(text, str):
+        return False
+    rest = _SILENCE_MARKER.sub(" ", text)
+    return _SILENCE_FILLER.sub("", rest) == ""
+
+
 def _nonempty(text) -> str:
     """The Claude API rejects empty / whitespace-only user content (400). A
     turn with no model speech (e.g. a silent tool turn) is '(silence)'."""
@@ -911,6 +930,13 @@ class GeminiActor:
     async def decide(self, model_text: str, history: list) -> Decision:
         t0 = time.perf_counter()
         usage = {"input": 0, "output": 0, "cache_read": 0, "cache_creation": 0}
+        if is_silence(model_text):
+            # Nothing was said: the answer is always "say that again", so no
+            # request is made (GeminiActor only; HaikuActor still asks Haiku).
+            return Decision(move="repeat_request", field_key=NONE_KEY,
+                            raw={"rule": "silence"}, valid=True,
+                            fallback_used=False, usage=usage,
+                            latency_s=time.perf_counter() - t0)
         try:
             req = self.build_request(model_text, history)
             resp = await self._generate(req)

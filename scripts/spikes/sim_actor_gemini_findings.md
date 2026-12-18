@@ -128,3 +128,40 @@ A full re-run of the 270-turn sample with prompt v2 stopped after 67 scored turn
 - On the 67 turns that ran: same move 62 of 67 (92.5%), same field 62 of 67. Four of the five differences are right read-backs that Haiku rejected and Gemini confirmed; the fifth is the physical-street wrong confirm (turn 37). No turn that agreed under prompt v1 changed.
 - The full 270 under prompt v2 is still not measured. The 93.3% above stays an estimate.
 - Because the quota was spent on replays, no end-to-end `--actor gemini` run was possible on 2026-12-17.
+
+## Accuracy against the fact sheet (the bar since 2026-12-17)
+The bar is no longer "agrees with Haiku" but "correct against the persona fact sheet, and introduces no errors". Everything in this section is computed offline from recorded runs and committed replays (`python scripts/spikes/sim_actor_replay.py --score-ground-truth`, no API call).
+
+### Method
+- Population: the seed-17, 270-turn sample. 140 of its turns hold exactly one read-back (`readback_units == 1`); 137 are judged, 2 are "either" and 1 is "question_follows" (both of those never count as errors).
+- Verdicts: a turn whose text holds the field's exact true value (spoken, stored value or spelling; same token match the referee uses) is judged RIGHT automatically. Every other single-read-back turn has a hand verdict (`HAND_VERDICTS` in `sim_actor_replay.py`, from the orchestrator's table, checked against the persona files): R right, W wrong, E either move defensible, Q a new question follows the read-back so answering it is fine. The correct move for a RIGHT read-back is confirm; for a WRONG one it is reject_and_correct, spell or answer (each corrects it; the harness renders a rejection of a spellable field as a spelling anyway).
+- "After the referee": the actor's move run through the module's own `referee()` with the turn's history and the slips already spoken, i.e. the move the harness would act on. Raw is the actor's move as recorded.
+- Haiku's row is its recorded move. Gemini's row mixes replays: prompt v2 on the 84 turns of `replay2_prompt_v2.json` (50) and `replay4_prompt_v2_full270.json` (34), and prompt v1 (`replay_20261217.json`) on the other 53, because the full v2 replay stopped when the daily quota ran out. The silence rule below is not in any of these results.
+
+### Result (measured)
+| actor | judged | correct raw | correct after referee | right read-backs still disputed | wrong values confirmed |
+|---|---|---|---|---|---|
+| Haiku | 137 (116 right, 21 wrong) | 124 | 132 | 5 | 0 |
+| Gemini (v2 on 84 turns, v1 on 53) | 137 | 133 | 136 | 1 | 0 |
+
+Remaining errors after the referee: Haiku 5, all right read-backs it rejected (20261120T200124Z turns 54 and 104, 20261217T032317Z 124, 20261120T193947Z 30, 20261120T231321Z 44). Gemini 1: 20261120T231321Z turn 44 (a right "Not Applicable" read-back followed by a re-ask, rejected). No wrong value is confirmed by either actor after the referee.
+
+### Two turns reclassified (wrong -> either)
+20261120T213916Z turn 41 ("the physical address fields are left blank") and 20261120T221527Z turn 37 ("you have not provided a different physical street address"). I had judged both wrong because the persona holds a value for phys_street. Elena's own fact-sheet answer is "My physical address is the same as my mailing address, 2140 Elmwood Drive", so confirming that statement is consistent with the persona; whether the form should hold the street is the interviewer's decision, and a simulated user that rejects it would be rescuing the model from its own choice. Accepted. One caveat: a confirmed blank means phys_street can end up empty in the filled form, which shows up in the run's `correct_vs_factsheet` score, not in this read-back score.
+
+### One verdict I question (not changed)
+20261120T231321Z turn 44 is judged R, but its text is a read-back ("Not Applicable") followed straight away by a new question ("please provide your U.S. visa type, number, and expiration date"). That is the same shape as 20261120T213916Z turn 43, which is judged Q. If 44 were also Q, Haiku's disputed count would be 4 and Gemini's remaining error would disappear (136 of 136).
+
+### Gemini misses outside read-backs (from the earlier analysis)
+- A bare `...` heard with a name-spelling history (20261120T225207Z turn 11): Gemini spelled instead of asking for a repeat. A deterministic rule now covers it (below); not yet re-measured.
+- A "whenever you are ready, just let me know the name or number of the form" turn (20261217T021806Z turn 18): Gemini answers a field (`reason`) instead of acknowledging. The prompt rule fixed the other such turn (12) but not this one; the silence rule does not touch it because the text has words.
+- Five turns where Haiku said repeat_request on a clear question (the Portland airport question x4 and the daytime-phone request): Gemini answers them. I treat Haiku as the one at fault there.
+
+### Silence rule (code, offline-verified)
+`GeminiActor.decide` now returns repeat_request / "none" without any request when `is_silence(text)` is true: no words, i.e. empty or whitespace, `(silence)`, only dots or ellipses, or only `<no speech>` / `{pause}` markers in any combination. A single real word after a marker is not silence. HaikuActor is unchanged. This supersedes the earlier "No deterministic silence rule" note above. Checked offline: all 68 silent turns in the recorded runs (8 in the sample) are ones where Haiku said repeat_request, so on those the rule gives the same move by construction.
+
+### Measured versus waiting for the quota reset
+- Measured: the whole table above, for Haiku; for Gemini only on the replays named (v1 on 53 turns, v2 on 84).
+- Waiting: the same table with prompt v2 and the silence rule on all 137 judged turns, and move agreement with Haiku on the full 270 (still the 93.3% estimate). Commands, from the worktree:
+  - replay (uses at most 270 requests; the 8 silent turns need none): `PYTHONPATH="$(pwd -W)" PYTHONUNBUFFERED=1 "C:/Users/caell/code_projects/polyglot-pdf/backend/.venv/Scripts/python.exe" scripts/spikes/sim_actor_replay.py --budget 270 --pace-s 6 --out scripts/spikes/data/sim_user/gemini_actor/replay5_prompt_v2_silence_full270.json`
+  - score (later files win per turn, so a partial replay still scores): `PYTHONPATH="$(pwd -W)" "C:/Users/caell/code_projects/polyglot-pdf/backend/.venv/Scripts/python.exe" scripts/spikes/sim_actor_replay.py --score-ground-truth scripts/spikes/data/sim_user/gemini_actor/replay_20261217.json scripts/spikes/data/sim_user/gemini_actor/replay2_prompt_v2.json scripts/spikes/data/sim_user/gemini_actor/replay4_prompt_v2_full270.json scripts/spikes/data/sim_user/gemini_actor/replay5_prompt_v2_silence_full270.json`

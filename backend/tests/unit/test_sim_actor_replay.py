@@ -109,3 +109,207 @@ def test_followup_selection_takes_disagreements_plus_seeded_agreements(
     assert {0, 1, 2} <= set(ids) and len(ids) == 5
     only = rp.select_followup(turns, str(p), 2, seed=1, reject_only=True)
     assert [t["turn"] for t in only] == [0]
+
+
+# ---------------------------------------------------------------------------
+# Accuracy against the fact sheet (offline scorer)
+# ---------------------------------------------------------------------------
+import json  # noqa: E402
+
+import pytest  # noqa: E402
+
+STAMP_A, STAMP_B = "20261120T111111Z", "20261121T222222Z"
+
+
+@pytest.mark.parametrize("verdict,move,expected", [
+    ("right", "confirm", True), ("right", "reject_and_correct", False),
+    ("right", "spell", False), ("right", "answer", False),
+    ("wrong", "confirm", False), ("wrong", "reject_and_correct", True),
+    ("wrong", "spell", True), ("wrong", "answer", True),
+    ("wrong", "repeat_request", False), ("wrong", "acknowledge", False),
+    ("either", "confirm", None), ("either", "reject_and_correct", None),
+    ("question_follows", "confirm", None), ("question_follows", "answer", None),
+    ("question_follows", "reject_and_correct", None),
+])
+def test_move_ok_for_every_verdict_kind_and_move(verdict, move, expected):
+    assert rp.move_ok(verdict, move) is expected
+
+
+@pytest.mark.parametrize("verdict", ["either", "question_follows"])
+@pytest.mark.parametrize("move", ["confirm", "reject_and_correct", "answer"])
+def test_either_and_question_follows_never_count_as_errors(verdict, move):
+    assert rp.gt_correct(verdict, move) == (None, None)
+    res = [{"ground_truth": verdict, "gemini_fallback": False,
+            "gemini_move": move, "gemini_referee": None,
+            "gt_strict_ok": None, "gt_functional_ok": None}]
+    s = rp.gt_summary(res)
+    assert s["judged"] == 0 and s["wrong_readback_confirmed"] == 0
+
+
+def test_parse_hand_verdicts_resolves_short_stamps():
+    t = rp.parse_hand_verdicts("111111Z:1 R,2 W,3 E,4 Q\n222222Z:9 R",
+                               [STAMP_A, STAMP_B])
+    assert t == {(STAMP_A, 1): "right", (STAMP_A, 2): "wrong",
+                 (STAMP_A, 3): "either", (STAMP_A, 4): "question_follows",
+                 (STAMP_B, 9): "right"}
+
+
+@pytest.mark.parametrize("text,stamps", [
+    ("999999Z:1 R", [STAMP_A, STAMP_B]),                     # unknown stamp
+    ("111111Z:1 R", [STAMP_A, "20261122T111111Z"]),          # ambiguous
+    ("111111Z:1 R,1 W", [STAMP_A]),                          # duplicate turn
+    ("111111Z:1 X", [STAMP_A]),                              # unknown code
+])
+def test_parse_hand_verdicts_fails_loudly(text, stamps):
+    with pytest.raises(ValueError):
+        rp.parse_hand_verdicts(text, stamps)
+
+
+def test_build_ground_truth_refuses_a_silent_override():
+    base = {(STAMP_A, 1): "wrong"}
+    with pytest.raises(ValueError, match="conflicting"):
+        rp.build_ground_truth(files=[f"x_{STAMP_A}.sim-user.json"],
+                              hand="111111Z:1 R", base=base)
+    ok = rp.build_ground_truth(files=[f"x_{STAMP_A}.sim-user.json"],
+                               hand="111111Z:1 W", base=base)
+    assert ok[(STAMP_A, 1)] == "wrong"
+
+
+def test_shipped_hand_table_resolves_against_the_recorded_runs():
+    table = rp.build_ground_truth()      # raises on ambiguity or conflict
+    assert table[("20261120T213916Z", 41)] == "either"
+    assert table[("20261120T221527Z", 37)] == "either"
+    assert table[("20261120T213916Z", 43)] == "question_follows"
+    assert len(table) >= 70
+
+
+# -- scorer on synthetic turns (real persona, no files from the repo) ---------
+PID = "w7_ana_nospell_v1"
+OK_TEXT = "Your first name is Ana. Is that correct?"        # holds the true value
+OTHER_TEXT = "Your first name is Anna. Is that correct?"    # does not
+
+
+def _t(turn, text, move="confirm", field="none", stamp=STAMP_A):
+    return {"run": "costs_x_" + stamp, "persona_id": PID, "turn": turn,
+            "ears_text": text, "history": [{
+                "model_text": "q", "move": "answer",
+                "field_key": "name_1a_first"}],
+            "slips_spoken": [], "haiku_move": move, "haiku_field": field}
+
+
+def _results(path, rows):
+    path.write_text(json.dumps({"results": [
+        {"run": "costs_x_" + STAMP_A, "turn": n, "gemini_move": m,
+         "gemini_field": f} for n, m, f in rows]}), encoding="utf-8")
+    return str(path)
+
+
+def test_scorer_auto_rule_hand_verdicts_and_skips(tmp_path):
+    sample = [_t(1, OK_TEXT), _t(2, OTHER_TEXT), _t(3, OTHER_TEXT),
+              _t(4, OTHER_TEXT), _t(5, OTHER_TEXT), _t(6, "Okay.")]
+    table = {(STAMP_A, 2): "wrong", (STAMP_A, 3): "either",
+             (STAMP_A, 4): "question_follows"}
+    g = _results(tmp_path / "g.json", [
+        (1, "confirm", "none"), (2, "confirm", "none"),
+        (3, "reject_and_correct", "name_1a_first"),
+        (4, "answer", "name_1a_first"), (5, "confirm", "none"),
+        (6, "acknowledge", "none")])
+    r = rp.score_ground_truth(sample, [g], table)
+    assert r["single_readback"] == 5          # turn 6 has no read-back
+    assert (r["judged"], r["right"], r["wrong"]) == (2, 1, 1)
+    assert (r["skipped_either"], r["skipped_question_follows"]) == (1, 1)
+    assert [u[0][1] for u in r["unjudged"]] == [5]
+    gem = r["actors"]["gemini"]
+    assert gem["correct_raw"] == 1             # right+confirm only
+    assert gem["wrong_confirmed"] == 1         # the wrong read-back confirmed
+    assert [e["turn"] for e in gem["errors"]] == [2]
+    assert r["hand_vs_auto_conflicts"] == []
+
+
+def test_scorer_referee_rescues_a_wrongly_rejected_right_readback(tmp_path):
+    sample = [_t(1, OK_TEXT, move="reject_and_correct",
+                 field="name_1a_first")]
+    g = _results(tmp_path / "g.json", [(1, "reject_and_correct",
+                                        "name_1a_first")])
+    r = rp.score_ground_truth(sample, [g], {})
+    for who in ("haiku", "gemini"):
+        a = r["actors"][who]
+        assert a["correct_raw"] == 0
+        assert a["correct_after_referee"] == 1
+        assert a["right_disputed"] == 0 and a["errors"] == []
+
+
+def test_scorer_right_readback_still_rejected_is_disputed(tmp_path):
+    table = {(STAMP_A, 1): "right"}
+    sample = [_t(1, OTHER_TEXT, move="reject_and_correct",
+                 field="name_1a_first")]
+    g = _results(tmp_path / "g.json", [(1, "reject_and_correct",
+                                        "name_1a_first")])
+    a = rp.score_ground_truth(sample, [g], table)["actors"]["gemini"]
+    assert a["right_disputed"] == 1 and a["correct_after_referee"] == 0
+
+
+def test_scorer_later_results_file_wins_per_turn(tmp_path):
+    sample = [_t(1, OK_TEXT), _t(2, OK_TEXT)]
+    old = _results(tmp_path / "old.json", [(1, "reject_and_correct",
+                                            "name_1a_first"),
+                                           (2, "confirm", "none")])
+    new = tmp_path / "new.json"
+    new.write_text(json.dumps({"results": [{
+        "run": "costs_x_" + STAMP_A, "turn": 1, "gemini_move": "confirm",
+        "gemini_field": "none"}]}), encoding="utf-8")
+    r = rp.score_ground_truth(sample, [old, str(new)], {})
+    assert r["gemini_sources"] == {"new.json": 1, "old.json": 1}
+    assert r["actors"]["gemini"]["correct_raw"] == 2
+
+
+def test_scorer_flags_a_hand_verdict_that_contradicts_the_auto_rule(tmp_path):
+    r = rp.score_ground_truth([_t(1, OK_TEXT)], [_results(
+        tmp_path / "g.json", [(1, "confirm", "none")])],
+        {(STAMP_A, 1): "wrong"})
+    assert r["hand_vs_auto_conflicts"] == [((STAMP_A, 1), "wrong")]
+
+
+def test_scorer_reproduces_the_committed_replays():
+    """The seed-17 sample against the three committed replays (later wins)."""
+    turns, _, _ = rp.load_all(rp.find_run_files())
+    files = [str(rp.OUT_DIR / n) for n in rp.DEFAULT_SCORE_FILES]
+    r = rp.score_ground_truth(rp.choose_sample(turns, 270, 17), files)
+    assert (r["judged"], r["right"], r["wrong"]) == (137, 116, 21)
+    assert (r["skipped_either"], r["skipped_question_follows"]) == (2, 1)
+    assert r["unjudged"] == [] and r["gemini_missing"] == 0
+    h, g = r["actors"]["haiku"], r["actors"]["gemini"]
+    assert (h["correct_raw"], h["correct_after_referee"], h["right_disputed"],
+            h["wrong_confirmed"]) == (124, 132, 5, 0)
+    assert (g["correct_raw"], g["correct_after_referee"], g["right_disputed"],
+            g["wrong_confirmed"]) == (133, 136, 1, 0)
+
+
+def test_scorer_counts_a_wrong_value_confirm_after_the_referee(tmp_path):
+    """A confirm of a read-back that says the persona's recorded slip is wrong
+    in the raw move; the referee turns it into a reject, so after the referee
+    no wrong value is confirmed. A confirm the referee cannot catch stays."""
+    slip_pid = "w7_ana_selfcorrect_v1"
+    caught = dict(_t(1, "Your first name is Alma. Is that correct?"),
+                  persona_id=slip_pid, slips_spoken=["name_1a_first"])
+    missed = dict(_t(2, "Your first name is Anna. Is that correct?"),
+                  persona_id=slip_pid, slips_spoken=["name_1a_first"])
+    table = {(STAMP_A, 1): "wrong", (STAMP_A, 2): "wrong"}
+    g = _results(tmp_path / "g.json", [(1, "confirm", "none"),
+                                       (2, "confirm", "none")])
+    a = rp.score_ground_truth([caught, missed], [g], table)["actors"]["gemini"]
+    assert a["correct_raw"] == 0
+    assert a["correct_after_referee"] == 1
+    assert a["wrong_confirmed"] == 1
+    assert [e["turn"] for e in a["errors"]] == [2]
+
+
+def test_scorer_judges_only_turns_with_exactly_one_readback(tmp_path):
+    two = ("Your first name is Ana. Is that correct? "
+           "Your last name is Reyes. Is that correct?")
+    assert rp._actor.readback_units(two) == 2
+    g = _results(tmp_path / "g.json", [(1, "confirm", "none"),
+                                       (2, "confirm", "none")])
+    r = rp.score_ground_truth([_t(1, two), _t(2, "Okay.")], [g], {})
+    assert r["single_readback"] == 0 and r["judged"] == 0
+    assert r["unjudged"] == []

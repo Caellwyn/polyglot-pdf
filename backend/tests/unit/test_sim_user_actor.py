@@ -673,6 +673,53 @@ class TestGeminiActor:
             "thinking_budget": 1024}
 
 
+SILENT = [None, "", "   ", "\n", "(silence)", "...", "....", "\u2026",
+          ". . .", "<no speech>", "<no speech>{pause}", "{pause}",
+          "{pause}<no speech>", "<NO SPEECH> {pause} ...", "(silence) ...",
+          "< no speech > { pause }"]
+NOT_SILENT = ["<no speech>{pause} You said A, N, N, A. Is that correct?",
+              "...ok", "..?", "a", "1", "Okay.", "<no speech",
+              "(silence) hello", "{pause} Yes", "- ", "?", 5]
+
+
+class TestIsSilence:
+    @pytest.mark.parametrize("text", SILENT)
+    def test_no_words_is_silence(self, text):
+        assert actor.is_silence(text) is True
+
+    @pytest.mark.parametrize("text", NOT_SILENT)
+    def test_any_word_or_other_mark_is_not_silence(self, text):
+        assert actor.is_silence(text) is False
+
+    @pytest.mark.parametrize("text", SILENT)
+    def test_gemini_short_circuits_without_a_request(self, persona, text):
+        fc = FakeGenaiClient(["{}"])
+        d = run(_gemini(persona, fc).decide(text, []))
+        assert fc.calls == []
+        assert (d.move, d.field_key) == ("repeat_request", actor.NONE_KEY)
+        assert d.raw == {"rule": "silence"}
+        assert d.valid is True and d.fallback_used is False
+        assert d.usage == {"input": 0, "output": 0, "cache_read": 0,
+                           "cache_creation": 0}
+
+    @pytest.mark.parametrize("text", [
+        "<no speech>{pause} You said A, N, N, A. Is that correct?", "Okay."])
+    def test_gemini_still_asks_the_model_for_real_text(self, persona, text):
+        k = _name_key(persona)
+        fc = FakeGenaiClient([json.dumps({"move": "answer", "field_key": k})])
+        d = run(_gemini(persona, fc).decide(text, []))
+        assert len(fc.calls) == 1
+        assert (d.move, d.field_key) == ("answer", k)
+
+    def test_haiku_does_not_use_the_rule(self, persona):
+        import inspect
+        assert "is_silence" not in inspect.getsource(actor.HaikuActor)
+        fc = FakeClient(json.dumps({"move": "confirm", "field_key": "none"}))
+        d = run(actor.HaikuActor(persona, client=fc).decide("...", []))
+        assert len(fc.calls) == 1
+        assert d.move == "confirm" and d.raw != {"rule": "silence"}
+
+
 class TestGeminiFreeKeyOnly:
     FREE = "free-key-value"
     BILLED = "billed-key-value"
