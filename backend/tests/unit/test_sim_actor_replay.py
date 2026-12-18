@@ -272,8 +272,10 @@ def test_scorer_flags_a_hand_verdict_that_contradicts_the_auto_rule(tmp_path):
 
 def test_scorer_reproduces_the_committed_replays():
     """The seed-17 sample against the three committed replays (later wins)."""
-    turns, _, _ = rp.load_all(rp.find_run_files())
     files = [str(rp.OUT_DIR / n) for n in rp.DEFAULT_SCORE_FILES]
+    runs = rp.runs_recorded_in(files[0], rp.find_run_files())
+    assert len(runs) == 22
+    turns, _, _ = rp.load_all(runs)
     r = rp.score_ground_truth(rp.choose_sample(turns, 270, 17), files)
     assert (r["judged"], r["right"], r["wrong"]) == (136, 115, 21)
     assert (r["skipped_either"], r["skipped_question_follows"]) == (2, 2)
@@ -313,3 +315,13 @@ def test_scorer_judges_only_turns_with_exactly_one_readback(tmp_path):
     r = rp.score_ground_truth([_t(1, two), _t(2, "Okay.")], [g], {})
     assert r["single_readback"] == 0 and r["judged"] == 0
     assert r["unjudged"] == []
+
+
+def test_runs_recorded_in_pins_the_run_set(tmp_path):
+    p = tmp_path / "r.json"
+    p.write_text(json.dumps({"files": ["a.sim-user.json"]}), encoding="utf-8")
+    kept = rp.runs_recorded_in(str(p), ["x/a.sim-user.json",
+                                        "x/new.sim-user.json"])
+    assert kept == ["x/a.sim-user.json"]
+    with pytest.raises(ValueError, match="missing"):
+        rp.runs_recorded_in(str(p), ["x/new.sim-user.json"])

@@ -69,6 +69,20 @@ def find_run_files(data_dir: Path = DATA) -> list:
     return sorted(p for p in set(out) if "gemini_actor" not in p)
 
 
+def runs_recorded_in(results_path, files: list) -> list:
+    """The run files a replay was drawn from (the `files` list it saved).
+    New recorded runs land in the data dirs over time and would change the
+    seeded sample, so scoring and re-replaying pin to the runs a replay used.
+    Raises ValueError when a named run file is gone."""
+    with open(results_path, "r", encoding="utf-8") as fh:
+        names = set(json.load(fh)["files"])
+    kept = [f for f in files if Path(f).name in names]
+    if len(kept) != len(names):
+        raise ValueError("%d of %d recorded run files named in %s are missing"
+                         % (len(names) - len(kept), len(names), results_path))
+    return kept
+
+
 def persona_by_id(persona_id: str, _cache: dict = {}):
     if persona_id not in _cache:
         for p in sorted(_actor.PERSONA_DIR.glob("*.json")):
@@ -601,6 +615,10 @@ def main(argv=None) -> int:
                          "and each Gemini results file (later files win per "
                          "turn) against the fact sheet, before and after the "
                          "referee. No file = the three committed replays.")
+    ap.add_argument("--runs-from", default=None, metavar="RESULTS_JSON",
+                    help="use only the run files this replay JSON was drawn "
+                         "from, so the seeded sample matches it (default for "
+                         "--score-ground-truth: the first committed replay)")
     ap.add_argument("--score-sample", type=int, default=270,
                     help="with --score-ground-truth: the sample size to score "
                          "(270 = the seed-17 sample)")
@@ -617,6 +635,11 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     files = find_run_files()
+    runs_from = args.runs_from or (
+        str(OUT_DIR / DEFAULT_SCORE_FILES[0])
+        if args.score_gt is not None else None)
+    if runs_from:
+        files = runs_recorded_in(runs_from, files)
     turns, skipped, per_run = load_all(files)
     if args.score_gt is not None:
         gfiles = args.score_gt or [str(OUT_DIR / n) for n in DEFAULT_SCORE_FILES]
