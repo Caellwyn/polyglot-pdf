@@ -16,9 +16,11 @@ cached-token field as absent, and `gemini-live-1` was released on 2026-12-16.
   7,210 or 11,306. In the form runs one usage event adds up every model call in a user
   turn, so its cached value is a sum of those (within 2 tokens), and its prompt value
   can be two or three times the trim trigger without the context having passed it.
-- **A block is usable once an earlier request with the same prefix was somewhat longer
-  than 4096k.** 5,415 tokens earned the first block; 4,296 did not. 9,892 earned the
-  second; 8,440 did not.
+- **A block is usable once an earlier request with the same prefix was about 1,066
+  tokens longer than 4096k.** In the probe, 5,415 tokens earned the first block and
+  4,296 did not; 9,892 earned the second and 8,440 did not. The form runs narrow it:
+  the second block first appears when the previous call was between about 9,250 and
+  9,350 tokens, and the third never appeared up to 12,852 (section 5).
 - **Blocks carried over between sessions** minutes apart (first turn of `history`).
 - After a history trim only the fixed part (instructions + tools, about 5,415 tokens)
   still matches, so one block is the usual minimum on today's prompt.
@@ -36,6 +38,7 @@ form version (`5f255774...`) as the 3.8 baseline. Temperature 0.4, spell-back cl
 | Live 1 `T021806Z` | 9,661 to 8,161 (derived) | 21 of 22 | 75 | $1.23 | $0.85 |
 | Live 1 `T025211Z` | 13,000 to 11,000 | 22 of 22 | 50 | $1.24 | **$0.62** |
 | Live 1 `T044051Z` | 13,000 to 11,000 | 22 of 22 | 47 | $1.25 | **$0.60** |
+| Live 1 `T110436Z` | 13,062 to 11,062 (derived, the app's default) | 22 of 22 | 49 | $1.15 | **$0.58** |
 
 - In the first run the context fell to 5,925 tokens at question 2, the size of the
   bare instructions. The current question's guidance was gone. The model re-asked
@@ -51,20 +54,35 @@ form version (`5f255774...`) as the 3.8 baseline. Temperature 0.4, spell-back cl
 
 ## 3. Cost against the 50% goal
 
-The W-7 averages $0.61, -42% (goal: $0.53 or less). `live1_block_model.py` projected $0.61 for
-those settings. It projects $0.52 if the fixed part grew to
-about 8,750 tokens, which would keep a second block after each trim.
+The W-7 averages $0.60 over three runs, -43% (goal: $0.53 or less). `live1_block_model.py` projects
+$0.61 for those settings. An earlier version projected $0.52 for a fixed part of about
+8,750 tokens; that assumed the second block was earned 500 tokens past the boundary.
+The runs show about 1,066, and with that the larger fixed part projects $0.62
+(section 5).
 
 The I-90, same persona and form version (`9a296685...`) as the 3.8 baseline:
 
 | Run | Trim settings | Correct | User turns | Uncached | Cached |
 |---|---|---|---|---|---|
 | 3.8 baseline, n=3 | 10,876 to 9,376 (derived) | 55, 57, 54 of 57 | 131, 124, 145 | $3.55 mean | none |
-| Live 1 `T032317Z` | 14,400 to 12,400 | **57 of 57** | 125 | $3.69 | **$1.88 (-47%)** |
+| Live 1 `T032317Z` | 14,400 to 12,400 | **57 of 57** | 125 | $3.69 | $1.88 (-47%) |
+| Live 1 `T080538Z` | 13,000 to 11,000 | **57 of 57** | 118 | $3.13 | **$1.47 (-59%)** |
+| Live 1 `T091741Z` | 13,000 to 11,000 | **57 of 57** | 122 | $3.23 | **$1.52 (-57%)** |
 
-The I-90 goal is $1.77 or less, so it misses by $0.11. 56% of input tokens were
-cached. The block model put the W-7's trim points at $1.68 on this form; this run used
-a window 1,400 tokens larger.
+The I-90 goal is $1.77 or less. The first run missed it by $0.11 with a window 1,400
+tokens larger than the W-7's. On the W-7's own settings the I-90 meets it twice,
+averaging $1.50 (-58%): 61% of input tokens were cached, against 56%, and each call
+carried less context, so the uncached cost fell as well ($3.18 against $3.69).
+Section 5 explains the difference. The block model had projected $1.65 for these
+settings; it runs high on this form.
+
+**The app's default.** The window is derived per form: fixed part, plus the form's
+largest guidance block, plus headroom. With 3,500 of headroom that gave 13,062 to
+11,062 on the W-7 and 14,435 to 12,435 on the I-90, the expensive place. The default
+is now 2,000 of headroom, rounded up to the next point 2,870 tokens past a cache block
+(`snap_window_to_live_1_cache_block`, bd polyglot-pdf-9wlwp). Both forms derive
+13,062 to 11,062. A form whose largest guidance block is over 3,152 tokens moves to
+the next block, 17,158 to 15,158.
 
 ## 4. Connection behaviour
 
@@ -81,9 +99,45 @@ a window 1,400 tokens larger.
   and one evening's runs reached 305 user turns without a refusal. It is probably
   counted per session.
 
+## 5. Why the short form stops near -43%
+
+Worked out from the usage already recorded in the four long runs. No new calls.
+
+- **The newest 2,048 to 6,144 tokens of every call are never cached.** A call caches
+  `4096k - 982` tokens, where k is the number of whole blocks the previous call passed
+  by about 1,066 tokens. The two offsets are consistent with 982 unreported tokens in
+  front of the prompt and a block becoming usable half a block (2,048 tokens) after it
+  is passed. Both offsets are inferred from the counts, not documented.
+- **13,000 to 11,000 already sits in the cheapest place for the second block.** Per
+  call, the W-7 runs ranged from about 9,300 just after a trim to about 11,650 just
+  before one. The second block needs about 9,260. Trimming any deeper would drop some
+  calls to one block.
+- **The I-90 run sat in a worse place.** At 14,400 to 12,400 its calls ranged from
+  about 10,900 to 12,850: never enough for a third block (about 13,350), so each call
+  re-read 3,700 to 5,600 tokens at full price where the W-7 re-read 2,100 to 4,400.
+  That is why 56% of its input was cached against 60% on the W-7. Re-run at 13,000 to
+  11,000 it ranged from about 9,300 to 11,650, the same as the W-7, and 61% was cached.
+- **A trim costs one block once.** The first call after a trim matches only the fixed
+  part and caches one block instead of two. About one user turn in five starts this
+  way on both forms.
+- **A larger fixed prompt does not help.** Keeping two blocks across a trim needs a
+  fixed part of about 9,300 tokens, and then the same history only fits in the third
+  block's range. The uncached tail is the same size, the trim still loses one block,
+  and every call carries 4,096 more cached tokens. `live1_block_model.py` puts that at
+  $0.62 on the W-7 against $0.61 today.
+- **What is left on the W-7** is the number of model calls (two per user turn) and how
+  long the model speaks. Spoken output is $0.12 of the $0.60, and the model's own
+  speech stays in the context as audio, which costs four times text. Neither is a
+  trim setting.
+
 ## Limits
 
 - One or two runs per setting. The 3.8 baseline is three.
+- The two I-90 runs at 13,000 to 11,000 set those sizes by hand. The app's default
+  derives 13,062 to 11,062, which is 62 tokens larger. The W-7 has one run on the
+  derived default (`T110436Z`); the I-90 has none.
+- `T110436Z` lost its connection once mid-form (close code 1011, a server error) and
+  reconnected in under a second with every answer kept.
 - English only, one persona per form, clean synthetic speech.
 - Neither these runs nor the 3.8 baseline included the end-of-form pro check.
 - Costs leave out the opening greeting on both models (about 1 cent). The first four

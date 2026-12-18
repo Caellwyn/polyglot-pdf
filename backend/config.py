@@ -62,6 +62,13 @@ MODEL_LIVE_1 = "gemini-live-1"
 
 
 
+def _env_secret(name: str) -> str | None:
+	"""An env-supplied secret with surrounding whitespace removed, or None when
+	blank. A secret stored with a trailing newline would otherwise reach the
+	provider as an invalid header value."""
+	return (os.getenv(name) or "").strip() or None
+
+
 class Settings(BaseModel):
 	# === Model selection (env-swappable for A/B testing without redeploy) ===
 	# We run native audio-to-audio Live models only (no cascade/half-cascade).
@@ -130,7 +137,7 @@ class Settings(BaseModel):
 	# Its key is a SEPARATE variable so the text models and the editor, which read
 	# GEMINI_API_KEY, cannot pick it up.
 	LIVE_1_DEMO_ENABLED: bool = os.getenv("LIVE_1_DEMO_ENABLED", "false").lower() == "true"
-	LIVE_1_API_KEY: str | None = os.getenv("LIVE_1_API_KEY")
+	LIVE_1_API_KEY: str | None = _env_secret("LIVE_1_API_KEY")
 	# How long new demo sessions stay on Vertex after Live 1 fails.
 	LIVE_1_COOLDOWN_SEC: float = float(os.getenv("LIVE_1_COOLDOWN_SEC") or "600")
 
@@ -579,10 +586,12 @@ class Settings(BaseModel):
 
 	# gemini-live-1 trims ~1,400 tokens earlier and deeper than it is asked to, so
 	# 3.8's headroom lets it delete the current field's guidance and the model loops
-	# (measured 2026-12-16, scripts/spikes/live1_cache_findings.md). These land
-	# within 125 tokens of the two settings that scored 22/22 and 57/57.
+	# (measured 2026-12-16, scripts/spikes/live1_cache_findings.md). This headroom
+	# is the MINIMUM room: the adapter then rounds the window up to the next of
+	# Live 1's cache blocks (snap_window_to_live_1_cache_block), which lands both
+	# measured forms on 11,062 -> trigger 13,062 (22/22 and 57/57).
 	LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS: int = int(
-		os.getenv("LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS") or "3500"
+		os.getenv("LIVE_1_COMPRESSION_WINDOW_HEADROOM_TOKENS") or "2000"
 	)
 	LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS: int = int(
 		os.getenv("LIVE_1_COMPRESSION_TRIGGER_MARGIN_TOKENS") or "2000"

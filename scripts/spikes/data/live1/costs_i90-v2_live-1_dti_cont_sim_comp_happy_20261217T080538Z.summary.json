@@ -1,0 +1,297 @@
+{
+  "run": {
+    "model": "gemini-live-1",
+    "tier": "live-1",
+    "schema": "i90-v2",
+    "arm": "dti",
+    "path": "happy",
+    "questions": 57,
+    "compression": true,
+    "trigger": 13000,
+    "window": 11000,
+    "continuous": true,
+    "started": "20261217T080538Z",
+    "events_mode": "none",
+    "reactivity": null,
+    "lang": "en",
+    "text_ai_wired": true,
+    "free_only": true
+  },
+  "headline": {
+    "all_in_usd": 3.12633,
+    "voice_usd": 3.12633,
+    "voice_usd_cached": 1.471372,
+    "cached_input": {
+      "prompt_tokens": {
+        "TEXT": 1898250,
+        "AUDIO": 473488
+      },
+      "cached_tokens": {
+        "TEXT": 1148900,
+        "AUDIO": 293462
+      },
+      "cached_unattributed": 0,
+      "unpriced_tokens": {
+        "TEXT": 0,
+        "AUDIO": 0
+      },
+      "cached_share": 0.6081,
+      "rates_published": true,
+      "saved_usd": 1.654958,
+      "greeting_saved_usd": 0.0
+    },
+    "text_usd": 0,
+    "text_usd_by_caller": {},
+    "greeting_usd": 0.011924,
+    "voice_tokens": 2406544,
+    "wall_clock_s": 4304.4,
+    "steps": 118,
+    "fill_accuracy": {
+      "matched": 57,
+      "total": 57,
+      "accuracy": 1.0
+    },
+    "fill_failure_modes": {
+      "missing": 0,
+      "format": 0,
+      "transcription": 0,
+      "wrong-field": 0,
+      "mismatch": 0,
+      "spurious": 0
+    },
+    "usd_per_correct_field": 0.0548
+  },
+  "validator": {
+    "windows_submitted": 0,
+    "boundaries": 0,
+    "calls": 0,
+    "window_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "verdict_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "pr": null,
+    "duplicate_steers": 0,
+    "steers": 0,
+    "steer_outcomes": {},
+    "steer_to_switch_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "fail_opens": 0,
+    "drains": {
+      "count": 0,
+      "delivered": 0,
+      "undelivered_retries": 0
+    },
+    "drain_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "pro_pass": {
+    "ran": false,
+    "model": null,
+    "usd": 0,
+    "latency_s": null,
+    "conflicts": 0,
+    "calls": 0
+  },
+  "secretary": {
+    "calls": 0,
+    "blocked_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    },
+    "pending_detached": 0,
+    "recall_events": 0,
+    "tool_fired": 0,
+    "answers_correct": 0,
+    "answers_wrong": 0,
+    "cache_hit_rate": null,
+    "warnings": 0
+  },
+  "navigation": {
+    "attempts": 0,
+    "switched": 0,
+    "hit_target": 0,
+    "seam_latency_s": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "skips": {
+    "requested": 0,
+    "recorded": 0
+  },
+  "latency": {
+    "turn_s": {
+      "n": 102,
+      "p50": 1.11,
+      "p90": 1.344,
+      "p95": 1.453,
+      "max": 6.906
+    }
+  },
+  "errors": {
+    "close_1011": 0,
+    "go_away_announced": 1,
+    "reconnects": 1,
+    "reconnect_downtime_s": {
+      "n": 1,
+      "p50": 0.75,
+      "p90": 0.75,
+      "p95": 0.75,
+      "max": 0.75
+    },
+    "stalled_turns": 0,
+    "tool_callback_exceptions": 0,
+    "dti_coercions": 0,
+    "unknown_field_rejections": 0,
+    "spurious_fills": [],
+    "validation_dropped": 0,
+    "secretary_delivers_dropped": 0,
+    "dropped_drains": 0,
+    "unpriced_model_calls": [],
+    "captured_errors": 1
+  },
+  "sim_user": {
+    "persona_id": "i90v2_elena_nospell_v1",
+    "kit_sha256": "9a29668538c8cdd9253a8b4850346dbeb0da110af286e7f711c9060a517f19f9",
+    "user": "sim",
+    "ears": "transcript",
+    "actor": "haiku",
+    "tts_kind": "gtts",
+    "model": "gemini-live-1",
+    "max_user_turns": 220,
+    "filled_confirmed": 57,
+    "fact_fields": 57,
+    "correct_vs_factsheet": {
+      "matched": 57,
+      "total": 57,
+      "accuracy": 1.0
+    },
+    "off_sheet_values": 0,
+    "corrections": {
+      "facts_with_slips": 0,
+      "slips_spoken": 0,
+      "slips_corrected": 0,
+      "fields_uncorrected": [],
+      "reject_and_correct_turns": 1
+    },
+    "referee_overrides": {
+      "reject_to_confirm": 1,
+      "confirm_to_reject": 0
+    },
+    "gate_violations": 0,
+    "gate_timeouts": 0,
+    "silence_closes": 0,
+    "spellback_clips": 17,
+    "late_completions": 0,
+    "user_turns": 118,
+    "stalls": 0,
+    "render_errors": 0,
+    "stop_reason": "complete",
+    "aborted": false,
+    "abort_message": null,
+    "fallbacks": {
+      "count": 0,
+      "rate": 0.0,
+      "errors": []
+    },
+    "generations": 120,
+    "divergence": {
+      "n_generations": 120,
+      "n_scored": 104,
+      "n_divergent": 2,
+      "divergence_rate": 0.0192,
+      "verdict_counts": {
+        "ALIGNED": 102,
+        "NO_AUDIO": 16,
+        "SPELLING_DESYNC": 2
+      },
+      "worst": [
+        {
+          "verdict": "SPELLING_DESYNC",
+          "divergence": 1.0,
+          "transcript": "Thank you. Next, what is your first name, as it appears on your legal document? Please spell it out for me, letter by letter.",
+          "stt_text": "T H O M A S"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.4737,
+          "transcript": "I have recorded your A-number as zero eight seven six five four three two one.",
+          "stt_text": "I have recorded your A number as 087654321."
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.2727,
+          "transcript": "I have recorded your date of birth as June third, nineteen eighty-five. Is that correct?",
+          "stt_text": "I have recorded your date of birth as June 3rd, 1985. Is that correct?"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.2727,
+          "transcript": "I have recorded August fifteenth, two thousand twelve as your date of admission. Is that correct?",
+          "stt_text": "I have recorded August 15th, 2012 as your date of admission. Is that correct?"
+        },
+        {
+          "verdict": "ALIGNED",
+          "divergence": 0.25,
+          "transcript": "What is the third digit of your weight in pounds?",
+          "stt_text": "What is the 3 digit of your weight in pounds?"
+        }
+      ],
+      "stt_billed_seconds": 0,
+      "stt_cost_usd": 0.0
+    },
+    "divergence_valid": true,
+    "stt": {
+      "valid": true,
+      "stt_calls": 104,
+      "stt_errors": 0,
+      "stt_error_rate": 0.0,
+      "first_error": null
+    },
+    "tts": {
+      "kind": "gtts",
+      "chars": 3601,
+      "calls": 119
+    },
+    "actor_usage": {
+      "input": 394745,
+      "output": 2481,
+      "cache_read": 339368,
+      "cache_creation": 2876
+    },
+    "cost": {
+      "gemini_live_usd": 3.12633,
+      "sidecar_text_usd": 0,
+      "actor_usd": 0.044468,
+      "tts_usd": 0.0,
+      "stt_usd": 0.0,
+      "total_usd": 3.170798
+    }
+  }
+}
