@@ -275,14 +275,14 @@ def test_scorer_reproduces_the_committed_replays():
     turns, _, _ = rp.load_all(rp.find_run_files())
     files = [str(rp.OUT_DIR / n) for n in rp.DEFAULT_SCORE_FILES]
     r = rp.score_ground_truth(rp.choose_sample(turns, 270, 17), files)
-    assert (r["judged"], r["right"], r["wrong"]) == (137, 116, 21)
-    assert (r["skipped_either"], r["skipped_question_follows"]) == (2, 1)
+    assert (r["judged"], r["right"], r["wrong"]) == (136, 115, 21)
+    assert (r["skipped_either"], r["skipped_question_follows"]) == (2, 2)
     assert r["unjudged"] == [] and r["gemini_missing"] == 0
     h, g = r["actors"]["haiku"], r["actors"]["gemini"]
     assert (h["correct_raw"], h["correct_after_referee"], h["right_disputed"],
-            h["wrong_confirmed"]) == (124, 132, 5, 0)
+            h["wrong_confirmed"]) == (124, 132, 4, 0)
     assert (g["correct_raw"], g["correct_after_referee"], g["right_disputed"],
-            g["wrong_confirmed"]) == (133, 136, 1, 0)
+            g["wrong_confirmed"]) == (133, 136, 0, 0)
 
 
 def test_scorer_counts_a_wrong_value_confirm_after_the_referee(tmp_path):

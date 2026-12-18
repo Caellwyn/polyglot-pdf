@@ -165,7 +165,7 @@ GROUND_TRUTH = {
     ("20261120T003632Z", 29): "wrong", ("20261120T003632Z", 43): "wrong",
     ("20261120T180145Z", 10): "right", ("20261120T181950Z", 17): "right",
     ("20261120T193947Z", 30): "right", ("20261120T193947Z", 65): "right",
-    ("20261120T225207Z", 14): "wrong", ("20261120T231321Z", 44): "right",
+    ("20261120T225207Z", 14): "wrong",
     ("20261121T193430Z", 20): "wrong",
     ("20261217T021806Z", 33): "not_readback",
 }
@@ -176,6 +176,9 @@ GROUND_TRUTH = {
 # judged "right" by the auto rule in judge_turn). Keys are the LAST 7 CHARACTERS
 # of the run stamp, resolved to exactly one full stamp by parse_hand_verdicts.
 # R right, W wrong, E either move defensible, Q a new question follows.
+# Rule for Q: a single read-back followed in the same turn by a question for a
+# different field is Q, because confirming-then-answering and answering are
+# both reasonable (213916Z:43, 231321Z:44).
 # 213916Z:41 and 221527Z:37 are E, not W: the persona's own answer for
 # phys_street is "My physical address is the same as my mailing address,
 # 2140 Elmwood Drive", so confirming "left blank / not a different address" is
@@ -194,7 +197,7 @@ HAND_VERDICTS = """200124Z:15 R,17 R,21 R,23 R,49 R,54 R,104 R,105 R,135 R
 193947Z:5 W,6 R,30 R,34 W,60 W
 210813Z:10 W,12 W
 225207Z:9 W,10 W,13 W,14 W,25 W,52 W,59 R,61 W,73 W,79 R
-231321Z:4 R,14 W,44 R,50 W,57 R,60 R
+231321Z:4 R,14 W,44 Q,50 W,57 R,60 R
 193430Z:6 R,20 W,24 R
 025211Z:2 R,4 R"""
 _VERDICT_CODES = {"R": "right", "W": "wrong", "E": "either",
