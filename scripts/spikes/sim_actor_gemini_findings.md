@@ -160,9 +160,64 @@ A single read-back followed in the same turn by a question for a different field
 ### Silence rule (code, offline-verified)
 `GeminiActor.decide` now returns repeat_request / "none" without any request when `is_silence(text)` is true: no words, i.e. empty or whitespace, `(silence)`, only dots or ellipses, or only `<no speech>` / `{pause}` markers in any combination. A single real word after a marker is not silence. HaikuActor is unchanged. This supersedes the earlier "No deterministic silence rule" note above. Checked offline: all 68 silent turns in the recorded runs (8 in the sample) are ones where Haiku said repeat_request, so on those the rule gives the same move by construction.
 
-### Measured versus waiting for the quota reset
-- Measured: the whole table above, for Haiku; for Gemini only on the replays named (v1 on 53 turns, v2 on 83).
-- Waiting: the same table with prompt v2 and the silence rule on all 136 judged turns, and move agreement with Haiku on the full 270 (still the 93.3% estimate). Commands, from the worktree:
-  - replay (uses at most 270 requests; the 8 silent turns need none): `PYTHONPATH="$(pwd -W)" PYTHONUNBUFFERED=1 "C:/Users/caell/code_projects/polyglot-pdf/backend/.venv/Scripts/python.exe" scripts/spikes/sim_actor_replay.py --budget 270 --pace-s 6 --runs-from scripts/spikes/data/sim_user/gemini_actor/replay_20261217.json --out scripts/spikes/data/sim_user/gemini_actor/replay5_prompt_v2_silence_full270.json`
-  - score (later files win per turn, so a partial replay still scores): `PYTHONPATH="$(pwd -W)" "C:/Users/caell/code_projects/polyglot-pdf/backend/.venv/Scripts/python.exe" scripts/spikes/sim_actor_replay.py --score-ground-truth scripts/spikes/data/sim_user/gemini_actor/replay_20261217.json scripts/spikes/data/sim_user/gemini_actor/replay2_prompt_v2.json scripts/spikes/data/sim_user/gemini_actor/replay4_prompt_v2_full270.json scripts/spikes/data/sim_user/gemini_actor/replay5_prompt_v2_silence_full270.json`
-  - `--runs-from` pins the run files to the 22 the earlier replays used: runs recorded since (three arrived from dev on 2026-12-17) would otherwise change the seed-17 sample. `--score-ground-truth` applies the same pin by default.
+### How to reproduce
+From the worktree. The replay calls the free tier (at most 270 requests; the 8 silent turns need none); the score is offline.
+- replay: `PYTHONPATH="$(pwd -W)" PYTHONUNBUFFERED=1 "C:/Users/caell/code_projects/polyglot-pdf/backend/.venv/Scripts/python.exe" scripts/spikes/sim_actor_replay.py --budget 270 --pace-s 6 --runs-from scripts/spikes/data/sim_user/gemini_actor/replay_20261217.json --out scripts/spikes/data/sim_user/gemini_actor/replay5_prompt_v2_silence_full270.json`
+- score (later files win per turn, so a partial replay still scores): `PYTHONPATH="$(pwd -W)" "C:/Users/caell/code_projects/polyglot-pdf/backend/.venv/Scripts/python.exe" scripts/spikes/sim_actor_replay.py --score-ground-truth scripts/spikes/data/sim_user/gemini_actor/replay_20261217.json scripts/spikes/data/sim_user/gemini_actor/replay2_prompt_v2.json scripts/spikes/data/sim_user/gemini_actor/replay4_prompt_v2_full270.json scripts/spikes/data/sim_user/gemini_actor/replay5_prompt_v2_silence_full270.json`
+- `--runs-from` pins the run files to the 22 the earlier replays used: runs recorded since (three arrived from dev on 2026-12-17) would otherwise change the seed-17 sample. `--score-ground-truth` applies the same pin by default.
+
+## Full replay with prompt v2 and the silence rule, and one whole W-7 (2026-12-18)
+Run after the free quota reset, on `FREE_GEMINI_API_KEY` only, $0. Model `gemini-3.1-flash-lite` for the actor, `gemini-live-1` for the voice session. This is the first measurement in which every sampled turn uses the shipped actor (prompt v2 plus the silence rule); the table above mixed prompt versions.
+
+### Replay: all 270 sampled turns (`replay5_prompt_v2_silence_full270.json`)
+270 scored, 262 requests (the 8 silent turns made none), 0 fallbacks, no 429.
+
+Against the fact sheet (the bar), single read-backs, 136 judged (115 right, 21 wrong):
+
+| actor | correct raw | correct after referee | right read-backs still disputed | wrong values confirmed |
+|---|---|---|---|---|
+| Haiku (recorded) | 124 | 132 | 4 | 0 |
+| Gemini, prompt v2 + silence rule, all 136 | 133 | 136 | 0 | 0 |
+
+- Gemini's 3 raw misses are all correct letter-by-letter spellings it rejected (20261120T200124Z turns 88 and 91, `C, O, R, A, Z, O, N`; 20261217T021806Z turn 34, `A, N, A`). Haiku rejected the same three. The referee turns each into a confirm. Gemini never confirmed a wrong value, raw or after the referee.
+- Haiku's 12 raw misses: 11 right read-backs rejected and 1 wrong value confirmed (20261121T193430Z turn 20, ZIP read as `nine seven seven four seven` for 97477). The referee repairs 8, including the wrong confirm; the 4 left are the right read-backs listed in the earlier table.
+
+Agreement with Haiku (the old bar, kept for the record): same move 253 of 270 (93.7%), same field 254 of 270 (94.1%); where both chose a field, 141 of 141 the same. This is under the 95% the bead first asked for, and the gap is Haiku's errors, not Gemini's. All 17 differences:
+
+| count | what happened | who is right against the fact sheet |
+|---|---|---|
+| 8 | Haiku rejected a correct read-back, Gemini confirmed (200124Z 54, 65, 66, 104; 032317Z 124; 181950Z 17; 193947Z 30, 65) | Gemini |
+| 1 | Haiku confirmed the wrong ZIP, Gemini rejected it (193430Z 20) | Gemini |
+| 1 | "You have not provided a different physical street address" (221527Z 37): Haiku rejected, Gemini confirmed | either (see above) |
+| 5 | Haiku asked for a repeat of a clear question, Gemini answered it (232745Z 89, 90, 93, 98: the Portland airport question; 135: the daytime phone) | Gemini |
+| 1 | "How do you spell your first name": Haiku answered, Gemini spelled (193947Z 7) | either |
+| 1 | "Whenever you are ready, just let me know the name or number of the form" (021806Z 18): Haiku acknowledged, Gemini answered the `reason` field | Haiku |
+
+So Gemini is the one at fault in 1 of the 17, and that turn offers a true fact at the wrong moment rather than a wrong value.
+
+### One whole W-7 with the free actor (`data/live1/costs_w7_live-1_dti_cont_sim_comp_der_happy_20261218T104859Z.*`)
+`measure_form_session_costs.py --model live-1 --no-vertex --free-only --schema w7 --arm dti --continuous --compression --derive-compression --text-ai --user sim --actor gemini --tts gtts --stt gemini --tpm-budget 55000`, persona `w7_ana_nospell_v1`, `LIVE_TEMPERATURE=0.4`.
+
+| | free Gemini actor (this run) | Haiku actor, same persona (4 complete runs on 2026-12-17) |
+|---|---|---|
+| stopped | complete | complete |
+| user turns | 46 | 47 to 75 |
+| fields filled and confirmed | 22 of 22 | 21 or 22 of 22 |
+| correct against the fact sheet | 22 of 22 | 21 or 22 of 22 |
+| off-sheet values | 0 | 0 |
+| gate violations | 0 | 0 |
+| actor fallbacks to the stub | 0 | 0 |
+| referee overrides | 0 | 0 or 1 |
+| reject-and-correct turns | 0 | 0 to 5 |
+| voice cost at list price, cached discount applied | $0.58 | $0.58 to $0.85 |
+| wall clock | 1717 s (970 s of it waiting on the per-minute token budget) | 1717 to 1982 s |
+
+- Only one of the four Haiku runs used the same trim window as this run (20261217T110436Z, trigger 13062 / window 11062): 49 turns, 22 of 22, $0.58, 1717 s. The other three used smaller or slightly different windows, which is why their cost range is wider.
+- Actor usage: 46 calls, 102,509 input and 755 output tokens, $0 on the free tier. At 500 calls a day that is about 10 such runs a day, as estimated above.
+- One error line was captured: the Live connection closed with code 1008 two minutes after the form completed, while the harness was idle before shutdown. The Haiku runs log the same close (1 or 2 each).
+- This is one run. It shows the free actor can carry a whole form with no wrong value; it does not measure run-to-run spread.
+
+### Verdict
+The free Gemini actor meets the bar set on 2026-12-17 (accurate against the fact sheet, introduces no errors): 136 of 136 read-backs correct after the referee, no wrong value confirmed even before it, and a whole W-7 at 22 of 22 with no off-sheet value. It is more accurate than the Haiku actor on the same turns (133 against 124 raw). It does not meet the bead's original "same move as Haiku 95% of the time" (93.7%), which was dropped because Haiku is wrong in most of the differences.
+
+Still open: the one "whenever you are ready" turn; no I-90 run with the free actor; no measure of spread across several W-7 runs.
