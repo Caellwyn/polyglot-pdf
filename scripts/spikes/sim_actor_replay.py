@@ -58,7 +58,8 @@ RARE_CAP = 60
 # Replays that --score-ground-truth reads when no file is named (oldest first;
 # a later file wins for a turn it holds).
 DEFAULT_SCORE_FILES = ("replay_20261217.json", "replay2_prompt_v2.json",
-                       "replay4_prompt_v2_full270.json")
+                       "replay4_prompt_v2_full270.json",
+                       "replay5_prompt_v2_silence_full270.json")
 
 
 def find_run_files(data_dir: Path = DATA) -> list:

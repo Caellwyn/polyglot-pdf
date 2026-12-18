@@ -271,8 +271,11 @@ def test_scorer_flags_a_hand_verdict_that_contradicts_the_auto_rule(tmp_path):
 
 
 def test_scorer_reproduces_the_committed_replays():
-    """The seed-17 sample against the three committed replays (later wins)."""
+    """The seed-17 sample against the committed replays (later wins). The last
+    one is the full replay with the shipped actor, so it supplies every judged
+    turn."""
     files = [str(rp.OUT_DIR / n) for n in rp.DEFAULT_SCORE_FILES]
+    assert files[-1].endswith("replay5_prompt_v2_silence_full270.json")
     runs = rp.runs_recorded_in(files[0], rp.find_run_files())
     assert len(runs) == 22
     turns, _, _ = rp.load_all(runs)
@@ -285,6 +288,19 @@ def test_scorer_reproduces_the_committed_replays():
             h["wrong_confirmed"]) == (124, 132, 4, 0)
     assert (g["correct_raw"], g["correct_after_referee"], g["right_disputed"],
             g["wrong_confirmed"]) == (133, 136, 0, 0)
+    assert r["gemini_sources"] == {
+        "replay5_prompt_v2_silence_full270.json": 136}
+
+
+def test_the_full_replay_of_the_shipped_actor_holds_its_reported_agreement():
+    """The committed full replay: every sampled turn scored, no fallback, and
+    the move and field agreement with Haiku the findings file reports."""
+    path = rp.OUT_DIR / "replay5_prompt_v2_silence_full270.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))["results"]
+    assert len(rows) == 270
+    assert sum(bool(x["gemini_fallback"]) for x in rows) == 0
+    assert sum(x["gemini_move"] == x["haiku_move"] for x in rows) == 253
+    assert sum(x["gemini_field"] == x["haiku_field"] for x in rows) == 254
 
 
 def test_scorer_counts_a_wrong_value_confirm_after_the_referee(tmp_path):
