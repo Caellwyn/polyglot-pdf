@@ -28,6 +28,7 @@ from backend.config import (
     MODEL_NATIVE_STANDARD,
     MODEL_NATIVE_STANDARD_VERTEX,
     get_pricing_for_model,
+    live_input_cost_usd,
     model_family,
 )
 
@@ -3533,6 +3534,22 @@ class LiveAIGemini(ILiveAI):
                                                         elif modality == types.Modality.AUDIO:
                                                             audio_input_tokens += safe_count
 
+                                            # Cached share of the prompt, per modality. Only the
+                                            # per-modality attribution (cache_tokens_details) is
+                                            # counted; a headline cached_content_token_count the
+                                            # server did not attribute to TEXT or AUDIO earns no
+                                            # discount, so cost is never understated. Counts only.
+                                            cached_text_tokens = 0
+                                            cached_audio_tokens = 0
+                                            for detail in getattr(usage, "cache_tokens_details", None) or []:
+                                                match detail:
+                                                    case types.ModalityTokenCount(modality=modality, token_count=count):
+                                                        safe_count = count if count is not None else 0
+                                                        if modality == types.Modality.TEXT:
+                                                            cached_text_tokens += safe_count
+                                                        elif modality == types.Modality.AUDIO:
+                                                            cached_audio_tokens += safe_count
+
                                             # Parse output modalities
                                             text_output_tokens = 0
                                             audio_output_tokens = 0
@@ -3565,8 +3582,13 @@ class LiveAIGemini(ILiveAI):
                                             # rate row for the ACTIVE model's family so
                                             # a 3.8 vs 3.1 A/B is costed correctly.
                                             pricing = get_pricing_for_model(self._model_name)
-                                            text_input_cost = text_input_tokens * pricing["text_input"]
-                                            audio_input_cost = audio_input_tokens * pricing["audio_input"]
+                                            # Input is priced per modality, with the model's
+                                            # cached rate on the cached share when its row
+                                            # publishes one (gemini-live-1); other rows price
+                                            # every input token at the full rate.
+                                            text_input_cost, audio_input_cost = live_input_cost_usd(
+                                                pricing, text_input_tokens, audio_input_tokens,
+                                                cached_text_tokens, cached_audio_tokens)
                                             text_output_cost = text_output_tokens * pricing["text_output"]
                                             audio_output_cost = audio_output_tokens * pricing["audio_output"]
                                             total_cost = text_input_cost + audio_input_cost + text_output_cost + audio_output_cost
@@ -3594,6 +3616,8 @@ class LiveAIGemini(ILiveAI):
                                                 total_tokens=total_tokens,
                                                 text_input_tokens=text_input_tokens,
                                                 audio_input_tokens=audio_input_tokens,
+                                                cached_text_input_tokens=cached_text_tokens,
+                                                cached_audio_input_tokens=cached_audio_tokens,
                                                 text_output_tokens=text_output_tokens,
                                                 thoughts_tokens=thoughts_tokens,
                                                 audio_output_tokens=audio_output_tokens,
@@ -3676,6 +3700,9 @@ class LiveAIGemini(ILiveAI):
                                                             "total_token_count": total_tokens,
                                                             "text_input": text_input_tokens,
                                                             "audio_input": audio_input_tokens,
+                                                            # Cached share of the input (counts only).
+                                                            "cached_text_input": cached_text_tokens,
+                                                            "cached_audio_input": cached_audio_tokens,
                                                             "text_output": text_output_tokens,
                                                             "audio_output": audio_output_tokens,
                                                             # This turn's costs (per-modality + total)

@@ -2,7 +2,7 @@
 
 **Tracks:** backend/utils/token_file_logger.py backend/config.py backend/adapters/live_ai_gemini.py backend/adapters/text_ai_gemini.py backend/services/spellback_tts.py backend/services/notice_tts.py backend/services/intro_tts.py backend/utils/log_schemas.py backend/utils/structured_logger.py scripts/setup-telemetry.sh sql/telemetry_views.sql backend/services/credit_ledger.py backend/utils/logging.py scripts/setup-monitoring.sh scripts/telemetry_bq_setup.py
 
-*Last updated: 2026-11-21. See [2026-11-21-bd-r3ham.26-digit-readback-clip](../journal/entries/2026-11-21-bd-r3ham.26-digit-readback-clip.md) for closeout details.*
+*Last updated: 2026-12-17 (bd polyglot-pdf-qipq2, polyglot-pdf-tpaxf: gemini-live-1 has an exact-model pricing row with cached-input rates, and the Live cost meter prices cached input per modality.)*
 
 *Last updated: 2026-09-18 (bd polyglot-pdf-65jeu: module-level `structlog.get_logger().bind(...)` froze `ConsoleRenderer` onto 49 loggers, so `ledger_export`, `form_session_ended`, `usage_rollup_written` and `sweep_expired_links_complete` reached Cloud Logging as textPayload and never matched the sink's `jsonPayload.event_type` filter -- the income view had no source rows. All 49 sites are now bind-free `structlog.get_logger(module=...)`, and the processor chain is applied at import of `backend/utils/logging.py`, which both `main.py` files now import first. NOTE for the post-deploy check: the stdout/stderr split described below was measured when these lines were console-rendered; which stream the now-JSON rows land on must be re-confirmed against the live table names before the `${TELEMETRY_TABLE_STDERR}` assumption in `sql/telemetry_views.sql` is trusted.)*
 
@@ -56,6 +56,36 @@ offline analysis. Counts and costs only — no field values, no transcript text.
   2.5-only `thinking_config` to the 2.5 family, which 3.8 rejects. A legacy flat
   `GEMINI_PRICING` alias still resolves to the default family's rates for older
   importers.
+
+  **Exact-model rows and cached input.** `GEMINI_PRICING_BY_MODEL` (consulted by
+  `get_pricing_for_model` BEFORE the family fallback) holds the one model that
+  has a stated price of its own: `gemini-live-1`, at Google's published list
+  price. Its non-cached input and all output equal the `3.8` row; cached input
+  is 95% off (per 1M: cached text 0.0375, cached audio 0.15). It is a price row,
+  not a family: `model_family("gemini-live-1")` still returns `"3.8"` because
+  the adapter branches on the family for the tool/wire contract. Only a row
+  carrying `cached_text_input` / `cached_audio_input` discounts anything; the
+  family rows have no published cached rate, so a `3.8` / `3.1` / `2.5` session
+  prices every input token at the full rate even if its usage metadata reports
+  cached tokens.
+
+  `live_input_cost_usd` (config.py) is the one arithmetic, per modality:
+  `(input - cached) * full rate + cached * cached rate`. The cached count per
+  modality is the usage metadata's `cache_tokens_details` (TEXT / AUDIO),
+  clamped to `[0, input tokens of that modality]`. A headline
+  `cached_content_token_count` the server did not attribute to a modality earns
+  NO discount, so the meter can over- but never under-state spend. The per-turn
+  cost, `session_cost_usd()` (what `_session_cost_usd` in
+  `websocket_routes.py` hands to the ledger and the per-link spend cap) and the
+  harness (`scripts/spikes/measure_form_session_costs.py` reads its cached rates
+  from the same row) all share it. The per-turn `token_usage` line and the
+  structured `gemini_api_response` metadata carry `cached_text_input_tokens` /
+  `cached_audio_input_tokens` (`cached_text_input` / `cached_audio_input` in the
+  metadata), counts only. Every per-turn line already carries the model name
+  (the adapter's bound logger, and `model=` on the structured event), and
+  `session_cost_summary` is emitted through the same bound logger, so
+  gemini-live-1 sessions are distinguishable from Vertex ones without a new
+  field.
 
   Two **further** tables live beside it, because they bill as different products
   and the Live rates do **not** transfer to them:

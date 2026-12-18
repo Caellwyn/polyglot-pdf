@@ -106,6 +106,7 @@ if str(_REPO_ROOT) not in sys.path:
 from backend.adapters.live_ai_gemini import LiveAIGemini  # noqa: E402
 from backend import config as _config  # noqa: E402
 from backend.config import (  # noqa: E402
+    MODEL_LIVE_1,
     MODEL_NATIVE_PREMIUM,
     MODEL_NATIVE_STANDARD,
     MODEL_NATIVE_STANDARD_VERTEX,
@@ -155,9 +156,13 @@ MODELS = {
 # Cached-input rates (USD per token) for Live tiers that publish them. A tier
 # with no row has no published cached rate, so its cached tokens are priced at
 # the full input rate.
+# Read from the app's own pricing row (backend/config.py
+# GEMINI_PRICING_BY_MODEL) so the harness and the live cost meter cannot drift.
 LIVE_CACHED_RATES_BY_TIER = {
-    "live-1": {"text_input": 0.0375 / 1_000_000,
-               "audio_input": 0.15 / 1_000_000},
+    "live-1": {
+        "text_input": get_pricing_for_model(MODEL_LIVE_1)["cached_text_input"],
+        "audio_input": get_pricing_for_model(MODEL_LIVE_1)["cached_audio_input"],
+    },
 }
 
 

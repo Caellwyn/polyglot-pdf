@@ -1551,9 +1551,71 @@ def model_family(model_name: str | None) -> str:
 	return DEFAULT_PRICING_FAMILY
 
 
+# Exact-model rate rows, consulted BEFORE the family fallback. A model listed
+# here is priced by a stated rule, not by whichever family model_family() happens
+# to fall back to. Deliberately NOT a family: model_family() drives the adapter's
+# tool/wire contract (== "3.8" etc.) and must keep returning "3.8" for
+# gemini-live-1, which speaks the 3.8 contract.
+#
+# gemini-live-1: Google's published LIST price. Non-cached input and all output
+# are identical to the 3.8 row; cached input is discounted 95% (text 0.75 ->
+# 0.0375, audio 3.00 -> 0.15, per 1M). A row carrying cached_text_input /
+# cached_audio_input prices cached tokens at those rates; a row without them
+# (every family row) prices cached tokens at the full input rate.
+GEMINI_PRICING_BY_MODEL: dict[str, dict[str, float]] = {
+	MODEL_LIVE_1: {
+		"text_input": 0.75 / _PER_1M,
+		"audio_input": 3.00 / _PER_1M,
+		"text_output": 4.50 / _PER_1M,
+		"audio_output": 12.00 / _PER_1M,
+		"cached_text_input": 0.0375 / _PER_1M,
+		"cached_audio_input": 0.15 / _PER_1M,
+	},
+}
+
+
 def get_pricing_for_model(model_name: str | None) -> dict[str, float]:
-	"""Return the per-token rate row for the given model's family."""
+	"""Return the per-token rate row for the given model.
+
+	An exact match in GEMINI_PRICING_BY_MODEL wins; otherwise the model's
+	family row (GEMINI_PRICING_BY_FAMILY) is returned.
+	"""
+	exact = GEMINI_PRICING_BY_MODEL.get(model_name or "")
+	if exact is not None:
+		return exact
 	return GEMINI_PRICING_BY_FAMILY[model_family(model_name)]
+
+
+def live_input_cost_usd(
+	pricing: dict[str, float],
+	text_input_tokens: int,
+	audio_input_tokens: int,
+	cached_text_tokens: int = 0,
+	cached_audio_tokens: int = 0,
+) -> tuple[float, float]:
+	"""(text_input_cost, audio_input_cost) in USD for one usage report.
+
+	Per modality: (input - cached) * full rate + cached * cached rate. A row
+	with no published cached rate (no cached_text_input / cached_audio_input
+	key) prices every input token at the full rate, whatever the usage metadata
+	reports as cached. The cached count is clamped to [0, input tokens of that
+	modality], so a cost can never go negative and no more tokens are ever
+	discounted than were billed. Callers pass only the PER-MODALITY cached
+	counts (cache_tokens_details); a headline cached total the server did not
+	attribute to a modality earns no discount.
+	"""
+	costs = []
+	for tokens, cached, full_key, cached_key in (
+		(text_input_tokens, cached_text_tokens, "text_input", "cached_text_input"),
+		(audio_input_tokens, cached_audio_tokens, "audio_input", "cached_audio_input"),
+	):
+		cached_rate = pricing.get(cached_key)
+		if cached_rate is None:
+			costs.append(tokens * pricing[full_key])
+			continue
+		n = max(0, min(int(cached or 0), tokens))
+		costs.append((tokens - n) * pricing[full_key] + n * cached_rate)
+	return costs[0], costs[1]
 
 
 # Backward-compatible alias for the old flat dict. Anything still importing
