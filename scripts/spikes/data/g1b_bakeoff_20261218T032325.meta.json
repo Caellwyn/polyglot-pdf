@@ -1,0 +1,58 @@
+{
+  "bead": "polyglot-pdf-0zp3",
+  "stamp": "20261218T032325",
+  "corpus_fp": "2d281700907b",
+  "today_for_date_checks": "2026-06-17",
+  "sizes": [
+    132
+  ],
+  "free_only": true,
+  "skip_cases_in": [
+    "g1b_bakeoff_20261217T164720.csv"
+  ],
+  "skipped_count": 15,
+  "combined_summary": {
+    "gemini-3.8-flash@132": {
+      "recall": 1.0,
+      "precision": 1.0,
+      "tp": 16,
+      "fn": 0,
+      "fp": 0,
+      "tn": 11,
+      "lat_p50": 17.529,
+      "lat_p90": 153.447,
+      "cost_mean": 0.005721166666666667,
+      "in_med": 3424,
+      "out_med": 55,
+      "think_med": 195.5,
+      "errors": 1
+    }
+  },
+  "pace_s": 6.0,
+  "quota_stopped_at_size": 132,
+  "models": {
+    "gemini-3.8-flash": {
+      "in": 1.5,
+      "out": 7.5
+    }
+  },
+  "provenance": "SYNTHETIC full-size form states over real I-90 fields",
+  "note_voice_model": "2.5-flash-native-audio is bidi-only (TEXT modality rejected); when run, it goes via a Live session in tool-calling mode (_run_live), not generate_content.",
+  "summary": {
+    "gemini-3.8-flash@132": {
+      "recall": 1.0,
+      "precision": 1.0,
+      "tp": 7,
+      "fn": 0,
+      "fp": 0,
+      "tn": 5,
+      "lat_p50": 80.974,
+      "lat_p90": 191.092,
+      "cost_mean": 0.005554625,
+      "in_med": 3424.0,
+      "out_med": 53.0,
+      "think_med": 107,
+      "errors": 1
+    }
+  }
+}
