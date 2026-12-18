@@ -2,7 +2,7 @@
 
 **Tracks:** backend/utils/token_file_logger.py backend/config.py backend/adapters/live_ai_gemini.py backend/adapters/text_ai_gemini.py backend/services/spellback_tts.py backend/services/notice_tts.py backend/services/intro_tts.py backend/utils/log_schemas.py backend/utils/structured_logger.py scripts/setup-telemetry.sh sql/telemetry_views.sql backend/services/credit_ledger.py backend/utils/logging.py scripts/setup-monitoring.sh scripts/telemetry_bq_setup.py
 
-*Last updated: 2026-11-21. See [2026-11-21-bd-r3ham.26-digit-readback-clip](../journal/entries/2026-11-21-bd-r3ham.26-digit-readback-clip.md) for closeout details.*
+*Last updated: 2026-12-17 (bd polyglot-pdf-r3ham.18: the whole-form end-of-form check runs on gemini-3.8-flash.)*
 
 *Last updated: 2026-09-18 (bd polyglot-pdf-65jeu: module-level `structlog.get_logger().bind(...)` froze `ConsoleRenderer` onto 49 loggers, so `ledger_export`, `form_session_ended`, `usage_rollup_written` and `sweep_expired_links_complete` reached Cloud Logging as textPayload and never matched the sink's `jsonPayload.event_type` filter -- the income view had no source rows. All 49 sites are now bind-free `structlog.get_logger(module=...)`, and the processor chain is applied at import of `backend/utils/logging.py`, which both `main.py` files now import first. NOTE for the post-deploy check: the stdout/stderr split described below was measured when these lines were console-rendered; which stream the now-JSON rows land on must be re-confirmed against the live table names before the `${TELEMETRY_TABLE_STDERR}` assumption in `sql/telemetry_views.sql` is trusted.)*
 
@@ -70,19 +70,24 @@ offline analysis. Counts and costs only — no field values, no transcript text.
   | `gemini-3.5-flash-lite` | 0.30 | 0.03 | 2.50 | lite-tier outage fallback |
   | `gemini-2.5-flash` | 0.30 | 0.03 | 2.50 | not a default; env pin / old logs |
   | `gemini-2.5-flash-lite` | 0.10 | 0.01 | 0.40 | not a default; env pin / old logs |
-  | `gemini-2.5-pro` | 1.25 | 0.125 | 10.00 | whole-form validator, authoring |
+  | `gemini-3.8-flash` | 1.50 | 0.15 | 7.50 | whole-form validator (`VALIDATOR_PRO_MODEL`) |
+  | `gemini-2.5-pro` | 1.25 | 0.125 | 10.00 | authoring (`EXTRACTOR_MODEL`, `OPTION_TRANSLATION_MODEL`) |
 
   Moving the secretary/validator default from `gemini-2.5-flash` (which ran
   because no deploy channel pinned `MODEL_LABELING`) to `gemini-3.1-flash-lite`
   lowers those calls' rates (text-in 0.30 → 0.25, out 2.50 → 1.50).
 
+  The `gemini-3.8-flash` row carries the standing rates from 2027-01-01; Google's
+  introductory rate through 2026-12-31 (0.75 / 0.075 / 3.75) is deliberately not
+  carried, so cost is never under-reported. It bills `VALIDATOR_PRO_MODEL`'s
+  default-on whole-form pass (`backend/config.py`), so a missing row here would
+  leave the product's single most expensive text call reporting a null cost.
+
   The `gemini-2.5-pro` row is the `<=200k`-token-prompt tier (this app's
   validator/translation prompts never approach 200k); the page's `>200k` tier
-  is not carried here. It bills `VALIDATOR_PRO_MODEL`'s default-on whole-form
-  pass and `OPTION_TRANSLATION_MODEL`'s authoring-time bake -- both
-  `gemini-2.5-pro` by default (`backend/config.py`) -- so a missing row here
-  would leave the product's single most expensive text call reporting a null
-  cost.
+  is not carried here. It bills the authoring-time calls only
+  (`EXTRACTOR_MODEL`, `OPTION_TRANSLATION_MODEL`'s bake, both `gemini-2.5-pro`
+  by default).
 
   `get_text_generation_pricing(model_name)` matches on the id with any
   date/preview suffix stripped, **longest key first** so a `-lite` id is not

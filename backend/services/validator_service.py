@@ -78,7 +78,7 @@ CONTRADICTION_SI = (
 )
 
 
-# W6 (bd polyglot-pdf-gbus): the WHOLE-FORM gemini-2.5-pro system instruction for
+# W6 (bd polyglot-pdf-gbus): the WHOLE-FORM gemini-3.8-flash system instruction for
 # the end-of-form pro pass. Distinct from CONTRADICTION_SI (the flash-lite window
 # prompt, kept byte-stable for its implicit-cache prefix). This prompt:
 #   - keeps the base contradiction classes,

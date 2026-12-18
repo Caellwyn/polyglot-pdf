@@ -206,16 +206,19 @@ class Settings(BaseModel):
 	# still gets its own VALIDATOR_TIMEOUT_SEC. Per-window fail-open is unchanged.
 	VALIDATOR_MAX_CONCURRENT_WINDOWS: int = 8
 
-	# W6 (bd polyglot-pdf-gbus): the whole-form gemini-2.5-pro contradiction pass at
+	# W6 (bd polyglot-pdf-gbus): the whole-form gemini-3.8-flash contradiction pass at
 	# form_complete -- the SOLE end-of-form report, catching cross-page (far-pair)
 	# contradictions the ~20-field lite windows cannot see. W5 (bd polyglot-pdf-g0w1)
-	# measured pro far-pair recall = 1.000 (GO) with thinking bounded to 512.
+	# measured far-pair recall = 1.000 (GO) on the then-model (gemini-2.5-pro) with
+	# thinking bounded to 512; gemini-3.8-flash replaced it when Google retired
+	# 2.5-pro on Vertex (bd polyglot-pdf-r3ham.18) and is re-measured with
+	# backend/scripts/probe_g1b_model_size_bakeoff.py --models gemini-3.8-flash.
 	# DEFAULT-ON (maintainer directive 2026-08-03): the end-of-form report is part of
 	# the product, and its per-form cost is a number we WANT in the accounting rather
 	# than an unmeasured absence. Cost is bounded by design: the client's
 	# maybeEmitFormComplete dirty-snapshot guard emits only when a COMPLETE form's
 	# values actually changed, so a form costs ~1 call plus one per post-completion
-	# edit (~$0.0093/call, thinking bounded to 512).
+	# edit (a few cents at most per call, thinking bounded to 512).
 	# KNOWN LIMITATION, accepted knowingly: uncorrected whole-form PRECISION measured
 	# 0.750 -- it over-flags the Part 5/6 preparer-interpreter certification block.
 	# The anti-over-flag block ships in WHOLE_FORM_PRO_SI but has NOT been re-measured
@@ -224,10 +227,12 @@ class Settings(BaseModel):
 	# so an over-flag surfaces a spurious question, never a block. Set
 	# FORM_COMPLETE_PRO_VALIDATOR=false to disable without a redeploy.
 	FORM_COMPLETE_PRO_VALIDATOR: bool = os.getenv("FORM_COMPLETE_PRO_VALIDATOR", "true").lower() == "true"
-	# The pro model + its bounded thinking budget (W5 config; env-swappable like
-	# EXTRACTOR_MODEL). thinking_budget must be > 0 for 2.5-pro (it cannot be turned
-	# off); 512 is the W5-measured bound (in-band cost, p50 ~6s).
-	VALIDATOR_PRO_MODEL: str = os.getenv("VALIDATOR_PRO_MODEL", "gemini-2.5-pro")
+	# The whole-form validator model + its bounded thinking budget (env-swappable
+	# like EXTRACTOR_MODEL). gemini-3.8-flash is served on Vertex only at
+	# `global` (TextAIGemini.DEFAULT_VERTEX_LOCATION) and accepts a thinking budget
+	# of 0 or more; the budget is a COST BOUND (thinking bills at the output rate),
+	# not a requirement -- 512 is the W5-measured bound for this pass.
+	VALIDATOR_PRO_MODEL: str = os.getenv("VALIDATOR_PRO_MODEL", "gemini-3.8-flash")
 	VALIDATOR_PRO_THINKING_BUDGET: int = int(os.getenv("VALIDATOR_PRO_THINKING_BUDGET", "512"))
 	# Fail-open ceiling for the single whole-form pro call (~2.5x W5 p90 7.5s). Above
 	# this the pass returns clean (no report) rather than blocking form_complete.
@@ -1581,6 +1586,11 @@ GEMINI_PRICING = dict(GEMINI_PRICING_BY_FAMILY[DEFAULT_PRICING_FAMILY])
 #   gemini-2.5-flash:       text in 0.30 / cached in 0.03 / out 2.50
 #   gemini-2.5-flash-lite:  text in 0.10 / cached in 0.01 / out 0.40
 #     (no longer a default; kept so an env pin and pre-migration logs price)
+#   gemini-3.8-flash:       text in 1.50 / cached in 0.15 / out 7.50
+#     (the whole-form validator, VALIDATOR_PRO_MODEL. These are the standing
+#     rates from 2027-01-01; the introductory rate through 2026-12-31 is
+#     0.75 / 0.075 / 3.75. The higher rate is carried so cost is never
+#     under-reported.)
 #   gemini-2.5-pro:         text in 1.25 / cached in 0.125 / out 10.00
 #     (<=200k-token prompt tier; this app's validator/translation prompts are
 #     well under that. The page's >200k tier -- in 2.50 / cached 0.25 / out
@@ -1609,6 +1619,11 @@ TEXT_GENERATION_PRICING: dict[str, dict[str, float]] = {
 		"text_input": 0.10 / _PER_1M,
 		"cached_input": 0.01 / _PER_1M,
 		"text_output": 0.40 / _PER_1M,
+	},
+	"gemini-3.8-flash": {
+		"text_input": 1.50 / _PER_1M,
+		"cached_input": 0.15 / _PER_1M,
+		"text_output": 7.50 / _PER_1M,
 	},
 	"gemini-2.5-pro": {
 		"text_input": 1.25 / _PER_1M,

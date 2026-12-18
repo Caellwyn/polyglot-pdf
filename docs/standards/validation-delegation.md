@@ -2,7 +2,7 @@
 
 **Tracks:** backend/adapters/live_ai_gemini.py backend/adapters/text_ai_gemini.py backend/ports/live_ai_port.py backend/ports/text_ai_port.py backend/dependencies.py backend/utils/field_validator.py backend/services/validator_service.py backend/config.py
 
-*Last updated: 2026-11-21. See [2026-11-21-bd-r3ham.26-digit-readback-clip](../journal/entries/2026-11-21-bd-r3ham.26-digit-readback-clip.md) for closeout details.*
+*Last updated: 2026-12-17 (bd polyglot-pdf-r3ham.18: the whole-form end-of-form check runs on gemini-3.8-flash.)*
 shared across sessions -- stateless, so sharing is safe -- while
 `get_live_ai` stays per-connection. NOTE (bd polyglot-pdf-6dn2n): the date is
 intentionally left at 2026-08-08 -- tracked code has moved since then, so
@@ -206,10 +206,12 @@ the steer through the drain instead.
 
 **W6 (bd polyglot-pdf-gbus) -- the whole-form pro pass is the SOLE end-of-form
 report.** `form_complete` no longer runs the flash-lite window pass. It runs ONE
-whole-form **gemini-2.5-pro** contradiction pass (`handle_form_complete_pro`, thinking
-bounded to 512) -- the tier that catches the cross-page FAR-PAIR contradictions the
+whole-form **gemini-3.8-flash** contradiction pass (`handle_form_complete_pro`, thinking
+bounded to 512 as a cost bound; model env knob `VALIDATOR_PRO_MODEL`, Vertex location
+`global`, empty fallback chain) -- the tier that catches the cross-page FAR-PAIR contradictions the
 ~20-field lite windows structurally cannot see (W5 / bd polyglot-pdf-g0w1 measured
-pro far-pair recall = 1.000, GO). It is REPORT-ONLY exactly like the lite windows:
+far-pair recall = 1.000, GO, on the earlier gemini-2.5-pro model; the current model is
+re-measured with `backend/scripts/probe_g1b_model_size_bakeoff.py --models gemini-3.8-flash`). It is REPORT-ONLY exactly like the lite windows:
 its surviving conflicts ride the SAME `validation_result` -> `validatorFindingsQueue`
 -> `drain_findings` path (zero client change). Two behaviors are W6-specific:
 (1) the pass is FED the already-steered field ids as prompt context AND its conflicts

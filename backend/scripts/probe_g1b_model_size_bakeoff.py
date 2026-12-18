@@ -21,7 +21,9 @@ MODELS:
   TEXT generateContent path: gemini-2.5-flash-lite, gemini-2.5-flash,
   gemini-3.1-flash-lite, gemini-3-flash-preview, gemini-3.5-flash,
   gemini-2.5-pro (the far-pair coverage candidate, bd W5 / g0w1 -- run with a
-  BOUNDED thinking_budget; see THINKING_BUDGET below, it CANNOT be turned off).
+  BOUNDED thinking_budget; see THINKING_BUDGET below, it CANNOT be turned off),
+  gemini-3.8-flash (the production whole-form validator since bd
+  polyglot-pdf-r3ham.18; same bounded budget of 512).
   LIVE bidi path (the voice model, gemini-2.5-flash-native-audio): it is bidi-ONLY
   (no generateContent and TEXT modality is rejected, error 1007), so it IS run
   here but via a Live session in tool-calling mode (_run_live) -- it reports the
@@ -97,6 +99,12 @@ MODELS = {
     # arm is therefore ALWAYS run with a BOUNDED thinking_budget (THINKING_BUDGET
     # below) so thinking-output cost is capped and measurable. See _run.
     "gemini-2.5-pro":         {"in": 1.25, "out": 10.00},
+    # gemini-3.8-flash: the production whole-form validator (VALIDATOR_PRO_MODEL).
+    # Standing rates from 2027-01-01 ($1.50/M in, $7.50/M out incl. thinking); the
+    # introductory rate through 2026-12-31 is $0.75 / $3.75. The higher rate is
+    # used so the cost column never under-reports. Run with the same bounded
+    # thinking budget (THINKING_BUDGET below).
+    "gemini-3.8-flash":       {"in": 1.50, "out": 7.50},
     # 3.5-flash: the accuracy tier for the end-of-form sweep. List prices per the
     # AI Studio pricing page (in $1.50/M; out ~$6.00/M) -- VERIFY before quoting a
     # final $/form; the matrix uses them for relative cost. Context caching (cached
@@ -194,13 +202,38 @@ def _payload_json(fields: list) -> str:
     return json.dumps({"fields": filled}, indent=None)
 
 
-def _client() -> genai.Client:
+def _free_only_key(env=None) -> str:
+    """--free-only: the ONLY key this run may use is FREE_GEMINI_API_KEY (a project
+    with no billing account). GEMINI_API_KEY on the maintainer's machine is the
+    BILLED project, so a missing FREE key, or one equal to GEMINI_API_KEY /
+    GOOGLE_API_KEY, refuses the run. Also removes the other key variables and the
+    SDK's use-Vertex switches from the process env so nothing can route a call to
+    a billed endpoint. Returns the free key."""
+    env = os.environ if env is None else env
+    free = (env.get("FREE_GEMINI_API_KEY") or "").strip()
+    if not free:
+        raise SystemExit("--free-only refused: FREE_GEMINI_API_KEY is not set.")
+    if free in ((env.get("GEMINI_API_KEY") or "").strip(),
+                (env.get("GOOGLE_API_KEY") or "").strip()):
+        raise SystemExit("--free-only refused: FREE_GEMINI_API_KEY is the same key "
+                         "as GEMINI_API_KEY or GOOGLE_API_KEY, so which project it "
+                         "bills is unclear.")
+    env["GEMINI_API_KEY"] = free
+    for name in ("GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_GENAI_USE_ENTERPRISE"):
+        env.pop(name, None)
+    return free
+
+
+def _client(free_only: bool = False) -> genai.Client:
     """Vertex by DEFAULT (maintainer directive 2026-07-12: all live-model work
     runs on Vertex so costs land on the tracked billing project). Mirrors the
     production adapter's construction (backend/adapters/text_ai_gemini.py):
     VERTEXAI=true (default) -> ADC + GOOGLE_CLOUD_PROJECT; set VERTEXAI=false
-    with GEMINI_API_KEY only for a deliberate AI Studio run.
+    with GEMINI_API_KEY only for a deliberate AI Studio run. free_only=True builds
+    an AI Studio client from FREE_GEMINI_API_KEY alone (vertexai=False).
     """
+    if free_only:
+        return genai.Client(vertexai=False, api_key=_free_only_key())
     if os.environ.get("VERTEXAI", "true").lower() == "true":
         project = os.environ.get("GOOGLE_CLOUD_PROJECT")
         if not project:
@@ -250,8 +283,27 @@ _CALL_TIMEOUT_S = 60  # hard per-attempt deadline; a 132-field call is ~2-5s nor
 # a little reasoning to catch far-apart pairs. Tune upward only with a fresh cost
 # estimate. A per-model timeout override lets a thinking model exceed the default
 # 60s per-attempt deadline without loosening it for the fast arms.
-THINKING_BUDGET = {"gemini-2.5-pro": 512}
-_CALL_TIMEOUT_OVERRIDE_S = {"gemini-2.5-pro": 120}
+THINKING_BUDGET = {"gemini-2.5-pro": 512, "gemini-3.8-flash": 512}
+_CALL_TIMEOUT_OVERRIDE_S = {"gemini-2.5-pro": 120, "gemini-3.8-flash": 120}
+
+# --free-only run state. _FREE_ONLY makes the first daily-quota 429 STOP the run
+# (no retry: retrying a spent daily quota just burns calls and time) while keeping
+# every result recorded so far. _QUOTA_STOP is set by the call that saw the 429 and
+# read by every call that has not started yet.
+_FREE_ONLY = False
+_QUOTA_STOP = False
+_QUOTA_ERRORS = ("quota_429_stop", "quota_skipped")
+
+
+def _is_quota_429(exc: Exception) -> bool:
+    """True for a rate-limit / quota 429 that is NOT a per-minute limit. The
+    google-genai SDK raises ClientError with code 429 and status
+    RESOURCE_EXHAUSTED; a per-minute limit names itself 'PerMinute' in the quota
+    id and is worth a paced retry, anything else (the daily quota) is a stop."""
+    text = str(exc)
+    is_429 = (getattr(exc, "code", None) == 429 or "RESOURCE_EXHAUSTED" in text
+              or type(exc).__name__ == "ResourceExhausted")
+    return is_429 and "perminute" not in text.lower().replace(" ", "")
 
 
 def _text_config(model: str) -> types.GenerateContentConfig:
@@ -313,6 +365,12 @@ async def _run(client, model: str, fields: list) -> dict:
                     "error": "", "retries": attempt}
         except Exception as exc:  # noqa: BLE001
             last_exc = type(exc).__name__
+            if _FREE_ONLY and _is_quota_429(exc):
+                global _QUOTA_STOP
+                _QUOTA_STOP = True
+                return {"verdict": {"conflicts": []}, "latency_s": time.time() - t0,
+                        "in_tok": None, "out_tok": None, "think_tok": None,
+                        "error": "quota_429_stop", "retries": attempt}
             if last_exc in _RETRYABLE and attempt < _MAX_TRIES - 1:
                 await asyncio.sleep(1.5 * (attempt + 1))  # linear backoff
                 continue
@@ -475,7 +533,22 @@ async def main() -> None:
                          "precision prompt lifts the 0.750 whole-form precision W5 "
                          "measured. Run pro at size 132 with this flag for the W6 "
                          "precision re-measure (orchestrator-gated live spend).")
+    ap.add_argument("--free-only", action="store_true", dest="free_only",
+                    help="use ONLY FREE_GEMINI_API_KEY on AI Studio (vertexai=False); "
+                         "refuses to start if it is missing or equals GEMINI_API_KEY. "
+                         "Stops cleanly, keeping partial results, at the first "
+                         "daily-quota 429 instead of retrying.")
+    ap.add_argument("--pace-s", type=float, default=0.0, dest="pace_s",
+                    help="minimum seconds between the START of consecutive live "
+                         "calls (default 0 = unpaced); pair with --concurrency 1 "
+                         "on a free tier")
     args = ap.parse_args()
+    global _FREE_ONLY
+    if args.free_only:
+        _free_only_key()  # refuse to start (even on --dry-run) if the key is unsafe
+        _FREE_ONLY = True
+    if args.pace_s < 0:
+        sys.exit("--pace-s must be >= 0")
 
     if args.prod_prompt:
         # Swap the probe PROMPT for the production SI so the re-measure reflects
@@ -498,9 +571,10 @@ async def main() -> None:
             print(f"unknown model {m}; known: {list(MODELS)}", flush=True)
             sys.exit(2)
 
-    client = None if args.dry_run else _client()
+    client = None if args.dry_run else _client(free_only=args.free_only)
 
     rows = []  # per (model, size, case) record
+    quota_stopped_at = None
     # (model,size) -> accumulators
     cell = defaultdict(lambda: {"tp": 0, "fn": 0, "fp": 0, "tn": 0,
                                 "lat": [], "cost": [], "in": [], "out": [],
@@ -528,6 +602,18 @@ async def main() -> None:
     # rate limits. Each _run still measures its OWN latency, so per-call speed
     # numbers stay accurate under concurrency.
     sem = asyncio.Semaphore(args.concurrency)
+    pace_lock = asyncio.Lock()
+    pace_state = {"last": 0.0}
+
+    async def _pace():
+        # Space call STARTS at least --pace-s apart (serialized through a lock).
+        if args.pace_s <= 0:
+            return
+        async with pace_lock:
+            wait = pace_state["last"] + args.pace_s - time.monotonic()
+            if wait > 0:
+                await asyncio.sleep(wait)
+            pace_state["last"] = time.monotonic()
 
     async def _one(size, case, model):
         if args.dry_run:
@@ -537,6 +623,12 @@ async def main() -> None:
                 "latency_s": 0.0, "in_tok": 10, "out_tok": 2, "think_tok": None,
                 "error": "", "retries": 0}
         async with sem:
+            if _QUOTA_STOP:
+                return size, case, model, {
+                    "verdict": {"conflicts": []}, "latency_s": 0.0,
+                    "in_tok": None, "out_tok": None, "think_tok": None,
+                    "error": "quota_skipped", "retries": 0}
+            await _pace()
             if MODELS[model].get("live"):
                 r = await _run_live(client, model, case.fields)
             else:
@@ -599,10 +691,16 @@ async def main() -> None:
               flush=True)
         tasks = [_one(size, case, model) for case in corpus for model in models]
         done = 0
+        quota_skipped = 0
         for coro in asyncio.as_completed(tasks):
             size_, case_, model_, r = await coro
-            _record(size_, case_, model_, r)
             done += 1
+            if r["error"] in _QUOTA_ERRORS:
+                # Not a measurement: the daily quota ended the run. Keep what is
+                # recorded, skip the rest.
+                quota_skipped += 1
+                continue
+            _record(size_, case_, model_, r)
             if done % len(models) == 0:
                 print(f"  size {size}: {done}/{len(tasks)} calls done", flush=True)
             if done % 16 == 0:
@@ -610,6 +708,11 @@ async def main() -> None:
                 # per-size-only checkpoint lost a near-complete 132 cell when the
                 # last few straggler retries kept the process alive past the size.
         _checkpoint_csv()  # final flush for this size
+        if quota_skipped:
+            quota_stopped_at = size
+            print(f"\n[free-only] DAILY QUOTA 429 -- stopped cleanly at size {size}: "
+                  f"{quota_skipped} call(s) not run; partial results kept.", flush=True)
+            break
         if not args.dry_run:
             print(f"  [checkpoint] size {size} written to {os.path.basename(csv_path)}",
                   flush=True)
@@ -678,6 +781,9 @@ async def main() -> None:
             "corpus_fp": _CORPUS_FP,
             "today_for_date_checks": TODAY,
             "sizes": sizes,
+            "free_only": args.free_only,
+            "pace_s": args.pace_s,
+            "quota_stopped_at_size": quota_stopped_at,
             "models": {m: MODELS[m] for m in models},
             "provenance": "SYNTHETIC full-size form states over real I-90 fields",
             "note_voice_model": ("2.5-flash-native-audio is bidi-only (TEXT modality "

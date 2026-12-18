@@ -2,7 +2,7 @@
 
 **Tracks:** backend/config.py backend/dependencies.py backend/adapters/live_ai_gemini.py backend/adapters/text_ai_gemini.py
 
-*Last updated: 2026-12-16 (bd polyglot-pdf-7wxkb: demo firms may run the voice model on gemini-live-1 through AI Studio.)*
+*Last updated: 2026-12-17 (bd polyglot-pdf-r3ham.18: the whole-form end-of-form check runs on gemini-3.8-flash.)*
 
 How the Gemini models are selected, how to A/B two voice tiers in live testing,
 and how that selection drives cost. The cost mechanics themselves live in
@@ -170,7 +170,8 @@ on project `polyglot-demo-aa709`, 2026-10-21):
 | `gemini-3.8-live` | ✅ | ❌ `1008` | `LiveAIGemini` (location `us-central1`) |
 | `gemini-3.1-flash-lite` | ❌ `404` | ✅ | `TextAIGemini` default model |
 | `gemini-3.5-flash-lite` | ❌ `404` | ✅ | `TextAIGemini` outage fallback |
-| `gemini-2.5-pro` | ✅ | ✅ | whole-form validator, authoring |
+| `gemini-3.8-flash` | ❌ | ✅ | whole-form validator (`VALIDATOR_PRO_MODEL`) |
+| `gemini-2.5-pro` | ✅ | ✅ | authoring (`EXTRACTOR_MODEL`, `OPTION_TRANSLATION_MODEL`) |
 
 `TextAIGemini.DEFAULT_VERTEX_LOCATION` is therefore `"global"`. That is still
 Vertex -- the same project, service account and no-training data terms -- but the

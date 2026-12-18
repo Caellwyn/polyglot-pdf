@@ -45,6 +45,10 @@ EXPECTED_PER_1M = {
     # <=200k-token prompt tier (this app's validator/translation prompts never
     # approach 200k); the page's >200k tier is not carried here.
     "gemini-2.5-pro": {"text_input": 1.25, "cached_input": 0.125, "text_output": 10.00},
+    # The whole-form validator (VALIDATOR_PRO_MODEL). The STANDING rates from
+    # 2027-01-01; the introductory 0.75 / 0.075 / 3.75 ends 2026-12-31 and is
+    # deliberately not carried (cost must never be under-reported).
+    "gemini-3.8-flash": {"text_input": 1.50, "cached_input": 0.15, "text_output": 7.50},
 }
 
 _PER_1M = 1_000_000
