@@ -2,7 +2,7 @@
 
 **Tracks:** backend/config.py backend/dependencies.py backend/adapters/live_ai_gemini.py backend/adapters/text_ai_gemini.py
 
-*Last updated: 2026-12-17 (bd polyglot-pdf-qipq2: gemini-live-1 is priced by an exact-model row with cached-input rates.)*
+*Last updated: 2026-12-18. See [docs/journal/entries/2026-12-18-bd-qipq2-live-1-cost-meter-prices-cached-input.md](../journal/entries/2026-12-18-bd-qipq2-live-1-cost-meter-prices-cached-input.md) for closeout details.*
 
 How the Gemini models are selected, how to A/B two voice tiers in live testing,
 and how that selection drives cost. The cost mechanics themselves live in

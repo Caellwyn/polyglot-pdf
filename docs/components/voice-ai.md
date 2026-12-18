@@ -2,7 +2,7 @@
 
 **Tracks:** backend/adapters/live_ai_gemini.py backend/services/callback_handler.py frontend/src/shared/connection.ts frontend/src/shared/audioManager.ts frontend/src/shared/spellbackPlayer.ts
 
-*Last updated: 2026-12-17 (bd polyglot-pdf-qipq2: the cost meter prices gemini-live-1's cached input per modality.)*
+*Last updated: 2026-12-18. See [docs/journal/entries/2026-12-18-bd-qipq2-live-1-cost-meter-prices-cached-input.md](../journal/entries/2026-12-18-bd-qipq2-live-1-cost-meter-prices-cached-input.md) for closeout details.*
 
 `LiveAIGemini` (`backend/adapters/live_ai_gemini.py`) is the single wrapper around
 the Gemini Live API: it owns the bidirectional session, streams audio, routes tool
