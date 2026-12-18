@@ -22,6 +22,9 @@ import pytest
 from google.genai import types
 
 from backend.adapters.live_ai_gemini import LiveAIGemini
+from backend.dependencies import get_live_1_ai
+from backend.services import live_provider
+from backend.tests.unit.test_live_provider import _settings
 from backend.config import (
     GEMINI_PRICING_BY_FAMILY,
     MODEL_LIVE_1,
@@ -101,11 +104,13 @@ def _usage(cached_text=0, cached_audio=0, headline=None, details=True,
     )
 
 
-async def _run(model, usage):
+async def _run(model, usage, adapter=None):
     """Drive one usage report through the real per-turn handler.
 
+    adapter: an already-built adapter to drive instead of constructing one.
     Returns (adapter, the log.info('token_usage') kwargs, structured metadata)."""
-    adapter = LiveAIGemini(model=model)
+    if adapter is None:
+        adapter = LiveAIGemini(model=model)
     adapter._log = MagicMock()
     adapter._audio_queue = asyncio.Queue()
     adapter._text_queue = asyncio.Queue()
@@ -156,15 +161,48 @@ def test_no_family_row_publishes_cached_rates():
 
 
 def test_the_harness_reads_its_cached_rates_from_the_app_row():
-    scripts = str(Path(__file__).resolve().parents[3] / "scripts" / "spikes")
-    if scripts not in sys.path:
-        sys.path.insert(0, scripts)
-    import measure_form_session_costs as mfsc
+    mfsc = _harness()
     row = get_pricing_for_model(MODEL_LIVE_1)
     assert mfsc.LIVE_CACHED_RATES_BY_TIER["live-1"] == {
         "text_input": row["cached_text_input"],
         "audio_input": row["cached_audio_input"],
     }
+
+
+def _harness():
+    scripts = str(Path(__file__).resolve().parents[3] / "scripts" / "spikes")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import measure_form_session_costs as mfsc
+    return mfsc
+
+
+@pytest.mark.parametrize("events", [
+    # (text in, audio in, cached text, cached audio) per usage event
+    [(6000, 4000, 4000, 3000)],
+    [(6000, 4000, 0, 3000), (7000, 500, 5870, 0)],
+    [(6000, 4000, 0, 0)],
+    [(6000, 0, 6000, 0), (0, 4000, 0, 4000), (9000, 2500, 2870, 1200)],
+])
+def test_the_harness_and_the_app_price_the_same_usage_the_same(events):
+    """The harness prices every input token at the full rate and subtracts
+    cached_input_summary's saved_usd; the app prices through
+    live_input_cost_usd. Same usage, same dollars."""
+    mfsc = _harness()
+    row = get_pricing_for_model(MODEL_LIVE_1)
+    dumps = [{"cached": ct + ca,
+              "prompt_by_modality": {"TEXT": t, "AUDIO": a},
+              "cached_by_modality": {"TEXT": ct, "AUDIO": ca}}
+             for t, a, ct, ca in events]
+    saved = mfsc.cached_input_summary(
+        dumps, row, mfsc.LIVE_CACHED_RATES_BY_TIER["live-1"])["saved_usd"]
+    full = sum(t * row["text_input"] + a * row["audio_input"]
+               for t, a, _, _ in events)
+    app = sum(sum(live_input_cost_usd(row, t, a, ct, ca))
+              for t, a, ct, ca in events)
+    assert full - saved == pytest.approx(app, abs=1e-6)
+    if any(ct or ca for _, _, ct, ca in events):
+        assert saved > 0
 
 
 # --- the arithmetic helper -------------------------------------------------
@@ -210,6 +248,25 @@ async def test_live_1_session_cost_uses_cached_rates_per_modality(
     expected = _live1_expected(6000, 4000, 20, cached_text, cached_audio)
     assert adapter.session_cost_usd() == pytest.approx(expected)
     assert adapter._session_total_cost == pytest.approx(expected)
+
+
+@pytest.mark.asyncio
+async def test_the_adapter_get_live_1_ai_builds_records_the_cached_cost(monkeypatch):
+    """The deployed constructor (backend/dependencies.py), not a look-alike:
+    fails if the adapter it builds is priced off the plain 3.8 row."""
+    # The fake session ends on its own, which the Live 1 supervisor may count
+    # as a failure; keep that pause out of other tests.
+    monkeypatch.setattr(live_provider, "_live_1_paused_until", 0.0)
+    built = get_live_1_ai(_settings())
+    adapter, _, _ = await _run(
+        None, _usage(cached_text=4000, cached_audio=3000), adapter=built)
+    assert adapter is built
+    assert adapter.session_cost_usd() == pytest.approx(
+        _live1_expected(6000, 4000, 20, 4000, 3000))
+    plain_3_8 = GEMINI_PRICING_BY_FAMILY["3.8"]
+    assert adapter.session_cost_usd() < (
+        6000 * plain_3_8["text_input"] + 4000 * plain_3_8["audio_input"]
+        + 20 * plain_3_8["text_output"])
 
 
 @pytest.mark.asyncio

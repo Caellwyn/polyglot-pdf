@@ -75,10 +75,13 @@ offline analysis. Counts and costs only — no field values, no transcript text.
   clamped to `[0, input tokens of that modality]`. A headline
   `cached_content_token_count` the server did not attribute to a modality earns
   NO discount, so the meter can over- but never under-state spend. The per-turn
-  cost, `session_cost_usd()` (what `_session_cost_usd` in
-  `websocket_routes.py` hands to the ledger and the per-link spend cap) and the
-  harness (`scripts/spikes/measure_form_session_costs.py` reads its cached rates
-  from the same row) all share it. The per-turn `token_usage` line and the
+  cost and `session_cost_usd()` (what `_session_cost_usd` in
+  `websocket_routes.py` hands to the ledger and the per-link spend cap) both go
+  through it. The harness (`scripts/spikes/measure_form_session_costs.py`) keeps
+  its own arithmetic (full rate, minus `cached_input_summary`'s saving) but
+  reads its cached rates from the same row, and
+  `backend/tests/unit/test_live_1_cost_meter.py` pins the two to the same
+  dollars for the same usage. The per-turn `token_usage` line and the
   structured `gemini_api_response` metadata carry `cached_text_input_tokens` /
   `cached_audio_input_tokens` (`cached_text_input` / `cached_audio_input` in the
   metadata), counts only. Every per-turn line already carries the model name
