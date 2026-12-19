@@ -246,7 +246,7 @@ _RETRYABLE = ("ConnectError", "ReadError", "ServerError", "ServiceUnavailable",
               # deadline, so a stalled connection blocked the serial loop forever.
               # asyncio.wait_for turns that into a TimeoutError that we retry.
               "TimeoutError", "CancelledError")
-_MAX_TRIES = 4
+_MAX_TRIES = 4  # attempts per text call; --max-tries overrides
 _CALL_TIMEOUT_S = 60  # hard per-attempt deadline; a 132-field call is ~2-5s normally
 
 # Per-model BOUNDED thinking budget (thinking tokens), for the models that think
@@ -304,7 +304,10 @@ def _text_config(model: str) -> types.GenerateContentConfig:
 async def _run(client, model: str, fields: list) -> dict:
     """One call with retry on transient transport errors + a hard per-call
     timeout. Returns {verdict, latency_s, in_tok, out_tok, think_tok, error,
-    retries}. think_tok is the thinking-token count (billed at the OUTPUT rate);
+    retries, attempt_s, total_tok}. attempt_s times the LAST attempt alone (no
+    earlier attempts, no backoff); total_tok is the API's own total, so
+    total - in - out - think shows any tokens the API did not itemize.
+    think_tok is the thinking-token count (billed at the OUTPUT rate);
     out_tok is the ANSWER token count -- kept separate so the findings doc can
     report a distinct thinking-output cost line (the W5 cost guard)."""
     prompt = PROMPT.replace("{state}", _payload_json(fields))
@@ -317,6 +320,7 @@ async def _run(client, model: str, fields: list) -> dict:
     # this probe evaluates). t0 is set once, before the retry loop.
     t0 = time.time()
     for attempt in range(_MAX_TRIES):
+        t_attempt = time.time()
         try:
             resp = await asyncio.wait_for(
                 client.aio.models.generate_content(
@@ -325,7 +329,9 @@ async def _run(client, model: str, fields: list) -> dict:
                 timeout=call_timeout,
             )
             dt = time.time() - t0
+            attempt_s = time.time() - t_attempt
             u = resp.usage_metadata
+            total_tok = getattr(u, "total_token_count", None) if u else None
             in_tok = getattr(u, "prompt_token_count", None) if u else None
             out_tok = getattr(u, "candidates_token_count", None) if u else None
             think_tok = getattr(u, "thoughts_token_count", None) if u else None
@@ -339,10 +345,12 @@ async def _run(client, model: str, fields: list) -> dict:
                 # Model returned non-JSON -- a real model behavior, NOT retried.
                 return {"verdict": {"conflicts": []}, "latency_s": dt,
                         "in_tok": in_tok, "out_tok": out_tok, "think_tok": think_tok,
-                        "error": "json_error", "retries": attempt}
+                        "error": "json_error", "retries": attempt,
+                        "attempt_s": attempt_s, "total_tok": total_tok}
             return {"verdict": {"conflicts": conflicts}, "latency_s": dt,
                     "in_tok": in_tok, "out_tok": out_tok, "think_tok": think_tok,
-                    "error": "", "retries": attempt}
+                    "error": "", "retries": attempt,
+                    "attempt_s": attempt_s, "total_tok": total_tok}
         except Exception as exc:  # noqa: BLE001
             last_exc = type(exc).__name__
             if _FREE_ONLY and _is_quota_429(exc):
@@ -499,6 +507,7 @@ def _cost(model: str, in_tok, out_tok, think_tok=None) -> float | None:
 
 
 async def main() -> None:
+    global _FREE_ONLY, _MAX_TRIES
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--sizes", default="")
@@ -527,8 +536,13 @@ async def main() -> None:
                          "(model, size, case_id) already there with no error and "
                          "the SAME corpus_fp as this run, and print a COMBINED "
                          "matrix over the prior rows plus this run's")
+    ap.add_argument("--max-tries", type=int, default=_MAX_TRIES, dest="max_tries",
+                    help="attempts per text call (default %(default)s); 1 = no "
+                         "retry, so every timing is one call and spend is capped")
     args = ap.parse_args()
-    global _FREE_ONLY
+    if args.max_tries < 1:
+        sys.exit("--max-tries must be >= 1")
+    _MAX_TRIES = args.max_tries
     if args.free_only:
         free_only_key()  # refuse to start (even on --dry-run) if the key is unsafe
         _FREE_ONLY = True
@@ -672,6 +686,9 @@ async def main() -> None:
             "in_tok": r["in_tok"], "out_tok": r["out_tok"],
             "think_tok": think_tok,
             "cost_usd": cost, "error": r["error"], "retries": r.get("retries", 0),
+            "attempt_s": (None if r.get("attempt_s") is None
+                          else round(r["attempt_s"], 3)),
+            "total_tok": r.get("total_tok"),
             # flat union (back-compat) + per-GROUP structure (so a re-score can do
             # full-group matching without re-running): groups '|'-separated,
             # fields within a group ';'-separated.

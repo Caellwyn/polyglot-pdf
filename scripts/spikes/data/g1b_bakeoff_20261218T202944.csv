@@ -1,0 +1,16 @@
+size,model,case_id,cls,distance,is_contradiction,detected,n_flagged,latency_s,in_tok,out_tok,think_tok,cost_usd,error,retries,attempt_s,total_tok,flagged_ids,flagged_groups,corpus_fp
+132,gemini-3.8-flash,s132_clean_foreign_0,clean,0,0,0,0,3.787,3423,6,,0.0051795,,0,3.787,3429,,,2d281700907b
+132,gemini-3.8-flash,s132_crossdate_1,cross_date,53,1,1,1,4.568,3471,76,,0.0057765,,0,4.568,3547,p1_line9_dateofbirth;p8_line5d_additionalinfo[1],p1_line9_dateofbirth;p8_line5d_additionalinfo[1],2d281700907b
+132,gemini-3.8-flash,s132_citystate_2,city_state,1,1,1,1,1.788,3425,73,,0.005685,,0,1.788,3498,p1_line6d_cityortown;p1_line6e_state;p1_line6f_zipcode,p1_line6d_cityortown;p1_line6e_state;p1_line6f_zipcode,2d281700907b
+132,gemini-3.8-flash,s132_statecountry_2,state_country,1,1,1,1,2.38,3391,56,,0.0055065,,0,2.38,3447,p1_line6e_state;p1_line6i_country,p1_line6e_state;p1_line6i_country,2d281700907b
+132,gemini-3.8-flash,s132_zipstate_near_2,zip_state,1,1,1,1,1.305,3425,52,,0.0055275,,0,1.305,3477,p1_line6e_state;p1_line6f_zipcode,p1_line6e_state;p1_line6f_zipcode,2d281700907b
+132,gemini-3.8-flash,s132_clean_dual_0,clean,0,0,0,0,1.63,3421,6,,0.0051765,,0,1.63,3427,,,2d281700907b
+132,gemini-3.8-flash,s132_clean_us_4,clean,0,0,0,0,1.392,3419,6,,0.0051735,,0,1.392,3425,,,2d281700907b
+132,gemini-3.8-flash,s132_crossdate_0,cross_date,53,1,1,1,1.692,3462,79,,0.0057855,,0,1.692,3541,p1_line9_dateofbirth;p8_line3d_additionalinfo,p1_line9_dateofbirth;p8_line3d_additionalinfo,2d281700907b
+132,gemini-3.8-flash,s132_citystate_1,city_state,1,1,1,1,2.084,3425,89,,0.005805,,0,2.084,3514,p1_line6d_cityortown;p1_line6e_state;p1_line6f_zipcode,p1_line6d_cityortown;p1_line6e_state;p1_line6f_zipcode,2d281700907b
+132,gemini-3.8-flash,s132_zipstate_near_4,zip_state,1,1,1,1,1.416,3425,55,,0.00555,,0,1.416,3480,p1_line6e_state;p1_line6f_zipcode,p1_line6e_state;p1_line6f_zipcode,2d281700907b
+132,gemini-3.8-flash,s132_clean_foreign_1,clean,0,0,0,0,3.409,3424,6,252,0.007071,,0,3.409,3682,,,2d281700907b
+132,gemini-3.8-flash,s132_durationyear_1,duration_year,47,1,1,1,2.946,3485,80,,0.0058275,,0,2.946,3565,p1_line15_dateofadmission;p8_line5d_additionalinfo[2],p1_line15_dateofadmission;p8_line5d_additionalinfo[2],2d281700907b
+132,gemini-3.8-flash,s132_citystate_3,city_state,1,1,1,1,1.745,3425,76,,0.0057075,,0,1.745,3501,p1_line6d_cityortown;p1_line6e_state;p1_line6f_zipcode,p1_line6d_cityortown;p1_line6e_state;p1_line6f_zipcode,2d281700907b
+132,gemini-3.8-flash,s132_provinceus_0,province_us,1,1,1,1,2.345,3420,56,,0.00555,,0,2.345,3476,p1_line6e_state;p1_line6g_province,p1_line6e_state;p1_line6g_province,2d281700907b
+132,gemini-3.8-flash,s132_zipstate_near_3,zip_state,1,1,1,1,2.469,3425,54,,0.0055425,,0,2.469,3479,p1_line6e_state;p1_line6f_zipcode,p1_line6e_state;p1_line6f_zipcode,2d281700907b
