@@ -50,7 +50,7 @@ Question scripts (--path):
 Simulated user (--user sim, --schema w7 or i90-v2, bd polyglot-pdf-tmu0f; plan in
 docs/sprint_25_sim-user_plan.md): instead of the fixed script, a persona actor
 listens to what the model said (--ears transcript|stt), picks a move
-(--actor haiku|stub), and the harness renders + speaks it (--tts gtts|chirp3)
+(--actor haiku|gemini|stub), and the harness renders + speaks it (--tts gtts|chirp3)
 only once the turn gate opens (turn_complete/interrupted, no pending tool,
 simulated playback ended, quiet window). Requires --arm dti --continuous.
 Writes the usual artifacts plus <out>/sim_user/<base>.sim-user.json (per-
@@ -2975,10 +2975,26 @@ def probe_stt(stt_fn) -> None:
 def build_actor(kind: str, persona):
     if kind == "stub":
         return _sim_actor.StubActor(persona)
+    if kind == "gemini":
+        # enforce_free_only (required by validate_sim_args for this actor) has
+        # already vetted FREE_GEMINI_API_KEY and aliased GEMINI_API_KEY to it,
+        # so the actor must not re-reject the equal keys. It still reads only
+        # FREE_GEMINI_API_KEY.
+        try:
+            return _sim_actor.GeminiActor(persona, strict_distinct=False)
+        except RuntimeError as exc:
+            raise SystemExit(f"--actor gemini unavailable: {exc}")
     try:
         return _sim_actor.HaikuActor(persona)
     except RuntimeError as exc:
         raise SystemExit(f"--actor haiku unavailable: {exc}")
+
+
+def actor_cost_usd(actor, usage: dict) -> float:
+    """Cost of one decision: the actor's own rate card when it has one (the
+    Gemini free-tier actor is $0), else the Haiku rates."""
+    fn = getattr(actor, "estimate_cost_usd", None)
+    return fn(usage) if callable(fn) else _sim_actor.estimate_cost_usd(usage)
 
 
 # -- run-level guards ------------------------------------------------------
@@ -3072,6 +3088,10 @@ def validate_sim_args(args, persona) -> None:
         raise SystemExit("--user sim does not support --events / --reactivity.")
     if int(getattr(args, "max_user_turns", SIM_DEFAULT_MAX_USER_TURNS)) < 1:
         raise SystemExit("--max-user-turns must be >= 1.")
+    if (getattr(args, "actor", "haiku") == "gemini"
+            and not getattr(args, "free_only", False)):
+        raise SystemExit("--actor gemini needs --free-only (it runs on "
+                         "FREE_GEMINI_API_KEY, vetted by that guard).")
 
 
 # -- scoring helpers -------------------------------------------------------
@@ -3321,7 +3341,7 @@ class SimDriver:
     # -- decisions --------------------------------------------------------
     def _note_decision(self, turn_no: int, decision) -> None:
         self.decisions += 1
-        self.actor_cost_usd += _sim_actor.estimate_cost_usd(decision.usage)
+        self.actor_cost_usd += actor_cost_usd(self.actor, decision.usage)
         for k in self.actor_usage:
             self.actor_usage[k] += int(decision.usage.get(k, 0) or 0)
         if decision.fallback_used:
@@ -3470,7 +3490,7 @@ class SimDriver:
                 "render_error": render_error,
                 "actor_usage": dict(decision.usage),
                 "actor_cost_usd": round(
-                    _sim_actor.estimate_cost_usd(decision.usage), 6),
+                    actor_cost_usd(self.actor, decision.usage), 6),
                 "actor_latency_s": round(decision.latency_s, 3),
                 "tts_chars": len(rendered.text),
                 "response_stalled": None,
@@ -5982,10 +6002,13 @@ def build_parser() -> argparse.ArgumentParser:
                          "model's output transcript (default) or Cloud STT of "
                          "its emitted audio. STT of every generation is run "
                          "and scored either way (divergence log).")
-    ap.add_argument("--actor", choices=["haiku", "stub"], default="haiku",
+    ap.add_argument("--actor", choices=["haiku", "gemini", "stub"],
+                    default="haiku",
                     help="--user sim: the move-choosing backend. haiku = "
                          "Claude Haiku 5.5 via the Claude API "
-                         "(ANTHROPIC_API_KEY); stub = offline rules.")
+                         "(ANTHROPIC_API_KEY); gemini = a free-tier Gemini "
+                         "text model on FREE_GEMINI_API_KEY ($0; needs "
+                         "--free-only); stub = offline rules.")
     ap.add_argument("--persona", default=None,
                     help="--user sim: persona JSON path (default per schema: "
                          "w7 = the non-spelling Ana Reyes persona, i90-v2 = "
