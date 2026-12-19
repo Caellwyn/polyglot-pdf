@@ -49,5 +49,5 @@ that predates the shipped prompt; both now state the new measurement.
 - `backend/scripts/probe_g1b_model_size_bakeoff.py`, `free_only_key.py`, `skip_cases.py`
 - `scripts/spikes/measure_form_session_costs.py`
 - `backend/tests/unit/`: `test_validator_model_3_8_flash.py`, `test_free_only_key.py`,
-  `test_skip_cases.py`, `test_pricing_tables.py`, `test_text_ai_gemini.py`
+  `test_skip_cases.py`, `test_g1b_probe_attempts.py`, `test_pricing_tables.py`, `test_text_ai_gemini.py`
 - `scripts/spikes/data/g1b_bakeoff_2026121*`, `scripts/spikes/validator_3_8_flash_findings.md`
