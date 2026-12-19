@@ -153,9 +153,10 @@ class TextAIGemini(ITextAI):
 
     # Vertex location for the TEXT client. `global`, not us-central1: the 3.x
     # lite models (gemini-3.1-flash-lite, gemini-3.5-flash-lite) are served on
-    # Vertex ONLY at `global` and 404 at us-central1, while gemini-2.5-pro and
-    # gemini-2.5-flash-lite answer at both (all endpoint-verified 2026-10-21, bd
-    # polyglot-pdf-bd1zs). It is still Vertex (same project, service account and
+    # Vertex ONLY at `global` and 404 at us-central1, as is gemini-3.8-flash (the
+    # whole-form validator), while gemini-2.5-pro and
+    # gemini-2.5-flash-lite answer at both (endpoint-verified 2026-10-21, bd
+    # polyglot-pdf-bd1zs; gemini-3.8-flash 2026-11-19). It is still Vertex (same project, service account and
     # no-training terms), but `global` carries no regional data-residency
     # commitment -- see docs/standards/ai-models.md. The LIVE adapter keeps
     # us-central1: gemini-3.8-live is the reverse (regional only, 1008 at global).
@@ -178,11 +179,11 @@ class TextAIGemini(ITextAI):
         self._location = location
         self._api_key = api_key
         # W6 (bd polyglot-pdf-gbus): an optional bounded thinking budget for the
-        # 2.5-pro whole-form validator. None (the lite-tier default) sends NO
+        # whole-form validator. None (the lite-tier default) sends NO
         # thinking_config, so the lite path is byte-for-byte unchanged (its
         # implicit-cache prefix stays stable). A set budget wires a
         # types.ThinkingConfig(thinking_budget=N) into the generate config -- the
-        # W5-measured shape (budget 512; 2.5-pro cannot disable thinking).
+        # W5-measured shape (budget 512, a cost bound: thinking bills as output).
         self._thinking_budget = thinking_budget
 
         # Ordered, de-duplicated model chain: configured model first, then the
@@ -1139,7 +1140,7 @@ class TextAIGemini(ITextAI):
         # stable (bd polyglot-pdf-ow1e).
         if temperature is not None:
             config_kwargs["temperature"] = temperature
-        # W6 (bd polyglot-pdf-gbus): bounded thinking for the 2.5-pro whole-form
+        # W6 (bd polyglot-pdf-gbus): bounded thinking for the whole-form
         # validator (W5 config). None (the lite default) sends no thinking_config,
         # leaving the lite path unchanged. Applies to every model in the chain, but
         # the pro validator is constructed with an EMPTY fallback chain, so this only
@@ -1236,7 +1237,7 @@ class TextAIGemini(ITextAI):
         prompt_tokens = getattr(usage_metadata, "prompt_token_count", None)
         output_tokens = getattr(usage_metadata, "candidates_token_count", None)
         # Thinking tokens bill at the OUTPUT rate but are reported outside
-        # candidates_token_count (bd polyglot-pdf-bd1zs). The 2.5-pro validator
+        # candidates_token_count (bd polyglot-pdf-bd1zs). The whole-form validator
         # runs with a nonzero thinking budget and the 3.x lite models may think,
         # so they are added to the billed output below.
         thoughts_tokens = getattr(usage_metadata, "thoughts_token_count", None) or 0

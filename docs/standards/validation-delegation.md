@@ -2,7 +2,7 @@
 
 **Tracks:** backend/adapters/live_ai_gemini.py backend/adapters/text_ai_gemini.py backend/ports/live_ai_port.py backend/ports/text_ai_port.py backend/dependencies.py backend/utils/field_validator.py backend/services/validator_service.py backend/config.py
 
-*Last updated: 2026-11-21. See [2026-11-21-bd-r3ham.26-digit-readback-clip](../journal/entries/2026-11-21-bd-r3ham.26-digit-readback-clip.md) for closeout details.*
+*Last updated: 2026-12-19. See [docs/journal/entries/2026-12-19-bd-r3ham-18-end-of-form-check-on-3-8-flash.md](../journal/entries/2026-12-19-bd-r3ham-18-end-of-form-check-on-3-8-flash.md) for closeout details.*
 shared across sessions -- stateless, so sharing is safe -- while
 `get_live_ai` stays per-connection. NOTE (bd polyglot-pdf-6dn2n): the date is
 intentionally left at 2026-08-08 -- tracked code has moved since then, so
@@ -206,10 +206,12 @@ the steer through the drain instead.
 
 **W6 (bd polyglot-pdf-gbus) -- the whole-form pro pass is the SOLE end-of-form
 report.** `form_complete` no longer runs the flash-lite window pass. It runs ONE
-whole-form **gemini-2.5-pro** contradiction pass (`handle_form_complete_pro`, thinking
-bounded to 512) -- the tier that catches the cross-page FAR-PAIR contradictions the
+whole-form **gemini-3.8-flash** contradiction pass (`handle_form_complete_pro`, thinking
+bounded to 512 as a cost bound; model env knob `VALIDATOR_PRO_MODEL`, Vertex location
+`global`, empty fallback chain) -- the tier that catches the cross-page FAR-PAIR contradictions the
 ~20-field lite windows structurally cannot see (W5 / bd polyglot-pdf-g0w1 measured
-pro far-pair recall = 1.000, GO). It is REPORT-ONLY exactly like the lite windows:
+far-pair recall = 1.000 with gemini-2.5-pro; gemini-3.8-flash measures the same, 6 of 6,
+see `scripts/spikes/validator_3_8_flash_findings.md`). It is REPORT-ONLY exactly like the lite windows:
 its surviving conflicts ride the SAME `validation_result` -> `validatorFindingsQueue`
 -> `drain_findings` path (zero client change). Two behaviors are W6-specific:
 (1) the pass is FED the already-steered field ids as prompt context AND its conflicts
@@ -217,18 +219,15 @@ are DEDUPED against those steered markers (`_suppress_already_steered`), so a
 contradiction the user already saw + adjudicated mid-form is NOT re-reported; (2) it
 carries an anti-over-flag prompt (`WHOLE_FORM_PRO_SI`) for the Part 5/6
 preparer-interpreter certification block + bracketed-repeat fields -- the W5 precision
-condition (uncorrected whole-form precision was 0.750). Gated by
+condition (whole-form precision without that prompt was 0.750 on gemini-2.5-pro; with it,
+on gemini-3.8-flash, 0 of 15 clean synthetic forms are flagged). Gated by
 `FORM_COMPLETE_PRO_VALIDATOR` (**default-on**, maintainer directive 2026-08-03: the
 end-of-form report is part of the product and its per-form cost is wanted in the
 accounting; set the env var to `false` to disable without a redeploy, in which case
 `handle_form_complete_pro` no-ops clean and `form_complete` reports nothing). Cost is
 bounded by the client's dirty-snapshot guard (see contract 4): ~1 pro call per form
-plus one per post-completion edit. The precision re-measure the W5 condition called for
-has NOT run -- expect some Part 5/6 false positives until it does; they surface as
-report-only questions, never blocks. No bead currently tracks this re-measure (bd
-polyglot-pdf-89mt is a general cost/accuracy re-measure on the deployed W-7 form and
-does not cover Part 5/6 precision on the I-90 validator -- file a bead if this
-re-measure becomes a priority). The lite window pass (`validate_windows`) +
+plus one per post-completion edit. Precision over real forms is
+unmeasured; a false positive surfaces as a report-only question, never a block. The lite window pass (`validate_windows`) +
 section_complete are unchanged.
 
 **Continuous-DTI mode is the production default.** `CONTINUOUS_SESSION` defaults

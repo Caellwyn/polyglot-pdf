@@ -434,7 +434,7 @@ async def test_ask_fail_open_on_no_client():
 
 # --------------------------------------------------------------------------- #
 # W6 (bd polyglot-pdf-gbus): the optional bounded thinking_config for the
-# 2.5-pro whole-form validator. Wired only when thinking_budget is set; the lite
+# whole-form validator. Wired only when thinking_budget is set; the lite
 # path (budget None) sends NO thinking_config (byte-stable prefix preserved).
 # --------------------------------------------------------------------------- #
 
@@ -446,7 +446,7 @@ async def test_thinking_budget_wires_thinking_config():
     with patch("backend.adapters.text_ai_gemini.genai") as mock_genai:
         mock_genai.Client.return_value = mock_client
         adapter = TextAIGemini(api_key="k", vertexai=False,
-                               model="gemini-2.5-pro", thinking_budget=512)
+                               model="gemini-3.8-flash", thinking_budget=512)
     adapter._client = mock_client
     await adapter.validate({"stable_prefix": ["si"], "fresh_tail": ["state"]})
     # The config passed to generate_content carries a thinking_config with budget 512.

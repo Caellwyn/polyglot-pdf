@@ -2212,7 +2212,7 @@ def _tag_text_ai(text_ai, ledger_calls: list, validate_caller: str = "validator"
     inside carries the caller tag, and (b) per-call wall latency is recorded.
     `validate_caller` labels .validate() calls made through THIS instance --
     "validator" for the lite sidecar (the default, back-compat), "pro" for the
-    W6 whole-form gemini-2.5-pro instance (bd polyglot-pdf-gbus, mirrored
+    W6 whole-form gemini-3.8-flash instance (bd polyglot-pdf-gbus, mirrored
     0cyu) -- so build_summary can separate the two in the pro_pass section
     without guessing from the model name alone."""
     orig_ask, orig_validate = text_ai.ask, text_ai.validate
@@ -4304,7 +4304,7 @@ async def run(args) -> int:
             _tag_text_ai(text_ai, text_ledger_calls)
 
         # W6 pro pass (bd polyglot-pdf-gbus, mirrored 0cyu): --pro-pass wires a
-        # SECOND text model -- gemini-2.5-pro, bounded thinking, EMPTY fallback
+        # SECOND text model -- gemini-3.8-flash, bounded thinking, EMPTY fallback
         # chain -- mirroring backend/dependencies.py get_text_ai_pro exactly
         # (same model/thinking-budget knobs off Settings, same "fail-open, never
         # downgrade to lite" contract). Opt-in like use_text_ai's --text-ai.
@@ -4318,10 +4318,11 @@ async def run(args) -> int:
         text_ai_pro = None
         if use_pro_pass:
             if args.vertex:
+                # No location: gemini-3.8-flash is served on Vertex only at
+                # "global" (TextAIGemini's default), as production builds it.
                 text_ai_pro = TextAIGemini(
                     model=settings.VALIDATOR_PRO_MODEL, vertexai=True,
                     project=_vertex_project(),
-                    location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"),
                     fallback_models=(),
                     thinking_budget=settings.VALIDATOR_PRO_THINKING_BUDGET)
             else:
@@ -5437,7 +5438,7 @@ async def run(args) -> int:
         # window-eligibility check (the tail window settles once the LAST
         # field confirms -- no separate isFormComplete release needed, mirror
         # computeReadyWindows' own doc comment), settle any in-flight lite
-        # validator/drain work, THEN the W6 whole-form gemini-2.5-pro pass
+        # validator/drain work, THEN the W6 whole-form gemini-3.8-flash pass
         # (bd polyglot-pdf-gbus, mirrored 0cyu) -- form_complete's SOLE
         # end-of-form report, run at the SAME point production's form_complete
         # handler spawns _run_pro_complete_and_push. Its conflicts ride the
@@ -5892,7 +5893,7 @@ def build_parser() -> argparse.ArgumentParser:
                          "default; ask_secretary then fail-opens as production "
                          "does without a wired text model)")
     ap.add_argument("--pro-pass", action="store_true",
-                    help="wire the W6 end-of-form gemini-2.5-pro whole-form "
+                    help="wire the W6 end-of-form gemini-3.8-flash whole-form "
                          "validator pass (bd polyglot-pdf-gbus), mirroring "
                          "backend/dependencies.py get_text_ai_pro (same model/"
                          "thinking-budget Settings knobs, empty fallback chain). "

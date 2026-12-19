@@ -250,7 +250,7 @@ async def test_thinking_tokens_bill_at_the_output_rate():
     """thoughts_token_count is billed as OUTPUT (bd polyglot-pdf-bd1zs).
 
     The SDK reports thinking outside candidates_token_count; the pricing page's
-    output rate "includes thinking tokens". The 2.5-pro validator runs with a
+    output rate "includes thinking tokens". The whole-form validator runs with a
     thinking budget and the 3.x lite models may think, so dropping it would
     under-state every such call. Exact figure, not `> 0`, so a regression that
     ignores thoughts fails here.

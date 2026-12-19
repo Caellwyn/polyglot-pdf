@@ -12,7 +12,7 @@
  *   (a) FALSE COMPLETION -- isFormComplete skipped the field, so the form read
  *       complete with a visibly empty required field on screen. Since 2026-08-03
  *       that also SPENDS MONEY: completion fires the default-ON end-of-form pro
- *       validator (~$0.0093/call) against an incomplete snapshot.
+ *       validator (~$0.006/call) against an incomplete snapshot.
  *   (b) UNREACHABLE BY VOICE -- computeNextField never offered it, switch_field
  *       refused it with reason:'hidden', handleFieldUpdate called it
  *       unavailable, and suggestNavigationCandidates omitted it. A required

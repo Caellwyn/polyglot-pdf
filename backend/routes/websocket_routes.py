@@ -554,7 +554,7 @@ async def _handle_fill_session(
 
 		async def _run_pro_complete_and_push(fields: list) -> None:
 			"""W6 (bd polyglot-pdf-gbus): background runner for the whole-form
-			gemini-2.5-pro pass at form_complete. Pushes the SAME report-only
+			gemini-3.8-flash pass at form_complete. Pushes the SAME report-only
 			`validation_result` envelope the client already consumes, so the pro
 			conflicts ride the existing validatorFindingsQueue -> drain_findings ->
 			steer path with ZERO client changes. Crash-safe + fail-open: no pro wired
@@ -1030,7 +1030,7 @@ async def _handle_fill_session(
 					# B4 (bd polyglot-pdf-jnjj.16) emits this once when the whole form is
 					# confirmed (re-emitted after a post-completion edit). Carries the
 					# WHOLE-form contract-2 payload. W6 (bd polyglot-pdf-gbus): form_complete
-					# is the SOLE end-of-form report -- it runs the whole-form gemini-2.5-pro
+					# is the SOLE end-of-form report -- it runs the whole-form gemini-3.8-flash
 					# pass (catching cross-page far pairs the lite windows miss), NOT the lite
 					# window pass. Ack immediately + run the pro pass in the background; it
 					# pushes the REPORT-ONLY `validation_result` envelope (W3 shape) so the

@@ -1,0 +1,14 @@
+size,model,case_id,cls,distance,is_contradiction,detected,n_flagged,latency_s,in_tok,out_tok,think_tok,cost_usd,error,retries,flagged_ids,flagged_groups,corpus_fp
+132,gemini-3.8-flash,s132_clean_territory_0,clean,0,0,0,0,191.092,3372,6,,0.005103,,2,,,2d281700907b
+132,gemini-3.8-flash,s132_durationyear_2,duration_year,47,1,1,1,24.11,3476,94,,0.005919,,0,p1_line15_dateofadmission;p8_line4d_additionalinfo,p1_line15_dateofadmission;p8_line4d_additionalinfo,2d281700907b
+132,gemini-3.8-flash,s132_futuredob_0,future_dob,0,1,1,2,220.038,3426,129,,0.0061065,,3,p1_line15_dateofadmission;p1_line9_dateofbirth,p1_line9_dateofbirth|p1_line15_dateofadmission;p1_line9_dateofbirth,2d281700907b
+132,gemini-3.8-flash,s132_statecountry_3,state_country,1,1,1,1,202.325,3392,49,,0.0054555,,1,p1_line6e_state;p1_line6i_country,p1_line6e_state;p1_line6i_country,2d281700907b
+132,gemini-3.8-flash,s132_clean_territory_1,clean,0,0,0,0,4.578,3374,6,,0.005106,,0,,,2d281700907b
+132,gemini-3.8-flash,s132_clean_us_0,clean,0,0,0,0,95.547,3424,6,,0.005181,,0,,,2d281700907b
+132,gemini-3.8-flash,s132_admissiondob_0,admission_dob,6,1,1,1,16.728,3426,88,,0.005799,,0,p1_line15_dateofadmission;p1_line9_dateofbirth,p1_line15_dateofadmission;p1_line9_dateofbirth,2d281700907b
+132,gemini-3.8-flash,s132_provinceus_0,province_us,1,1,0,0,153.447,,,,,TimeoutError,3,,,2d281700907b
+132,gemini-3.8-flash,s132_zipstate_near_1,zip_state,1,1,1,1,109.359,3427,69,,0.005658,,1,p1_line6d_cityortown;p1_line6e_state;p1_line6f_zipcode,p1_line6d_cityortown;p1_line6e_state;p1_line6f_zipcode,2d281700907b
+132,gemini-3.8-flash,s132_clean_territory_2,clean,0,0,0,0,38.309,3382,6,107,0.0059205,,0,,,2d281700907b
+132,gemini-3.8-flash,s132_clean_us_1,clean,0,0,0,0,80.974,3424,6,,0.005181,,1,,,2d281700907b
+132,gemini-3.8-flash,s132_admissiondob_1,admission_dob,6,1,1,1,7.517,3426,70,,0.005664,,0,p1_line15_dateofadmission;p1_line9_dateofbirth,p1_line15_dateofadmission;p1_line9_dateofbirth,2d281700907b
+132,gemini-3.8-flash,s132_provinceus_1,province_us,1,1,1,1,4.689,3423,57,,0.005562,,1,p1_line6e_state;p1_line6g_province,p1_line6e_state;p1_line6g_province,2d281700907b

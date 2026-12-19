@@ -21,7 +21,9 @@ MODELS:
   TEXT generateContent path: gemini-2.5-flash-lite, gemini-2.5-flash,
   gemini-3.1-flash-lite, gemini-3-flash-preview, gemini-3.5-flash,
   gemini-2.5-pro (the far-pair coverage candidate, bd W5 / g0w1 -- run with a
-  BOUNDED thinking_budget; see THINKING_BUDGET below, it CANNOT be turned off).
+  BOUNDED thinking_budget; see THINKING_BUDGET below, it CANNOT be turned off),
+  gemini-3.8-flash (the production whole-form validator, bd
+  polyglot-pdf-r3ham.18; same bounded budget of 512).
   LIVE bidi path (the voice model, gemini-2.5-flash-native-audio): it is bidi-ONLY
   (no generateContent and TEXT modality is rejected, error 1007), so it IS run
   here but via a Live session in tool-calling mode (_run_live) -- it reports the
@@ -62,7 +64,9 @@ from google.genai import types
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
+from backend.scripts.free_only_key import free_only_key  # noqa: E402
 from backend.scripts.g1b_corpus import build_corpus  # noqa: E402
+from backend.scripts.skip_cases import select_prior_rows, skip_keys  # noqa: E402
 from backend.scripts.g1b_corpus import corpus_fingerprint  # noqa: E402
 
 # Stamp every row + the meta with the corpus version so the offline re-scorer
@@ -97,6 +101,12 @@ MODELS = {
     # arm is therefore ALWAYS run with a BOUNDED thinking_budget (THINKING_BUDGET
     # below) so thinking-output cost is capped and measurable. See _run.
     "gemini-2.5-pro":         {"in": 1.25, "out": 10.00},
+    # gemini-3.8-flash: the production whole-form validator (VALIDATOR_PRO_MODEL).
+    # Standing rates from 2027-01-01 ($1.50/M in, $7.50/M out incl. thinking); the
+    # introductory rate through 2026-12-31 is $0.75 / $3.75. The higher rate is
+    # used so the cost column never under-reports. Run with the same bounded
+    # thinking budget (THINKING_BUDGET below).
+    "gemini-3.8-flash":       {"in": 1.50, "out": 7.50},
     # 3.5-flash: the accuracy tier for the end-of-form sweep. List prices per the
     # AI Studio pricing page (in $1.50/M; out ~$6.00/M) -- VERIFY before quoting a
     # final $/form; the matrix uses them for relative cost. Context caching (cached
@@ -194,13 +204,16 @@ def _payload_json(fields: list) -> str:
     return json.dumps({"fields": filled}, indent=None)
 
 
-def _client() -> genai.Client:
+def _client(free_only: bool = False) -> genai.Client:
     """Vertex by DEFAULT (maintainer directive 2026-07-12: all live-model work
     runs on Vertex so costs land on the tracked billing project). Mirrors the
     production adapter's construction (backend/adapters/text_ai_gemini.py):
     VERTEXAI=true (default) -> ADC + GOOGLE_CLOUD_PROJECT; set VERTEXAI=false
-    with GEMINI_API_KEY only for a deliberate AI Studio run.
+    with GEMINI_API_KEY only for a deliberate AI Studio run. free_only=True builds
+    an AI Studio client from FREE_GEMINI_API_KEY alone (vertexai=False).
     """
+    if free_only:
+        return genai.Client(vertexai=False, api_key=free_only_key())
     if os.environ.get("VERTEXAI", "true").lower() == "true":
         project = os.environ.get("GOOGLE_CLOUD_PROJECT")
         if not project:
@@ -233,7 +246,7 @@ _RETRYABLE = ("ConnectError", "ReadError", "ServerError", "ServiceUnavailable",
               # deadline, so a stalled connection blocked the serial loop forever.
               # asyncio.wait_for turns that into a TimeoutError that we retry.
               "TimeoutError", "CancelledError")
-_MAX_TRIES = 4
+_MAX_TRIES = 4  # attempts per text call; --max-tries overrides
 _CALL_TIMEOUT_S = 60  # hard per-attempt deadline; a 132-field call is ~2-5s normally
 
 # Per-model BOUNDED thinking budget (thinking tokens), for the models that think
@@ -250,8 +263,28 @@ _CALL_TIMEOUT_S = 60  # hard per-attempt deadline; a 132-field call is ~2-5s nor
 # a little reasoning to catch far-apart pairs. Tune upward only with a fresh cost
 # estimate. A per-model timeout override lets a thinking model exceed the default
 # 60s per-attempt deadline without loosening it for the fast arms.
-THINKING_BUDGET = {"gemini-2.5-pro": 512}
-_CALL_TIMEOUT_OVERRIDE_S = {"gemini-2.5-pro": 120}
+THINKING_BUDGET = {"gemini-2.5-pro": 512, "gemini-3.8-flash": 512}
+_CALL_TIMEOUT_OVERRIDE_S = {"gemini-2.5-pro": 120, "gemini-3.8-flash": 120}
+
+# --free-only run state. _FREE_ONLY makes the first daily-quota 429 STOP the run
+# (no retry: retrying a spent daily quota just burns calls and time) while keeping
+# every result recorded so far. _QUOTA_STOP is set by the call that saw the 429 and
+# read by every call that has not started yet.
+_FREE_ONLY = False
+_QUOTA_STOP = False
+_QUOTA_ERRORS = ("quota_429_stop", "quota_skipped")
+
+
+def _is_quota_429(exc: Exception) -> bool:
+    """True for a rate-limit / quota 429 that is NOT a per-minute limit. The
+    google-genai SDK raises ClientError with code 429 and status
+    RESOURCE_EXHAUSTED; a per-minute limit names itself 'PerMinute' in the quota
+    id and costs only that case (an error row; the run goes on), anything else
+    (the daily quota) is a stop."""
+    text = str(exc)
+    is_429 = (getattr(exc, "code", None) == 429 or "RESOURCE_EXHAUSTED" in text
+              or type(exc).__name__ == "ResourceExhausted")
+    return is_429 and "perminute" not in text.lower().replace(" ", "")
 
 
 def _text_config(model: str) -> types.GenerateContentConfig:
@@ -272,7 +305,10 @@ def _text_config(model: str) -> types.GenerateContentConfig:
 async def _run(client, model: str, fields: list) -> dict:
     """One call with retry on transient transport errors + a hard per-call
     timeout. Returns {verdict, latency_s, in_tok, out_tok, think_tok, error,
-    retries}. think_tok is the thinking-token count (billed at the OUTPUT rate);
+    retries, attempt_s, total_tok}. attempt_s times the LAST attempt alone (no
+    earlier attempts, no backoff); total_tok is the API's own total, so
+    total - in - out - think shows any tokens the API did not itemize.
+    think_tok is the thinking-token count (billed at the OUTPUT rate);
     out_tok is the ANSWER token count -- kept separate so the findings doc can
     report a distinct thinking-output cost line (the W5 cost guard)."""
     prompt = PROMPT.replace("{state}", _payload_json(fields))
@@ -285,6 +321,7 @@ async def _run(client, model: str, fields: list) -> dict:
     # this probe evaluates). t0 is set once, before the retry loop.
     t0 = time.time()
     for attempt in range(_MAX_TRIES):
+        t_attempt = time.time()
         try:
             resp = await asyncio.wait_for(
                 client.aio.models.generate_content(
@@ -293,7 +330,9 @@ async def _run(client, model: str, fields: list) -> dict:
                 timeout=call_timeout,
             )
             dt = time.time() - t0
+            attempt_s = time.time() - t_attempt
             u = resp.usage_metadata
+            total_tok = getattr(u, "total_token_count", None) if u else None
             in_tok = getattr(u, "prompt_token_count", None) if u else None
             out_tok = getattr(u, "candidates_token_count", None) if u else None
             think_tok = getattr(u, "thoughts_token_count", None) if u else None
@@ -307,12 +346,20 @@ async def _run(client, model: str, fields: list) -> dict:
                 # Model returned non-JSON -- a real model behavior, NOT retried.
                 return {"verdict": {"conflicts": []}, "latency_s": dt,
                         "in_tok": in_tok, "out_tok": out_tok, "think_tok": think_tok,
-                        "error": "json_error", "retries": attempt}
+                        "error": "json_error", "retries": attempt,
+                        "attempt_s": attempt_s, "total_tok": total_tok}
             return {"verdict": {"conflicts": conflicts}, "latency_s": dt,
                     "in_tok": in_tok, "out_tok": out_tok, "think_tok": think_tok,
-                    "error": "", "retries": attempt}
+                    "error": "", "retries": attempt,
+                    "attempt_s": attempt_s, "total_tok": total_tok}
         except Exception as exc:  # noqa: BLE001
             last_exc = type(exc).__name__
+            if _FREE_ONLY and _is_quota_429(exc):
+                global _QUOTA_STOP
+                _QUOTA_STOP = True
+                return {"verdict": {"conflicts": []}, "latency_s": time.time() - t0,
+                        "in_tok": None, "out_tok": None, "think_tok": None,
+                        "error": "quota_429_stop", "retries": attempt}
             if last_exc in _RETRYABLE and attempt < _MAX_TRIES - 1:
                 await asyncio.sleep(1.5 * (attempt + 1))  # linear backoff
                 continue
@@ -461,6 +508,7 @@ def _cost(model: str, in_tok, out_tok, think_tok=None) -> float | None:
 
 
 async def main() -> None:
+    global _FREE_ONLY, _MAX_TRIES
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--sizes", default="")
@@ -475,7 +523,32 @@ async def main() -> None:
                          "precision prompt lifts the 0.750 whole-form precision W5 "
                          "measured. Run pro at size 132 with this flag for the W6 "
                          "precision re-measure (orchestrator-gated live spend).")
+    ap.add_argument("--free-only", action="store_true", dest="free_only",
+                    help="use ONLY FREE_GEMINI_API_KEY on AI Studio (vertexai=False); "
+                         "refuses to start if it is missing or equals GEMINI_API_KEY. "
+                         "Stops cleanly, keeping partial results, at the first "
+                         "daily-quota 429 instead of retrying.")
+    ap.add_argument("--pace-s", type=float, default=0.0, dest="pace_s",
+                    help="minimum seconds between the START of consecutive live "
+                         "calls (default 0 = unpaced); pair with --concurrency 1 "
+                         "on a free tier")
+    ap.add_argument("--skip-cases-in", default="", dest="skip_cases_in",
+                    help="comma-separated earlier result CSV(s): skip every "
+                         "(model, size, case_id) already there with no error and "
+                         "the SAME corpus_fp as this run, and print a COMBINED "
+                         "matrix over the prior rows plus this run's")
+    ap.add_argument("--max-tries", type=int, default=_MAX_TRIES, dest="max_tries",
+                    help="attempts per text call (default %(default)s); 1 = no "
+                         "retry, so every timing is one call and spend is capped")
     args = ap.parse_args()
+    if args.max_tries < 1:
+        sys.exit("--max-tries must be >= 1")
+    _MAX_TRIES = args.max_tries
+    if args.free_only:
+        free_only_key()  # refuse to start (even on --dry-run) if the key is unsafe
+        _FREE_ONLY = True
+    if args.pace_s < 0:
+        sys.exit("--pace-s must be >= 0")
 
     if args.prod_prompt:
         # Swap the probe PROMPT for the production SI so the re-measure reflects
@@ -498,13 +571,24 @@ async def main() -> None:
             print(f"unknown model {m}; known: {list(MODELS)}", flush=True)
             sys.exit(2)
 
-    client = None if args.dry_run else _client()
+    client = None if args.dry_run else _client(free_only=args.free_only)
 
     rows = []  # per (model, size, case) record
+    prior_rows = []
+    if args.skip_cases_in:
+        prior_rows = select_prior_rows(
+            [x.strip() for x in args.skip_cases_in.split(",") if x.strip()],
+            _CORPUS_FP, models, sizes)
+        print(f"[skip-cases-in] {len(prior_rows)} prior row(s) with no error and "
+              f"corpus_fp {_CORPUS_FP} will be skipped", flush=True)
+    skip = skip_keys(prior_rows)
+    quota_stopped_at = None
     # (model,size) -> accumulators
-    cell = defaultdict(lambda: {"tp": 0, "fn": 0, "fp": 0, "tn": 0,
-                                "lat": [], "cost": [], "in": [], "out": [],
-                                "think": [], "errors": 0})
+    def _new_cell():
+        return {"tp": 0, "fn": 0, "fp": 0, "tn": 0, "lat": [], "cost": [],
+                "in": [], "out": [], "think": [], "errors": 0}
+
+    cell = defaultdict(_new_cell)
 
     # Stamp + paths fixed up front so we can CHECKPOINT the CSV after each size --
     # a long sweep that dies mid-run (the first attempt hung ~2h on a stuck call)
@@ -528,6 +612,18 @@ async def main() -> None:
     # rate limits. Each _run still measures its OWN latency, so per-call speed
     # numbers stay accurate under concurrency.
     sem = asyncio.Semaphore(args.concurrency)
+    pace_lock = asyncio.Lock()
+    pace_state = {"last": 0.0}
+
+    async def _pace():
+        # Space call STARTS at least --pace-s apart (serialized through a lock).
+        if args.pace_s <= 0:
+            return
+        async with pace_lock:
+            wait = pace_state["last"] + args.pace_s - time.monotonic()
+            if wait > 0:
+                await asyncio.sleep(wait)
+            pace_state["last"] = time.monotonic()
 
     async def _one(size, case, model):
         if args.dry_run:
@@ -537,42 +633,52 @@ async def main() -> None:
                 "latency_s": 0.0, "in_tok": 10, "out_tok": 2, "think_tok": None,
                 "error": "", "retries": 0}
         async with sem:
+            if _QUOTA_STOP:
+                return size, case, model, {
+                    "verdict": {"conflicts": []}, "latency_s": 0.0,
+                    "in_tok": None, "out_tok": None, "think_tok": None,
+                    "error": "quota_skipped", "retries": 0}
+            await _pace()
             if MODELS[model].get("live"):
                 r = await _run_live(client, model, case.fields)
             else:
                 r = await _run(client, model, case.fields)
         return size, case, model, r
 
-    def _record(size, case, model, r):
-        flagged = _flagged_sets(r["verdict"])
-        det = _detected(case.expected_conflicts, flagged)
-        c = cell[(model, size)]
+    def _tally(c, row):
+        """Fold one CSV-shaped result row into a (model, size) accumulator. Used
+        for this run's rows AND for prior rows in the COMBINED matrix, so both are
+        scored by the same code."""
         # TWO kinds of "error" must be scored DIFFERENTLY (Codex review):
         #  - TRANSPORT failure (timeout / 5xx / connect) = "no measurement";
         #    excluded from tp/fn/fp/tn, only the error rate tracks it.
         #  - MODEL-FORMAT failure (json_error / no_tool_call) = the model produced
         #    no usable verdict = an empty verdict = a MISS on a contradiction (FN),
         #    a clean-pass on a clean case (TN). Excluding it would inflate recall.
-        if r["error"] and not _is_model_format_error(r["error"]):
+        if row["error"] and not _is_model_format_error(row["error"]):
             c["errors"] += 1
         else:
-            # scored: a model-format error has flagged=[] -> det=False already.
-            if case.is_contradiction:
-                c["tp" if det else "fn"] += 1
+            # scored: a model-format error has flagged=[] -> detected=0 already.
+            if row["is_contradiction"]:
+                c["tp" if row["detected"] else "fn"] += 1
             else:
-                c["fp" if flagged else "tn"] += 1
+                c["fp" if row["n_flagged"] else "tn"] += 1
+        c["lat"].append(row["latency_s"])
+        if row["in_tok"] is not None:
+            c["in"].append(row["in_tok"])
+        if row["out_tok"] is not None:
+            c["out"].append(row["out_tok"])
+        if row["think_tok"] is not None:
+            c["think"].append(row["think_tok"])
+        if row["cost_usd"] is not None:
+            c["cost"].append(row["cost_usd"])
+
+    def _record(size, case, model, r):
+        flagged = _flagged_sets(r["verdict"])
+        det = _detected(case.expected_conflicts, flagged)
         think_tok = r.get("think_tok")
-        c["lat"].append(r["latency_s"])
-        if r["in_tok"] is not None:
-            c["in"].append(r["in_tok"])
-        if r["out_tok"] is not None:
-            c["out"].append(r["out_tok"])
-        if think_tok is not None:
-            c["think"].append(think_tok)
         cost = _cost(model, r["in_tok"], r["out_tok"], think_tok)
-        if cost is not None:
-            c["cost"].append(cost)
-        rows.append({
+        row = {
             "size": size, "model": model, "case_id": case.case_id,
             "cls": case.cls, "distance": case.distance,
             "is_contradiction": int(case.is_contradiction),
@@ -581,6 +687,9 @@ async def main() -> None:
             "in_tok": r["in_tok"], "out_tok": r["out_tok"],
             "think_tok": think_tok,
             "cost_usd": cost, "error": r["error"], "retries": r.get("retries", 0),
+            "attempt_s": (None if r.get("attempt_s") is None
+                          else round(r["attempt_s"], 3)),
+            "total_tok": r.get("total_tok"),
             # flat union (back-compat) + per-GROUP structure (so a re-score can do
             # full-group matching without re-running): groups '|'-separated,
             # fields within a group ';'-separated.
@@ -590,19 +699,32 @@ async def main() -> None:
             # clean-corpus run is never blended with older contaminated runs that
             # share case_ids (Codex review, PR #253).
             "corpus_fp": _CORPUS_FP,
-        })
+        }
+        rows.append(row)
+        _tally(cell[(model, size)], row)
 
     for size in sizes:
         corpus = build_corpus(size)
         nc = sum(1 for c in corpus if c.is_contradiction)
         print(f"\n=== size {size}: {len(corpus)} cases ({nc} contra) x {len(models)} models ===",
               flush=True)
-        tasks = [_one(size, case, model) for case in corpus for model in models]
+        tasks = [_one(size, case, model) for case in corpus for model in models
+                 if (model, size, case.case_id) not in skip]
+        if args.skip_cases_in:
+            total = len(corpus) * len(models)
+            print(f"  [skip-cases-in] size {size}: skipped {total - len(tasks)}, "
+                  f"remaining {len(tasks)} of {total}", flush=True)
         done = 0
+        quota_skipped = 0
         for coro in asyncio.as_completed(tasks):
             size_, case_, model_, r = await coro
-            _record(size_, case_, model_, r)
             done += 1
+            if r["error"] in _QUOTA_ERRORS:
+                # Not a measurement: the daily quota ended the run. Keep what is
+                # recorded, skip the rest.
+                quota_skipped += 1
+                continue
+            _record(size_, case_, model_, r)
             if done % len(models) == 0:
                 print(f"  size {size}: {done}/{len(tasks)} calls done", flush=True)
             if done % 16 == 0:
@@ -610,6 +732,11 @@ async def main() -> None:
                 # per-size-only checkpoint lost a near-complete 132 cell when the
                 # last few straggler retries kept the process alive past the size.
         _checkpoint_csv()  # final flush for this size
+        if quota_skipped:
+            quota_stopped_at = size
+            print(f"\n[free-only] DAILY QUOTA 429 -- stopped cleanly at size {size}: "
+                  f"{quota_skipped} call(s) not run; partial results kept.", flush=True)
+            break
         if not args.dry_run:
             print(f"  [checkpoint] size {size} written to {os.path.basename(csv_path)}",
                   flush=True)
@@ -618,39 +745,53 @@ async def main() -> None:
     def pct(n, d):
         return n / d if d else float("nan")
 
-    print("\n\n=== MATRIX: recall / precision / median-latency / mean-cost ===", flush=True)
-    print(f"{'model':<24} {'size':>5} {'recall':>7} {'prec':>6} {'lat_p50':>8} "
-          f"{'lat_p90':>8} {'cost_mean':>10} {'in_med':>7} {'out_med':>7} "
-          f"{'think_med':>9} {'err':>4}", flush=True)
-    summary = {}
-    for model in models:
-        for size in sizes:
-            c = cell.get((model, size))
-            if not c:
-                continue
-            rec = pct(c["tp"], c["tp"] + c["fn"])
-            prec = pct(c["tp"], c["tp"] + c["fp"])
-            lat = sorted(c["lat"])
-            p50 = statistics.median(lat) if lat else float("nan")
-            p90 = lat[int(0.9 * (len(lat) - 1))] if lat else float("nan")
-            cost_mean = statistics.mean(c["cost"]) if c["cost"] else float("nan")
-            in_med = statistics.median(c["in"]) if c["in"] else float("nan")
-            out_med = statistics.median(c["out"]) if c["out"] else float("nan")
-            # think_med: median thinking tokens/call (the cost line the W5 guard
-            # tracks). NaN for arms that do not report thoughts_token_count.
-            think_med = statistics.median(c["think"]) if c["think"] else float("nan")
-            summary[f"{model}@{size}"] = {
-                "recall": rec, "precision": prec, "tp": c["tp"], "fn": c["fn"],
-                "fp": c["fp"], "tn": c["tn"], "lat_p50": p50, "lat_p90": p90,
-                "cost_mean": cost_mean, "in_med": in_med, "out_med": out_med,
-                "think_med": think_med, "errors": c["errors"],
-            }
-            print(f"{model:<24} {size:>5} {rec:>7.3f} {prec:>6.3f} {p50:>8.2f} "
-                  f"{p90:>8.2f} {cost_mean*1000:>9.4f}m {in_med:>7.0f} {out_med:>7.0f} "
-                  f"{think_med:>9.0f} {c['errors']:>4}", flush=True)
-    print("  (cost_mean shown in milli-dollars per call: 1.0m = $0.001; "
-          "think_med = median thinking tokens/call, billed at the output rate)",
-          flush=True)
+    def _print_matrix(title, cell_):
+        print(f"\n\n=== {title}: recall / precision / median-latency / mean-cost ===", flush=True)
+        print(f"{'model':<24} {'size':>5} {'recall':>7} {'prec':>6} {'lat_p50':>8} "
+              f"{'lat_p90':>8} {'cost_mean':>10} {'in_med':>7} {'out_med':>7} "
+              f"{'think_med':>9} {'err':>4}", flush=True)
+        summary = {}
+        for model in models:
+            for size in sizes:
+                c = cell_.get((model, size))
+                if not c:
+                    continue
+                rec = pct(c["tp"], c["tp"] + c["fn"])
+                prec = pct(c["tp"], c["tp"] + c["fp"])
+                lat = sorted(c["lat"])
+                p50 = statistics.median(lat) if lat else float("nan")
+                p90 = lat[int(0.9 * (len(lat) - 1))] if lat else float("nan")
+                cost_mean = statistics.mean(c["cost"]) if c["cost"] else float("nan")
+                in_med = statistics.median(c["in"]) if c["in"] else float("nan")
+                out_med = statistics.median(c["out"]) if c["out"] else float("nan")
+                # think_med: median thinking tokens/call (the cost line the W5 guard
+                # tracks). NaN for arms that do not report thoughts_token_count.
+                think_med = statistics.median(c["think"]) if c["think"] else float("nan")
+                summary[f"{model}@{size}"] = {
+                    "recall": rec, "precision": prec, "tp": c["tp"], "fn": c["fn"],
+                    "fp": c["fp"], "tn": c["tn"], "lat_p50": p50, "lat_p90": p90,
+                    "cost_mean": cost_mean, "in_med": in_med, "out_med": out_med,
+                    "think_med": think_med, "errors": c["errors"],
+                }
+                print(f"{model:<24} {size:>5} {rec:>7.3f} {prec:>6.3f} {p50:>8.2f} "
+                      f"{p90:>8.2f} {cost_mean*1000:>9.4f}m {in_med:>7.0f} {out_med:>7.0f} "
+                      f"{think_med:>9.0f} {c['errors']:>4}", flush=True)
+        print("  (cost_mean shown in milli-dollars per call: 1.0m = $0.001; "
+              "think_med = median thinking tokens/call, billed at the output rate)",
+              flush=True)
+        return summary
+
+    summary = _print_matrix("MATRIX", cell)
+    combined_summary = None
+    if args.skip_cases_in:
+        cell_all = defaultdict(_new_cell)
+        for pr in prior_rows:
+            _tally(cell_all[(pr["model"], pr["size"])], pr)
+        for rr in rows:
+            _tally(cell_all[(rr["model"], rr["size"])], rr)
+        combined_summary = _print_matrix(
+            f"COMBINED (prior {len(prior_rows)} row(s) from --skip-cases-in + "
+            f"this run {len(rows)} row(s))", cell_all)
 
     if args.dry_run:
         print("\n[dry-run] scoring matrix verified; no live numbers recorded.", flush=True)
@@ -678,6 +819,13 @@ async def main() -> None:
             "corpus_fp": _CORPUS_FP,
             "today_for_date_checks": TODAY,
             "sizes": sizes,
+            "free_only": args.free_only,
+            "skip_cases_in": [os.path.basename(x.strip()) for x in
+                              args.skip_cases_in.split(",") if x.strip()],
+            "skipped_count": len(prior_rows),
+            "combined_summary": combined_summary,
+            "pace_s": args.pace_s,
+            "quota_stopped_at_size": quota_stopped_at,
             "models": {m: MODELS[m] for m in models},
             "provenance": "SYNTHETIC full-size form states over real I-90 fields",
             "note_voice_model": ("2.5-flash-native-audio is bidi-only (TEXT modality "

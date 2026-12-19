@@ -1,0 +1,37 @@
+{
+  "bead": "polyglot-pdf-0zp3",
+  "stamp": "20261217T164720",
+  "corpus_fp": "2d281700907b",
+  "today_for_date_checks": "2026-06-17",
+  "sizes": [
+    132
+  ],
+  "free_only": true,
+  "pace_s": 6.0,
+  "quota_stopped_at_size": 132,
+  "models": {
+    "gemini-3.8-flash": {
+      "in": 1.5,
+      "out": 7.5
+    }
+  },
+  "provenance": "SYNTHETIC full-size form states over real I-90 fields",
+  "note_voice_model": "2.5-flash-native-audio is bidi-only (TEXT modality rejected); when run, it goes via a Live session in tool-calling mode (_run_live), not generate_content.",
+  "summary": {
+    "gemini-3.8-flash@132": {
+      "recall": 1.0,
+      "precision": 1.0,
+      "tp": 9,
+      "fn": 0,
+      "fp": 0,
+      "tn": 6,
+      "lat_p50": 14.665447235107422,
+      "lat_p90": 24.69148564338684,
+      "cost_mean": 0.0058544,
+      "in_med": 3423,
+      "out_med": 55,
+      "think_med": 254,
+      "errors": 0
+    }
+  }
+}

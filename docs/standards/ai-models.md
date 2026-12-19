@@ -2,7 +2,7 @@
 
 **Tracks:** backend/config.py backend/dependencies.py backend/adapters/live_ai_gemini.py backend/adapters/text_ai_gemini.py
 
-*Last updated: 2026-12-18. See [docs/journal/entries/2026-12-18-bd-qipq2-live-1-cost-meter-prices-cached-input.md](../journal/entries/2026-12-18-bd-qipq2-live-1-cost-meter-prices-cached-input.md) for closeout details.*
+*Last updated: 2026-12-19. See [docs/journal/entries/2026-12-19-bd-r3ham-18-end-of-form-check-on-3-8-flash.md](../journal/entries/2026-12-19-bd-r3ham-18-end-of-form-check-on-3-8-flash.md) for closeout details.*
 
 How the Gemini models are selected, how to A/B two voice tiers in live testing,
 and how that selection drives cost. The cost mechanics themselves live in
@@ -162,15 +162,16 @@ way; a Vertex session behaves as it did without the exception.
 ## Vertex location: Live is regional, text is `global`
 
 The two adapters build their Vertex clients at **different locations**, because
-the models they serve are published in different places (all endpoint-verified
-on project `polyglot-demo-aa709`, 2026-10-21):
+the models they serve are published in different places (endpoint-verified on
+project `polyglot-demo-aa709`, 2026-10-21; `gemini-3.8-flash` 2026-11-19):
 
 | Model | `us-central1` | `global` | Used by |
 |-------|---------------|----------|---------|
 | `gemini-3.8-live` | ✅ | ❌ `1008` | `LiveAIGemini` (location `us-central1`) |
 | `gemini-3.1-flash-lite` | ❌ `404` | ✅ | `TextAIGemini` default model |
 | `gemini-3.5-flash-lite` | ❌ `404` | ✅ | `TextAIGemini` outage fallback |
-| `gemini-2.5-pro` | ✅ | ✅ | whole-form validator, authoring |
+| `gemini-3.8-flash` | ❌ `404` | ✅ | whole-form validator (`VALIDATOR_PRO_MODEL`) |
+| `gemini-2.5-pro` | ✅ | ✅ | authoring (`EXTRACTOR_MODEL`, `OPTION_TRANSLATION_MODEL`) |
 
 `TextAIGemini.DEFAULT_VERTEX_LOCATION` is therefore `"global"`. That is still
 Vertex -- the same project, service account and no-training data terms -- but the

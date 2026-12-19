@@ -49,7 +49,7 @@ def get_text_ai(settings: Settings = Depends(get_settings)) -> ITextAI:
 
 
 def get_text_ai_pro(settings: Settings = Depends(get_settings)) -> ITextAI | None:
-    """W6 (bd polyglot-pdf-gbus): the gemini-2.5-pro whole-form validator for the
+    """W6 (bd polyglot-pdf-gbus): the gemini-3.8-flash whole-form validator for the
     end-of-form pro pass. Returns None unless FORM_COMPLETE_PRO_VALIDATOR is on;
     when it is OFF, this returns None and the service's handle_form_complete_pro
     no-ops clean. The flag now DEFAULTS ON (maintainer directive 2026-08-03), so

@@ -1,5 +1,5 @@
 """W6 (bd polyglot-pdf-gbus): FormFillingService.handle_form_complete_pro -- the
-whole-form gemini-2.5-pro contradiction pass at form_complete (the SOLE end-of-form
+whole-form gemini-3.8-flash contradiction pass at form_complete (the SOLE end-of-form
 report, catching cross-page far pairs the lite windows miss).
 
 Exercises the service method with a mocked pro ITextAI, proving the W6 exit

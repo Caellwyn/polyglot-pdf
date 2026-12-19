@@ -49,7 +49,7 @@ class FormFillingService:
         # so unit tests that exercise only form logic need not wire it; the
         # ask_secretary handler fail-opens when it is None.
         self._text_ai = text_ai
-        # W6 (bd polyglot-pdf-gbus): the gemini-2.5-pro whole-form validator for the
+        # W6 (bd polyglot-pdf-gbus): the gemini-3.8-flash whole-form validator for the
         # end-of-form pro pass. None unless FORM_COMPLETE_PRO_VALIDATOR is on (the
         # dependency wires it only when the flag is set), so handle_form_complete_pro
         # no-ops when the pro pass is disabled. The flag DEFAULTS ON since
@@ -2188,7 +2188,7 @@ class FormFillingService:
         return {"conflicts": reported}
 
     async def handle_form_complete_pro(self, fields: list) -> dict:
-        """W6 (bd polyglot-pdf-gbus): the WHOLE-FORM gemini-2.5-pro contradiction
+        """W6 (bd polyglot-pdf-gbus): the WHOLE-FORM gemini-3.8-flash contradiction
         pass at form_complete -- the SOLE end-of-form report. It catches cross-page
         (far-pair) contradictions the ~20-field lite windows cannot see (W5 measured
         recall 1.000). REPORT-ONLY, like the lite windows: it returns the surviving

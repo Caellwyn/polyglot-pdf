@@ -7,7 +7,7 @@ live pricing page (and dated in a comment beside it) or explicitly None -- and a
 None fails a test until an operator reads the page and fills it in.
 
 TEXT_GENERATION_PRICING was verified against ai.google.dev/gemini-api/docs/pricing
-on 2026-10-21 and is complete.
+on 2026-10-21 (gemini-3.8-flash on 2026-12-19) and is complete.
 
 TTS_PRICING_USD_PER_CHAR is complete too: the Chirp 3 HD rate was read from
 cloud.google.com/text-to-speech/pricing by the maintainer on 2026-09-14 (the
@@ -32,7 +32,8 @@ from backend.config import (
 # rate silently bills cache hits at full price.
 REQUIRED_TEXT_COLUMNS = {"text_input", "cached_input", "text_output"}
 
-# Per-1M list prices as read from the page on 2026-10-21 (Standard paid tier).
+# Per-1M list prices as read from the page on 2026-10-21 (Standard paid tier);
+# gemini-3.8-flash on 2026-12-19.
 # Held here as the HUMAN-READABLE source figures so a drifted table fails
 # against the number someone actually verified, not against itself.
 EXPECTED_PER_1M = {
@@ -45,6 +46,10 @@ EXPECTED_PER_1M = {
     # <=200k-token prompt tier (this app's validator/translation prompts never
     # approach 200k); the page's >200k tier is not carried here.
     "gemini-2.5-pro": {"text_input": 1.25, "cached_input": 0.125, "text_output": 10.00},
+    # The whole-form validator (VALIDATOR_PRO_MODEL). The STANDING rates from
+    # 2027-01-01; the introductory 0.75 / 0.075 / 3.75 ends 2026-12-31 and is
+    # deliberately not carried (cost must never be under-reported).
+    "gemini-3.8-flash": {"text_input": 1.50, "cached_input": 0.15, "text_output": 7.50},
 }
 
 _PER_1M = 1_000_000
