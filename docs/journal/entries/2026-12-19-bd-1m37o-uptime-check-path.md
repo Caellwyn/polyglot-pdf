@@ -39,7 +39,14 @@ A search of every tracked `.sh` file for options whose value starts with `/`
 found no other affected call.
 
 Not done: attaching a notification channel or an alert policy to the uptime
-checks. Both need a destination chosen by the maintainer.
+checks. Both need a destination chosen by the maintainer (bd
+polyglot-pdf-4znw1, which also covers docs that describe an alert on a failed
+`/health` probe that does not exist).
+
+Reviews: fresh-eyes (Sonnet) NO-GAPS in round 1; Opus cross-surface NO-GAPS in
+round 1. Adopted: the test module docstring. Deferred: 4znw1. Left as is: the
+test needs Git's `bash` on PATH rather than WSL's, like the repo's other
+bash-backed tests.
 
 ## Lessons
 

@@ -2,8 +2,10 @@
 and IAM grants (Epic 3 bead 8, E3.8).
 
 This is an OPERATOR script -- no deploy pipeline runs it, and no CI step
-executes gcloud -- so the only mechanical guard available is pinning the
-SHIPPED SCRIPT TEXT, matching tests/test_setup_telemetry_script.py,
+executes gcloud -- so most guards here pin the SHIPPED SCRIPT TEXT. The
+exception is the uptime path, where the text was right and what gcloud
+received was not: that test runs the shell function against a stub gcloud.
+The text pins match tests/test_setup_telemetry_script.py,
 tests/test_setup_firestore_ttl_script.py and
 tests/test_setup_admin_service_scheduler.py.
 
