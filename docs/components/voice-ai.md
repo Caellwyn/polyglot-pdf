@@ -2,7 +2,7 @@
 
 **Tracks:** backend/adapters/live_ai_gemini.py backend/services/callback_handler.py frontend/src/shared/connection.ts frontend/src/shared/audioManager.ts frontend/src/shared/spellbackPlayer.ts
 
-*Last updated: 2026-12-09. See [journal/entries/2026-12-09-bd-r3ham.30-gemini-4-live-ai-studio-harness.md](../journal/entries/2026-12-09-bd-r3ham.30-gemini-4-live-ai-studio-harness.md) for closeout details.*
+*Last updated: 2026-12-18. See [docs/journal/entries/2026-12-18-bd-qipq2-live-1-cost-meter-prices-cached-input.md](../journal/entries/2026-12-18-bd-qipq2-live-1-cost-meter-prices-cached-input.md) for closeout details.*
 
 `LiveAIGemini` (`backend/adapters/live_ai_gemini.py`) is the single wrapper around
 the Gemini Live API: it owns the bidirectional session, streams audio, routes tool
@@ -475,7 +475,9 @@ path tolerates a missing id.
 ## Cost tracking
 
 Each response's `usage_metadata` is split by modality, priced via
-`get_pricing_for_model(self._model_name)`, accumulated into
+`get_pricing_for_model(self._model_name)` (input via `live_input_cost_usd`, which
+applies the cached-input rates of a row that publishes them, i.e. gemini-live-1;
+see [logging-and-cost.md](../standards/logging-and-cost.md)), accumulated into
 `self._session_total_cost` / `_session_total_tokens` -- AND
 `_connection_total_cost`, which must be fed in LOCKSTEP: it is the one the
 client-link spend ceiling reads (`session_cost_usd()`, bd polyglot-pdf-ik7e),
