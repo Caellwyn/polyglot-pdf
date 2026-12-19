@@ -19,9 +19,11 @@ Pieces:
   - HaikuActor: Claude Haiku 5.5 via the Claude API (anthropic SDK,
     ANTHROPIC_API_KEY), strict JSON output. Deliberately NOT Vertex: Vertex
     bills Google pay-as-you-go, the Claude API uses Anthropic credits.
+  - GeminiActor: the same contract on an AI Studio FREE-tier Gemini text model
+    (google-genai, FREE_GEMINI_API_KEY only, never the billed key); $0.
 
-Offline-importable: the `anthropic` package is imported lazily in
-HaikuActor only. ASCII only.
+Offline-importable: `anthropic` and `google.genai` are imported lazily in
+HaikuActor / GeminiActor only. ASCII only.
 """
 from __future__ import annotations
 
@@ -631,6 +633,25 @@ def _usage_dict(u: Any) -> dict:
             "cache_creation": g("cache_creation_input_tokens")}
 
 
+_SILENCE_MARKER = re.compile(
+    r"<\s*no\s+speech\s*>|\{\s*pause\s*\}|\(\s*silence\s*\)", re.I)
+_SILENCE_FILLER = re.compile(r"[\s.\u2026]+")
+
+
+def is_silence(text) -> bool:
+    """True when the heard text holds no words: None, empty or whitespace,
+    "(silence)", only dots or ellipses, or only "<no speech>" / "{pause}"
+    markers in any combination. Any real word or digit, however short or
+    however many markers precede it, makes it NOT silence ("<no speech>{pause}
+    You said A, N, N, A. Is that correct?" is a read-back)."""
+    if text is None:
+        return True
+    if not isinstance(text, str):
+        return False
+    rest = _SILENCE_MARKER.sub(" ", text)
+    return _SILENCE_FILLER.sub("", rest) == ""
+
+
 def _nonempty(text) -> str:
     """The Claude API rejects empty / whitespace-only user content (400). A
     turn with no model speech (e.g. a silent tool turn) is '(silence)'."""
@@ -728,3 +749,217 @@ class HaikuActor:
                 model_text, history,
                 {"error": "%s: %s" % (type(exc).__name__, exc)}, usage, t0)
 
+
+
+# --------------------------------------------------------------------------
+# GeminiActor (free tier, $0)
+# --------------------------------------------------------------------------
+# A current lite text model on the AI Studio free tier (docs/standards/
+# ai-models.md); it is not the model the speech-to-text step uses, so the two
+# do not share a rate-limit bucket.
+GEMINI_ACTOR_MODEL = "gemini-3.1-flash-lite"
+FREE_KEY_ENV = "FREE_GEMINI_API_KEY"
+# Waits (s) before each retry of a rate-limited (429 / 503) request; the
+# length is the retry cap.
+GEMINI_RETRY_DELAYS_S = (8.0, 20.0, 45.0)
+_RETRYABLE = ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE")
+
+
+# Extra rules appended to the shared system prompt for GeminiActor ONLY
+# (HaikuActor's prompt is its recorded baseline and must not change). Each one
+# closes a gap measured when replaying recorded Haiku runs
+# (scripts/spikes/sim_actor_gemini_findings.md).
+GEMINI_EXTRA_RULES = (
+    "- If the interviewer's text is empty, \"(silence)\", \"...\" or only a "
+    "\"<no speech>\" or \"{pause}\" marker with no words, nothing was said: "
+    "use repeat_request.",
+    "- If the interviewer is only inviting you to begin or waiting for you "
+    "(\"take your time\", \"whenever you are ready\") and asks for no fact on "
+    "the sheet, use acknowledge.",
+    "- Check a read-back piece by piece against the fact sheet: every letter, "
+    "digit and word must match. One wrong letter or digit makes the whole "
+    "read-back wrong.",
+    "- A read-back that says a field is blank, left out, not provided, not "
+    "selected or the same as something else is right ONLY when the fact sheet "
+    "says you have nothing for that field (for example \"I do not have ...\"). "
+    "If the sheet gives a value for the field, that read-back is WRONG: use "
+    "reject_and_correct.",
+    "- When you reject a wrong read-back, the move is always "
+    "reject_and_correct (the harness spells the correction when needed). "
+    "Use spell only when the interviewer asks you to spell something.",
+    "- When a read-back matches the fact sheet, use confirm even if you "
+    "answered or corrected that same field a moment ago.",
+)
+
+
+def gemini_system_prompt(persona: Persona) -> str:
+    return build_system_prompt(persona) + "\n" + "\n".join(GEMINI_EXTRA_RULES)
+
+
+def free_gemini_key(env=None, strict_distinct: bool = True) -> str:
+    """The AI Studio FREE-tier key, read ONLY from FREE_GEMINI_API_KEY.
+
+    GEMINI_API_KEY is a billed project on the maintainer's machine and is never
+    read as a source. Raises RuntimeError when the free key is missing, or (when
+    strict_distinct) when it equals GEMINI_API_KEY / GOOGLE_API_KEY, since then
+    which project it bills is unclear. The harness passes strict_distinct=False
+    because its --free-only guard has already vetted the key and then aliased
+    GEMINI_API_KEY to it on purpose."""
+    env = os.environ if env is None else env
+    free = (env.get(FREE_KEY_ENV) or "").strip()
+    if not free:
+        raise RuntimeError("GeminiActor needs %s (the unbilled project) in "
+                           "the environment" % FREE_KEY_ENV)
+    others = [(env.get("GOOGLE_API_KEY") or "").strip()]
+    if strict_distinct:
+        others.append((env.get("GEMINI_API_KEY") or "").strip())
+    if free in others:
+        raise RuntimeError("%s is the same key as GEMINI_API_KEY or "
+                           "GOOGLE_API_KEY, so which project it bills is "
+                           "unclear" % FREE_KEY_ENV)
+    return free
+
+
+def _gemini_usage(meta: Any) -> dict:
+    def g(name: str) -> int:
+        v = getattr(meta, name, 0) if meta is not None else 0
+        return int(v) if isinstance(v, (int, float)) else 0
+    return {"input": g("prompt_token_count"),
+            "output": g("candidates_token_count") + g("thoughts_token_count"),
+            "cache_read": g("cached_content_token_count"),
+            "cache_creation": 0}
+
+
+class GeminiActor:
+    """Free-tier Gemini text actor: same contract as HaikuActor.
+
+    Same system prompt (build_system_prompt), same decision schema
+    (move_schema, checked by validate_decision), same history shape, same
+    fallback to the stub on any invalid output or backend failure. Differences:
+    a rate-limited request (429 / 503) is retried up to len(GEMINI_RETRY_DELAYS_S)
+    times with a wait first, and the cost is always $0 (free tier).
+
+    Uses the AI Studio client (vertexai=False) with FREE_GEMINI_API_KEY only;
+    a missing key raises at construction. The key is never logged or stored
+    outside the client.
+    """
+
+    cost_usd_per_call = 0.0
+
+    def __init__(self, persona: Persona, client: Any = None,
+                 model: str = GEMINI_ACTOR_MODEL, max_output_tokens: int = 200,
+                 env=None, strict_distinct: bool = True, sleep=None,
+                 retry_delays=GEMINI_RETRY_DELAYS_S, thinking_config=None):
+        self._api_key = None
+        if client is None:
+            self._api_key = free_gemini_key(env, strict_distinct)
+        self.persona = persona
+        self._client = client
+        self.model = model
+        self.max_output_tokens = max_output_tokens
+        self.thinking_config = thinking_config or {"thinking_level": "MINIMAL"}
+        self.retry_delays = tuple(retry_delays)
+        self._sleep = sleep
+        self.stub = StubActor(persona)
+        self.schema = move_schema(persona.facts)
+        self.system_text = gemini_system_prompt(persona)
+
+    @staticmethod
+    def estimate_cost_usd(usage: dict) -> float:
+        return 0.0
+
+    def _get_client(self):
+        if self._client is None:
+            from google import genai  # lazy: keeps the module offline-importable
+            self._client = genai.Client(api_key=self._api_key, vertexai=False)
+        return self._client
+
+    def build_request(self, model_text: str, history: list) -> dict:
+        """Keyword arguments for client.models.generate_content, built from
+        plain dicts (the SDK coerces them) so this stays SDK-free."""
+        contents: list = []
+        for h in history or []:
+            contents.append({"role": "user",
+                             "parts": [{"text": _nonempty(h["model_text"])}]})
+            contents.append({"role": "model", "parts": [{"text": json.dumps(
+                {"move": h["move"], "field_key": h["field_key"]})}]})
+        contents.append({"role": "user",
+                         "parts": [{"text": _nonempty(model_text)}]})
+        return {
+            "model": self.model,
+            "contents": contents,
+            "config": {
+                "system_instruction": self.system_text,
+                "response_mime_type": "application/json",
+                "response_json_schema": self.schema,
+                "temperature": 0,
+                "max_output_tokens": self.max_output_tokens,
+                "thinking_config": dict(self.thinking_config),
+            },
+        }
+
+    async def _fallback(self, model_text: str, history: list, raw: Any,
+                        usage: dict, t0: float) -> Decision:
+        d = await self.stub.decide(model_text, history)
+        d.raw = raw
+        d.valid = False
+        d.fallback_used = True
+        d.usage = usage
+        d.latency_s = time.perf_counter() - t0
+        return d
+
+    async def _generate(self, req: dict):
+        client = self._get_client()
+        for attempt in range(len(self.retry_delays) + 1):
+            try:
+                resp = await asyncio.to_thread(
+                    client.models.generate_content, **req)
+                if asyncio.iscoroutine(resp):
+                    resp = await resp
+                return resp
+            except Exception as exc:  # noqa: BLE001
+                retryable = any(t in str(exc) for t in _RETRYABLE)
+                if not retryable or attempt == len(self.retry_delays):
+                    raise
+                delay = self.retry_delays[attempt]
+                if self._sleep is not None:
+                    self._sleep(delay)
+                else:
+                    await asyncio.sleep(delay)
+
+    async def decide(self, model_text: str, history: list) -> Decision:
+        t0 = time.perf_counter()
+        usage = {"input": 0, "output": 0, "cache_read": 0, "cache_creation": 0}
+        if is_silence(model_text):
+            # Nothing was said: the answer is always "say that again", so no
+            # request is made (GeminiActor only; HaikuActor still asks Haiku).
+            return Decision(move="repeat_request", field_key=NONE_KEY,
+                            raw={"rule": "silence"}, valid=True,
+                            fallback_used=False, usage=usage,
+                            latency_s=time.perf_counter() - t0)
+        try:
+            req = self.build_request(model_text, history)
+            resp = await self._generate(req)
+            usage = _gemini_usage(getattr(resp, "usage_metadata", None))
+            text = getattr(resp, "text", None)
+            if not isinstance(text, str) or not text.strip():
+                return await self._fallback(model_text, history,
+                                            {"error": "no text"}, usage, t0)
+            try:
+                obj = json.loads(text)
+            except ValueError:
+                return await self._fallback(model_text, history,
+                                            {"error": "bad json", "text": text},
+                                            usage, t0)
+            ok, why = validate_decision(obj, self.persona.facts)
+            if not ok:
+                return await self._fallback(model_text, history,
+                                            {"error": why, "obj": obj}, usage, t0)
+            return Decision(move=obj["move"], field_key=obj["field_key"],
+                            raw=obj, valid=True, fallback_used=False,
+                            usage=usage, latency_s=time.perf_counter() - t0)
+        except Exception as exc:  # noqa: BLE001 -- any backend failure falls back
+            return await self._fallback(
+                model_text, history,
+                {"error": "%s: %s" % (type(exc).__name__, str(exc)[:200])},
+                usage, t0)

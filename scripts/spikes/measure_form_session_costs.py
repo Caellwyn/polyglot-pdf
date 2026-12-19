@@ -50,7 +50,7 @@ Question scripts (--path):
 Simulated user (--user sim, --schema w7 or i90-v2, bd polyglot-pdf-tmu0f; plan in
 docs/sprint_25_sim-user_plan.md): instead of the fixed script, a persona actor
 listens to what the model said (--ears transcript|stt), picks a move
-(--actor haiku|stub), and the harness renders + speaks it (--tts gtts|chirp3)
+(--actor haiku|gemini|stub), and the harness renders + speaks it (--tts gtts|chirp3)
 only once the turn gate opens (turn_complete/interrupted, no pending tool,
 simulated playback ended, quiet window). Requires --arm dti --continuous.
 Writes the usual artifacts plus <out>/sim_user/<base>.sim-user.json (per-
@@ -106,6 +106,7 @@ if str(_REPO_ROOT) not in sys.path:
 from backend.adapters.live_ai_gemini import LiveAIGemini  # noqa: E402
 from backend import config as _config  # noqa: E402
 from backend.config import (  # noqa: E402
+    MODEL_LIVE_1,
     MODEL_NATIVE_PREMIUM,
     MODEL_NATIVE_STANDARD,
     MODEL_NATIVE_STANDARD_VERTEX,
@@ -155,9 +156,13 @@ MODELS = {
 # Cached-input rates (USD per token) for Live tiers that publish them. A tier
 # with no row has no published cached rate, so its cached tokens are priced at
 # the full input rate.
+# Read from the app's own pricing row (backend/config.py
+# GEMINI_PRICING_BY_MODEL) so the harness and the live cost meter cannot drift.
 LIVE_CACHED_RATES_BY_TIER = {
-    "live-1": {"text_input": 0.0375 / 1_000_000,
-               "audio_input": 0.15 / 1_000_000},
+    "live-1": {
+        "text_input": get_pricing_for_model(MODEL_LIVE_1)["cached_text_input"],
+        "audio_input": get_pricing_for_model(MODEL_LIVE_1)["cached_audio_input"],
+    },
 }
 
 
@@ -2970,10 +2975,26 @@ def probe_stt(stt_fn) -> None:
 def build_actor(kind: str, persona):
     if kind == "stub":
         return _sim_actor.StubActor(persona)
+    if kind == "gemini":
+        # enforce_free_only (required by validate_sim_args for this actor) has
+        # already vetted FREE_GEMINI_API_KEY and aliased GEMINI_API_KEY to it,
+        # so the actor must not re-reject the equal keys. It still reads only
+        # FREE_GEMINI_API_KEY.
+        try:
+            return _sim_actor.GeminiActor(persona, strict_distinct=False)
+        except RuntimeError as exc:
+            raise SystemExit(f"--actor gemini unavailable: {exc}")
     try:
         return _sim_actor.HaikuActor(persona)
     except RuntimeError as exc:
         raise SystemExit(f"--actor haiku unavailable: {exc}")
+
+
+def actor_cost_usd(actor, usage: dict) -> float:
+    """Cost of one decision: the actor's own rate card when it has one (the
+    Gemini free-tier actor is $0), else the Haiku rates."""
+    fn = getattr(actor, "estimate_cost_usd", None)
+    return fn(usage) if callable(fn) else _sim_actor.estimate_cost_usd(usage)
 
 
 # -- run-level guards ------------------------------------------------------
@@ -3067,6 +3088,10 @@ def validate_sim_args(args, persona) -> None:
         raise SystemExit("--user sim does not support --events / --reactivity.")
     if int(getattr(args, "max_user_turns", SIM_DEFAULT_MAX_USER_TURNS)) < 1:
         raise SystemExit("--max-user-turns must be >= 1.")
+    if (getattr(args, "actor", "haiku") == "gemini"
+            and not getattr(args, "free_only", False)):
+        raise SystemExit("--actor gemini needs --free-only (it runs on "
+                         "FREE_GEMINI_API_KEY, vetted by that guard).")
 
 
 # -- scoring helpers -------------------------------------------------------
@@ -3316,7 +3341,7 @@ class SimDriver:
     # -- decisions --------------------------------------------------------
     def _note_decision(self, turn_no: int, decision) -> None:
         self.decisions += 1
-        self.actor_cost_usd += _sim_actor.estimate_cost_usd(decision.usage)
+        self.actor_cost_usd += actor_cost_usd(self.actor, decision.usage)
         for k in self.actor_usage:
             self.actor_usage[k] += int(decision.usage.get(k, 0) or 0)
         if decision.fallback_used:
@@ -3465,7 +3490,7 @@ class SimDriver:
                 "render_error": render_error,
                 "actor_usage": dict(decision.usage),
                 "actor_cost_usd": round(
-                    _sim_actor.estimate_cost_usd(decision.usage), 6),
+                    actor_cost_usd(self.actor, decision.usage), 6),
                 "actor_latency_s": round(decision.latency_s, 3),
                 "tts_chars": len(rendered.text),
                 "response_stalled": None,
@@ -5571,11 +5596,11 @@ async def run(args) -> int:
     # the run would burn real money and answer nothing about caching.
     #
     # cache_summary is the headline: if `reported` is False, the Live API never
-    # populated cached_content_token_count and our full-rate pricing is correct.
-    # If it is True with non-zero totals, the Live cost path is MISSING a
-    # discount and every figure this harness has ever produced is an
-    # over-estimate (live_ai_gemini._cost_for_turn prices all prompt tokens at
-    # the full input rate; GEMINI_PRICING_BY_FAMILY has no cached row).
+    # populated cached_content_token_count and full-rate pricing is correct.
+    # If it is True with non-zero totals, this harness's full-rate rows
+    # over-state the run and cached_input (below) holds the correction. The
+    # app's own meter applies the discount only for a model with cached rates
+    # in GEMINI_PRICING_BY_MODEL (gemini-live-1); no family row has any.
     cached_vals = [d.get("cached") for d in usage_dumps]
     cached_nums = [c for c in cached_vals if isinstance(c, (int, float))]
     meta["cached_curve"] = cached_vals
@@ -5978,10 +6003,13 @@ def build_parser() -> argparse.ArgumentParser:
                          "model's output transcript (default) or Cloud STT of "
                          "its emitted audio. STT of every generation is run "
                          "and scored either way (divergence log).")
-    ap.add_argument("--actor", choices=["haiku", "stub"], default="haiku",
+    ap.add_argument("--actor", choices=["haiku", "gemini", "stub"],
+                    default="haiku",
                     help="--user sim: the move-choosing backend. haiku = "
                          "Claude Haiku 5.5 via the Claude API "
-                         "(ANTHROPIC_API_KEY); stub = offline rules.")
+                         "(ANTHROPIC_API_KEY); gemini = a free-tier Gemini "
+                         "text model on FREE_GEMINI_API_KEY ($0; needs "
+                         "--free-only); stub = offline rules.")
     ap.add_argument("--persona", default=None,
                     help="--user sim: persona JSON path (default per schema: "
                          "w7 = the non-spelling Ana Reyes persona, i90-v2 = "

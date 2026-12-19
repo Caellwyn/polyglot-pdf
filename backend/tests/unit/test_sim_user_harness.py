@@ -1069,6 +1069,38 @@ class TestGuards:
             mfsc.validate_sim_args(args, PERSONA)
         assert needle in str(ei.value)
 
+    def test_gemini_actor_is_a_choice_and_needs_free_only(self):
+        base = ["--user", "sim", "--schema", "w7", "--arm", "dti",
+                "--continuous", "--actor", "gemini"]
+        args = mfsc.build_parser().parse_args(base)
+        assert args.actor == "gemini"
+        with pytest.raises(SystemExit) as ei:
+            mfsc.validate_sim_args(args, PERSONA)
+        assert "--free-only" in str(ei.value)
+        mfsc.validate_sim_args(
+            mfsc.build_parser().parse_args(base + ["--free-only"]), PERSONA)
+
+    def test_build_actor_gemini_uses_only_the_free_key(self, monkeypatch):
+        monkeypatch.setenv("FREE_GEMINI_API_KEY", "free-k")
+        # what enforce_free_only leaves behind: GEMINI_API_KEY aliased
+        monkeypatch.setenv("GEMINI_API_KEY", "free-k")
+        monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+        a = mfsc.build_actor("gemini", PERSONA)
+        assert isinstance(a, sim_actor.GeminiActor)
+        monkeypatch.delenv("FREE_GEMINI_API_KEY")
+        with pytest.raises(SystemExit) as ei:
+            mfsc.build_actor("gemini", PERSONA)
+        assert "FREE_GEMINI_API_KEY" in str(ei.value)
+
+    def test_gemini_decisions_cost_nothing_haiku_decisions_do_not(self):
+        usage = {"input": 1_000_000, "output": 1_000_000, "cache_read": 0,
+                 "cache_creation": 0}
+        free = sim_actor.GeminiActor(PERSONA, client=object())
+        assert mfsc.actor_cost_usd(free, usage) == 0.0
+        haiku = sim_actor.HaikuActor(PERSONA, client=object())
+        assert mfsc.actor_cost_usd(haiku, usage) > 0.5
+        assert mfsc.actor_cost_usd(sim_actor.StubActor(PERSONA), usage) > 0.5
+
     def test_persona_for_another_form_is_refused(self):
         other = sim_actor.Persona("p", "i90", "d", {"spells_unprompted": False},
                                   PERSONA.facts)

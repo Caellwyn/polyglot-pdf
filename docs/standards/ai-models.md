@@ -2,7 +2,7 @@
 
 **Tracks:** backend/config.py backend/dependencies.py backend/adapters/live_ai_gemini.py backend/adapters/text_ai_gemini.py
 
-*Last updated: 2026-12-17 (bd polyglot-pdf-r3ham.18: the whole-form end-of-form check runs on gemini-3.8-flash.)*
+*Last updated: 2026-12-19. See [docs/journal/entries/2026-12-19-bd-r3ham-18-end-of-form-check-on-3-8-flash.md](../journal/entries/2026-12-19-bd-r3ham-18-end-of-form-check-on-3-8-flash.md) for closeout details.*
 
 How the Gemini models are selected, how to A/B two voice tiers in live testing,
 and how that selection drives cost. The cost mechanics themselves live in
@@ -222,6 +222,9 @@ the demo exception above, which serves `gemini-live-1` and nothing else.
 - **When adding a new Live tier/family,** add the model constant here *and* a
   pricing row in `GEMINI_PRICING_BY_FAMILY` (config.py) -- `model_family()` matches
   the rows' keys, so an unlisted family bills at `DEFAULT_PRICING_FAMILY` (`3.8`).
+  A model with a price of its own (like `gemini-live-1`, with cached-input rates)
+  gets an exact row in `GEMINI_PRICING_BY_MODEL` instead; it keeps the family's
+  tool/wire contract.
   Also check the family-gated branches in `live_ai_gemini.py` (`thinking_config`,
   tool `behavior`, the text-turn send method) against the new model's migration
   notes. See [logging-and-cost.md](logging-and-cost.md).
