@@ -32,6 +32,10 @@ last cases on Vertex (2026-12-18).
 - Fresh-eyes review (Sonnet, 1 round): no blocking gap. Adopted: comments that
   still named the old model or its $0.0093 cost, an unmeasured claim about a
   zero thinking budget, a wrong probe docstring, and the live app-path check.
+- Cross-surface review (Opus, 1 round): no behavioral gap. Fixed two wrong
+  statements: the sprint 26 plan still said to drop this model for the cheap
+  checker, and the new price and endpoint rows sat under older check dates.
+  Deferred: bd polyglot-pdf-79gvn.
 
 ## Lessons
 

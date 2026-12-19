@@ -115,7 +115,7 @@ simplicity and speed, not money. Each is removed only if accuracy holds.
 
 | System | Plan |
 |---|---|
-| End-of-form check on `gemini-2.5-pro` | Remove the separate pro model; its model is past retirement. Run the cheap checker over the whole form instead (existing bead `polyglot-pdf-r3ham.18`). |
+| End-of-form check on `gemini-2.5-pro` | Keep the check, on `gemini-3.8-flash` (maintainer decision 2026-12-17; bead `polyglot-pdf-r3ham.18`). `gemini-2.5-pro` is past retirement. |
 | Secretary (looks up official instructions) | Trial: put the reference text in the cached prompt and drop the tool. |
 | Spell-back clip (app spells the stored value aloud) | Trial last, strictest bar. It failed on 3.8 (2 of 15 read-backs wrong), and it lets the user hear a wrongly stored letter. |
 | Cheap per-section checker | Keep: costs almost nothing and scored 1.000 on its test set. |

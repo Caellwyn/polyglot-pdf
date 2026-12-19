@@ -95,7 +95,8 @@ offline analysis. Counts and costs only — no field values, no transcript text.
 
   `TEXT_GENERATION_PRICING` prices the plain `generate_content` endpoint (the
   secretary / validator / translation paths), per 1M tokens, verified against
-  ai.google.dev/gemini-api/docs/pricing on 2026-10-21:
+  ai.google.dev/gemini-api/docs/pricing on 2026-10-21 (`gemini-3.8-flash` on
+  2026-12-19):
 
   | Model | text-in | cached-in | out | Role |
   |-------|--------:|----------:|----:|------|

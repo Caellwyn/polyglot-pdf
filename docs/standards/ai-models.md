@@ -162,15 +162,15 @@ way; a Vertex session behaves as it did without the exception.
 ## Vertex location: Live is regional, text is `global`
 
 The two adapters build their Vertex clients at **different locations**, because
-the models they serve are published in different places (all endpoint-verified
-on project `polyglot-demo-aa709`, 2026-10-21):
+the models they serve are published in different places (endpoint-verified on
+project `polyglot-demo-aa709`, 2026-10-21; `gemini-3.8-flash` 2026-11-19):
 
 | Model | `us-central1` | `global` | Used by |
 |-------|---------------|----------|---------|
 | `gemini-3.8-live` | ✅ | ❌ `1008` | `LiveAIGemini` (location `us-central1`) |
 | `gemini-3.1-flash-lite` | ❌ `404` | ✅ | `TextAIGemini` default model |
 | `gemini-3.5-flash-lite` | ❌ `404` | ✅ | `TextAIGemini` outage fallback |
-| `gemini-3.8-flash` | ❌ | ✅ | whole-form validator (`VALIDATOR_PRO_MODEL`) |
+| `gemini-3.8-flash` | ❌ `404` | ✅ | whole-form validator (`VALIDATOR_PRO_MODEL`) |
 | `gemini-2.5-pro` | ✅ | ✅ | authoring (`EXTRACTOR_MODEL`, `OPTION_TRANSLATION_MODEL`) |
 
 `TextAIGemini.DEFAULT_VERTEX_LOCATION` is therefore `"global"`. That is still

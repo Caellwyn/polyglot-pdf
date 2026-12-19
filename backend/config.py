@@ -1649,7 +1649,7 @@ GEMINI_PRICING = dict(GEMINI_PRICING_BY_FAMILY[DEFAULT_PRICING_FAMILY])
 #     (the whole-form validator, VALIDATOR_PRO_MODEL. These are the standing
 #     rates from 2027-01-01; the introductory rate through 2026-12-31 is
 #     0.75 / 0.075 / 3.75. The higher rate is carried so cost is never
-#     under-reported.)
+#     under-reported. Row verified 2026-12-19.)
 #   gemini-2.5-pro:         text in 1.25 / cached in 0.125 / out 10.00
 #     (<=200k-token prompt tier; this app's validator/translation prompts are
 #     well under that. The page's >200k tier -- in 2.50 / cached 0.25 / out
@@ -1657,7 +1657,7 @@ GEMINI_PRICING = dict(GEMINI_PRICING_BY_FAMILY[DEFAULT_PRICING_FAMILY])
 # Output rates include thinking tokens. Audio input is priced separately on that
 # page and is NOT carried here: these are the TEXT paths, which send no audio.
 # Add an "audio_input" column if a text model is ever handed audio.
-# Updated: 2026-10-21.
+# Updated: 2026-12-19.
 TEXT_GENERATION_PRICING: dict[str, dict[str, float]] = {
 	"gemini-3.1-flash-lite": {
 		"text_input": 0.25 / _PER_1M,
