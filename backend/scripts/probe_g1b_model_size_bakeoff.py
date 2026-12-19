@@ -279,7 +279,8 @@ def _is_quota_429(exc: Exception) -> bool:
     """True for a rate-limit / quota 429 that is NOT a per-minute limit. The
     google-genai SDK raises ClientError with code 429 and status
     RESOURCE_EXHAUSTED; a per-minute limit names itself 'PerMinute' in the quota
-    id and is worth a paced retry, anything else (the daily quota) is a stop."""
+    id and costs only that case (an error row; the run goes on), anything else
+    (the daily quota) is a stop."""
     text = str(exc)
     is_429 = (getattr(exc, "code", None) == 429 or "RESOURCE_EXHAUSTED" in text
               or type(exc).__name__ == "ResourceExhausted")

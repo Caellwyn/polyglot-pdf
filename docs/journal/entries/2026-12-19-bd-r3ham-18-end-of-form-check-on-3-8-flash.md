@@ -27,6 +27,11 @@ last cases on Vertex (2026-12-18).
   contradictions caught, 0 of 15 clean forms flagged, about $0.006 a form.
   Vertex answered 15 of 15 in 1.3 to 4.6 s. Details and limits:
   `scripts/spikes/validator_3_8_flash_findings.md`.
+- One live call through the app's own service path on Vertex caught a planted
+  contradiction in 5.4 s.
+- Fresh-eyes review (Sonnet, 1 round): no blocking gap. Adopted: comments that
+  still named the old model or its $0.0093 cost, an unmeasured claim about a
+  zero thinking budget, a wrong probe docstring, and the live app-path check.
 
 ## Lessons
 

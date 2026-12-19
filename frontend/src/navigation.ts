@@ -464,7 +464,7 @@ export function isFormComplete(state: SchemaFormState): boolean {
   // field with a SATISFIED show_if -- which renders and is required -- be
   // skipped here, so the form reported itself COMPLETE with a visibly empty
   // required field on screen. That is doubly costly now: completion fires the
-  // default-ON end-of-form pro validator (~$0.0093), so it also spent money
+  // default-ON end-of-form pro validator (~$0.006), so it also spent money
   // validating an incomplete form (bd polyglot-pdf-ubam).
   for (const field of state.schema.fields) {
     if (!shouldShowField(field, state.fieldValues, state.schema.fields)) {
@@ -481,7 +481,7 @@ export function isFormComplete(state: SchemaFormState): boolean {
     // such a field, so without the same rule here the two gates CONTRADICT: this
     // reports complete while navigation is still asking for that very field.
     // That is not just untidy -- completion fires the end-of-form pro validator
-    // (~$0.0093, see above), so the disagreement spends money validating a form
+    // (~$0.006, see above), so the disagreement spends money validating a form
     // with a whitespace field still open.
     //
     // Only whitespace, never a bare '': a skipped field carries value:null, and

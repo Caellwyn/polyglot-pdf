@@ -217,7 +217,7 @@ class Settings(BaseModel):
 	# than an unmeasured absence. Cost is bounded by design: the client's
 	# maybeEmitFormComplete dirty-snapshot guard emits only when a COMPLETE form's
 	# values actually changed, so a form costs ~1 call plus one per post-completion
-	# edit (a few cents at most per call, thinking bounded to 512).
+	# edit (~$0.006/call, thinking bounded to 512).
 	# Measured on the 42-case synthetic corpus with the shipped prompt: 27 of 27
 	# contradictions caught, 0 of 15 clean forms flagged. Real-form precision is
 	# unmeasured. Findings are REPORT-ONLY and the pass is fail-open at every layer,
@@ -226,9 +226,8 @@ class Settings(BaseModel):
 	FORM_COMPLETE_PRO_VALIDATOR: bool = os.getenv("FORM_COMPLETE_PRO_VALIDATOR", "true").lower() == "true"
 	# The whole-form validator model + its bounded thinking budget (env-swappable
 	# like EXTRACTOR_MODEL). gemini-3.8-flash is served on Vertex only at
-	# `global` (TextAIGemini.DEFAULT_VERTEX_LOCATION) and accepts a thinking budget
-	# of 0 or more; the budget is a COST BOUND (thinking bills at the output rate),
-	# not a requirement -- 512 is the W5-measured bound for this pass.
+	# `global` (TextAIGemini.DEFAULT_VERTEX_LOCATION). The budget is a COST BOUND
+	# (thinking bills at the output rate); 512 is the only value measured here.
 	VALIDATOR_PRO_MODEL: str = os.getenv("VALIDATOR_PRO_MODEL", "gemini-3.8-flash")
 	VALIDATOR_PRO_THINKING_BUDGET: int = int(os.getenv("VALIDATOR_PRO_THINKING_BUDGET", "512"))
 	# Fail-open ceiling for the single whole-form pro call (slowest of 15 measured

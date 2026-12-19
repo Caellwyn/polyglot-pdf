@@ -14,7 +14,9 @@
 | `data/g1b_bakeoff_20261218T032325.csv` | AI Studio free tier | 12 (a 13th timed out) | $0 |
 | `data/g1b_bakeoff_20261218T202944.csv` | Vertex, `global` | 15 | $0.085 at the 2027 rates in our table, about half that at the introductory rates in force |
 
-Each case has exactly one result. The timed-out case was re-run on Vertex.
+Each case has exactly one result. Both free-tier runs stopped at the daily quota; the timed-out case was re-run on Vertex.
+
+**App path check (2026-12-18, one call, $0.003):** `get_text_ai_pro` and `FormFillingService.handle_form_complete_pro` with default settings on Vertex, on an 8-field made-up form with one planted contradiction: caught, 5.4 s including opening the connection, priced from the new table row.
 
 ## Accuracy (all 42 cases)
 | | gemini-3.8-flash, production prompt | gemini-2.5-pro, probe prompt (2026-07-13, `w5_pro_farpair_findings.md`) |
