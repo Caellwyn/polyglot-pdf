@@ -330,10 +330,21 @@ apply_policy "polyglot ws 1011 rate" "$POLICY_DIR/policy_1011.json"
 # the ALERT policies page on it, rather than an uptime check flapping and
 # taking the whole channel's availability history with it.
 #
+# THE PATH NEEDS PROTECTING FROM GIT BASH. On Windows, Git Bash rewrites an
+# argument that looks like an absolute POSIX path before it reaches a Windows
+# program, so `--path=/health` arrives as `--path=C:/Program Files/Git/health`.
+# gcloud accepts that, and the check then gets a 404 on every probe without
+# anything here failing. MSYS2_ARG_CONV_EXCL exempts arguments with this
+# prefix; it means nothing on Linux and macOS.
+#
+# The update arm sets the path too, so re-running this script repairs a check
+# whose path is wrong.
+#
 # create_or_update_uptime_check <display-name> <cloud-run-service>
 create_or_update_uptime_check() {
     local display_name=$1
     local service=$2
+    local -x MSYS2_ARG_CONV_EXCL='--path='
 
     local host
     host=$(gcloud run services describe "$service" \
@@ -357,6 +368,7 @@ create_or_update_uptime_check() {
         echo -e "${GREEN}[INFO]${NC} Updating uptime check: $display_name ($host)"
         gcloud monitoring uptime update "$existing" \
             --project="$PROJECT_ID" \
+            --path="/health" \
             --period=5 \
             --timeout=10
     else

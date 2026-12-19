@@ -2,7 +2,7 @@
 
 **Tracks:** backend/utils/token_file_logger.py backend/config.py backend/adapters/live_ai_gemini.py backend/adapters/text_ai_gemini.py backend/services/spellback_tts.py backend/services/notice_tts.py backend/services/intro_tts.py backend/utils/log_schemas.py backend/utils/structured_logger.py scripts/setup-telemetry.sh sql/telemetry_views.sql backend/services/credit_ledger.py backend/utils/logging.py scripts/setup-monitoring.sh scripts/telemetry_bq_setup.py
 
-*Last updated: 2026-12-19. See [docs/journal/entries/2026-12-19-bd-r3ham-18-end-of-form-check-on-3-8-flash.md](../journal/entries/2026-12-19-bd-r3ham-18-end-of-form-check-on-3-8-flash.md) for closeout details.*
+*Last updated: 2026-12-19. See [docs/journal/entries/2026-12-19-bd-1m37o-uptime-check-path.md](../journal/entries/2026-12-19-bd-1m37o-uptime-check-path.md) for closeout details.*
 
 *Last updated: 2026-09-18 (bd polyglot-pdf-65jeu: module-level `structlog.get_logger().bind(...)` froze `ConsoleRenderer` onto 49 loggers, so `ledger_export`, `form_session_ended`, `usage_rollup_written` and `sweep_expired_links_complete` reached Cloud Logging as textPayload and never matched the sink's `jsonPayload.event_type` filter -- the income view had no source rows. All 49 sites are now bind-free `structlog.get_logger(module=...)`, and the processor chain is applied at import of `backend/utils/logging.py`, which both `main.py` files now import first. NOTE for the post-deploy check: the stdout/stderr split described below was measured when these lines were console-rendered; which stream the now-JSON rows land on must be re-confirmed against the live table names before the `${TELEMETRY_TABLE_STDERR}` assumption in `sql/telemetry_views.sql` is trusted.)*
 
@@ -601,7 +601,7 @@ every re-run). Pinned by `tests/test_setup_monitoring_script.py`.
 | `mint_refused_count` | Refused mint requests. |
 | Policy `polyglot 5xx rate` | Cloud Run's own `request_count` by response class, `ALIGN_RATE` over 5m. |
 | Policy `polyglot ws 1011 rate` | Reads the log-based metric above, `ALIGN_RATE`, 15m duration -- an occasional 1011 is a tolerated fact of the native-audio models. |
-| Uptime checks | ONE PER CHANNEL on `/health`: demo, staging, admin. Staging and demo run different code on the same project, so a shared check would either miss a broken demo or page on a staging channel that is expected to be broken. |
+| Uptime checks | ONE PER CHANNEL on `/health`: demo, staging, admin. Staging and demo run different code on the same project, so a shared check would either miss a broken demo or page on a staging channel that is expected to be broken. The script exempts `--path` from Git Bash's path conversion, which would otherwise make every check probe `/C:/Program Files/Git/health` and get a 404; re-running it resets the path. No alert policy watches these checks. |
 | IAM | `roles/errorreporting.viewer` + `roles/monitoring.viewer` on `admin-backend-sa`, moved out of the IAM envelope test's `DEFERRED_ROLES`. `polyglot-backend-sa` gains neither (scar #7), pinned negatively. |
 
 **Filter shapes matter more than the field names.** This repo emits through
