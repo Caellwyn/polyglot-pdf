@@ -32,7 +32,11 @@ ASCII only.
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -385,6 +389,84 @@ def test_uptime_checks_probe_health_not_the_root_path():
     text = _script_text()
     assert '--path="/health"' in text, (
         "the uptime checks do not probe /health")
+
+
+# Stands in for gcloud. `describe` and `list-configs` answer what the function
+# under test reads; every other call is recorded by a real Python process, so
+# on Windows its argv has been through Git Bash's path conversion exactly as
+# gcloud's would have been.
+_GCLOUD_STUB = """
+gcloud() {
+    case "$*" in
+        *"run services describe"*) echo "https://svc.example.test" ;;
+        *"uptime list-configs"*) printf '%s' "$EXISTING_CHECK" ;;
+        *) "$RECORDER_PY" "$RECORDER" "$@" ;;
+    esac
+}
+"""
+
+_RECORDER = """
+import json, os, sys
+with open(os.environ["RECORD_TO"], "a", encoding="utf-8") as out:
+    out.write(json.dumps({
+        "argv": sys.argv[1:],
+        "conv_excl": os.environ.get("MSYS2_ARG_CONV_EXCL", ""),
+    }) + chr(10))
+"""
+
+
+@pytest.mark.parametrize("verb,existing", [
+    ("create", ""),
+    ("update", "projects/p/uptimeCheckConfigs/c"),
+])
+def test_uptime_path_reaches_gcloud_as_health(tmp_path, verb, existing):
+    """The path gcloud RECEIVES is /health, on the create and update arms.
+
+    Asserting the script text is not enough: the text said "/health" while
+    Git Bash handed gcloud "C:/Program Files/Git/health" and all three live
+    checks got a 404 on every probe (bd polyglot-pdf-1m37o).
+
+    The argv assertion is the real one on Windows. Linux CI converts nothing,
+    so the exemption is asserted separately there.
+    """
+    # shutil.which, never a bare "bash": on Windows a bare name resolves to
+    # WSL's launcher in System32.
+    bash = shutil.which("bash")
+    if bash is None:
+        pytest.skip("bash not available on this runner")
+
+    text = _script_text().replace(chr(13), "")
+    function = re.search(
+        r"^create_or_update_uptime_check\(\) \{\n.*?^\}\n", text,
+        flags=re.M | re.S)
+    assert function, "create_or_update_uptime_check() not found"
+
+    recorder = tmp_path / "recorder.py"
+    recorder.write_text(_RECORDER, encoding="utf-8")
+    record_to = tmp_path / "calls.jsonl"
+    env = dict(os.environ)
+    # An operator's own exemption must not make this pass.
+    env.pop("MSYS2_ARG_CONV_EXCL", None)
+    env.pop("MSYS_NO_PATHCONV", None)
+    env.update(
+        PROJECT_ID="p", REGION="r", EXISTING_CHECK=existing,
+        RECORDER_PY=Path(sys.executable).as_posix(),
+        RECORDER=recorder.as_posix(), RECORD_TO=record_to.as_posix())
+    result = subprocess.run(
+        [bash, "-c", "set -e\n" + _GCLOUD_STUB + function.group(0)
+         + '\ncreate_or_update_uptime_check "a check" "a-service"\n'],
+        env=env, capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    calls = [json.loads(line) for line in
+             record_to.read_text(encoding="utf-8").splitlines()]
+    assert [call["argv"][:3] for call in calls] == [
+        ["monitoring", "uptime", verb]]
+    paths = [a for a in calls[0]["argv"] if a.startswith("--path")]
+    assert paths == ["--path=/health"], (
+        "gcloud would be told to probe {}".format(paths))
+    assert "--path=" in calls[0]["conv_excl"].split(";"), (
+        "nothing exempts --path from Git Bash's path conversion")
 
 
 def test_uptime_check_service_names_match_the_deployed_services():
